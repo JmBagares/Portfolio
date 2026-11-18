@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import StreetArtLayer from "./StreetArtLayer";
-import aboutPortraitPrimary from "../assets/picture/webp/1.webp";
-import aboutPortraitHover from "../assets/picture/webp/2.webp";
+import aboutPortraitPrimary from "../assets/picture/webp/1-720.webp";
+import aboutPortraitHover from "../assets/picture/webp/2-720.webp";
 
 const FEATURED_PROJECT = {
   title: "PetSOS",
@@ -105,25 +105,25 @@ export default function AboutMe() {
               style={{ color: "var(--t-text)" }}
             >
               I&apos;m a <strong className="font-semibold">Computer Science graduate and junior frontend developer</strong>{" "}
-              based in Las Pi&ntilde;as City, Metro Manila. I earned my Bachelor of Science in Computer Science
-              from Cavite State University &ndash; Bacoor Campus on September 17, 2026.
+              based in Las Pi&ntilde;as City, Metro Manila. I currently work remotely with Kurtis Online Holdings LLC,
+              building lead-generation websites and the systems that capture, organize, and route their leads.
             </p>
 
             <p
               className="text-base md:text-lg leading-relaxed font-light transition-colors duration-700"
               style={{ color: "var(--t-text-muted)" }}
             >
-              My web development work focuses on
+              My current work combines
               <strong
                 className="font-medium"
                 style={{ color: "var(--t-text)" }}
               >
                 {" "}
-                React, TypeScript, responsive layouts, and REST API integration
+                Astro, GoHighLevel, HTML, CSS, JavaScript, responsive layouts, webhooks, and CRM automation
               </strong>
-              . I built and deployed two company websites during my internship and coordinated
-              API behavior with backend developers on a university enrollment project. I also
-              work with React Native, Expo, and Supabase through my mobile projects.
+              . I build and maintain local lead-generation websites, connect forms to automated lead workflows,
+              and create reusable templates, prompts, QA checklists, and documentation for consistent delivery.
+              My project background also includes React, TypeScript, React Native, Expo, and Supabase.
             </p>
 
             {/* Featured Project Card */}

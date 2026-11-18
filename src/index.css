@@ -52,6 +52,17 @@ html {
   overflow-wrap: anywhere;
 }
 
+.portfolio-shell > section:not(#hero),
+.portfolio-shell > footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
+.deferred-section {
+  position: relative;
+  width: 100%;
+}
+
 .section-container,
 .nav-shell,
 .hero-section {
@@ -725,6 +736,12 @@ a:focus-visible {
 .hero-scene__effect {
   position: absolute;
   inset: 0;
+}
+
+.hero-scene--default {
+  background:
+    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--t-accent) 16%, transparent), transparent 34%),
+    radial-gradient(circle at 82% 72%, color-mix(in srgb, var(--t-accent-light) 12%, transparent), transparent 36%);
 }
 
 .hero-scene__effect {
@@ -3469,5 +3486,31 @@ body.theme-happiness::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Automatic low-resource mode for reduced motion, data saver, slow networks,
+   and devices with limited memory or CPU concurrency. */
+html[data-performance='lite'] *,
+html[data-performance='lite'] *::before,
+html[data-performance='lite'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-performance='lite'] .section-media-layer,
+html[data-performance='lite'] .hero-scene__glow {
+  display: none !important;
+}
+
+html[data-performance='lite'] .glass-card,
+html[data-performance='lite'] .hero-section__content--framed,
+html[data-performance='lite'] .portfolio-nav,
+html[data-performance='lite'] .now-playing-indicator,
+html[data-performance='lite'] .info-guide-panel,
+html[data-performance='lite'] .info-guide-backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 

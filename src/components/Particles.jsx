@@ -181,12 +181,15 @@ const Particles = ({
 
     const particles = new Mesh(gl, { mode: gl.POINTS, geometry, program });
 
-    let animationFrameId;
+    let animationFrameId = null;
     let lastTime = performance.now();
     let elapsed = 0;
+    let isRunning = false;
+    let isInViewport = false;
 
     const update = t => {
-      animationFrameId = requestAnimationFrame(update);
+      if (!isRunning) return;
+
       const delta = t - lastTime;
       lastTime = t;
       elapsed += delta * speed;
@@ -210,19 +213,58 @@ const Particles = ({
       }
 
       renderer.render({ scene: particles, camera });
+      animationFrameId = requestAnimationFrame(update);
     };
 
-    animationFrameId = requestAnimationFrame(update);
+    const stopAnimation = () => {
+      isRunning = false;
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const startAnimation = () => {
+      if (isRunning || document.hidden) return;
+      isRunning = true;
+      lastTime = performance.now();
+      animationFrameId = requestAnimationFrame(update);
+    };
+
+    const syncAnimation = () => {
+      if (isInViewport && !document.hidden) {
+        startAnimation();
+      } else {
+        stopAnimation();
+      }
+    };
+
+    let viewportObserver;
+    if ('IntersectionObserver' in window) {
+      viewportObserver = new IntersectionObserver(([entry]) => {
+        isInViewport = entry.isIntersecting;
+        syncAnimation();
+      }, { rootMargin: '100px' });
+      viewportObserver.observe(container);
+    } else {
+      isInViewport = true;
+    }
+
+    document.addEventListener('visibilitychange', syncAnimation);
+    syncAnimation();
 
     return () => {
       window.removeEventListener('resize', resize);
       if (moveParticlesOnHover) {
         window.removeEventListener('mousemove', handleMouseMove);
       }
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener('visibilitychange', syncAnimation);
+      viewportObserver?.disconnect();
+      stopAnimation();
       if (container.contains(gl.canvas)) {
         container.removeChild(gl.canvas);
       }
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [

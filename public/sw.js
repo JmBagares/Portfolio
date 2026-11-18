@@ -6,7 +6,7 @@
 //   - Static assets (Vite emits content-hashed, immutable files): cache-first.
 //   - Old caches are pruned on activate.
 
-const CACHE_VERSION = 'v1'
+const CACHE_VERSION = 'v2'
 const CACHE_NAME = `jm-portfolio-${CACHE_VERSION}`
 const APP_SHELL = '/'
 
@@ -31,6 +31,16 @@ self.addEventListener('fetch', (event) => {
 
   // Only handle GET requests from our own origin.
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) {
+    return
+  }
+
+  // Let the browser stream large media and byte-range requests directly.
+  // Caching those responses can quickly consume storage on lower-end devices.
+  if (
+    request.destination === 'audio'
+    || request.destination === 'video'
+    || request.headers.has('range')
+  ) {
     return
   }
 

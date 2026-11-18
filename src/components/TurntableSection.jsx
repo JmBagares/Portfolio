@@ -41,7 +41,14 @@ export default function TurntableSection() {
       >
         <div></div>
         <div className={mediaFrameClass}>
-          <img className="music-section__media-image" src={overlayConfig.src} alt="" draggable={false} />
+          <img
+            className="music-section__media-image"
+            src={overlayConfig.src}
+            alt=""
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </motion.div>
     </motion.figure>

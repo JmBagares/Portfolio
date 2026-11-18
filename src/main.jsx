@@ -3,12 +3,15 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { ThemeProvider } from './theme/ThemeContext'
+import { PerformanceProvider } from './performance/PerformanceContext'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ThemeProvider>
-      <App />
-    </ThemeProvider>
+    <PerformanceProvider>
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
+    </PerformanceProvider>
   </StrictMode>,
 )
 

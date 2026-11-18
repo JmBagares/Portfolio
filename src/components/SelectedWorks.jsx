@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform, useInView } from 'framer-motion'
 import { useTheme } from '../theme/ThemeContext'
+import { usePerformanceMode } from '../performance/PerformanceContext'
 import { trackEvent } from '../utils/analytics'
 import StreetArtLayer from './StreetArtLayer'
-import petSosPreviewOne from '../assets/Projects/PetSOS/1.jpg'
-import petSosPreviewTwo from '../assets/Projects/PetSOS/2.jpg'
-import petSosPreviewThree from '../assets/Projects/PetSOS/3.jpg'
-import petSosPreviewFour from '../assets/Projects/PetSOS/4.jpg'
+import petSosPreviewOne from '../assets/Projects/PetSOS/1-540.webp'
+import petSosPreviewTwo from '../assets/Projects/PetSOS/2-540.webp'
+import petSosPreviewThree from '../assets/Projects/PetSOS/3-540.webp'
+import petSosPreviewFour from '../assets/Projects/PetSOS/4-540.webp'
 import enrollmentPreview from '../assets/Projects/webp/enrollment.webp'
 import enrollmentPreviewTwo from '../assets/Projects/webp/enrollment2.webp'
 import enrollmentPreviewThree from '../assets/Projects/webp/enrollment3.webp'
@@ -16,18 +17,18 @@ import gamePreviewTwo from '../assets/Projects/webp/game2.webp'
 import magnavalPreview from '../assets/Projects/webp/magnaval.webp'
 import warduzPreview from '../assets/Projects/webp/warduz.webp'
 import webItPreview from '../assets/Projects/webp/image1.webp'
-import landingPageOne from '../assets/Projects/landingPage/webp/PetSOS1.webp'
-import landingPageTwo from '../assets/Projects/landingPage/webp/PetSOS2.webp'
-import landingPageThree from '../assets/Projects/landingPage/webp/PetSOS3.webp'
-import landingPageFour from '../assets/Projects/landingPage/webp/PetSOS4.webp'
-import landingPageFive from '../assets/Projects/landingPage/webp/PetSOS5.webp'
-import landingPageSix from '../assets/Projects/landingPage/webp/PetSOS6.webp'
-import lunanPreviewOne from '../assets/lunan/1.jpg'
-import lunanPreviewTwo from '../assets/lunan/2.jpg'
-import lunanPreviewThree from '../assets/lunan/3.jpg'
-import lunanPreviewFour from '../assets/lunan/4.jpg'
-import lunanPreviewFive from '../assets/lunan/5.jpg'
-import lunanPreviewSix from '../assets/lunan/6.jpg'
+import landingPageOne from '../assets/Projects/landingPage/webp/PetSOS1-960.webp'
+import landingPageTwo from '../assets/Projects/landingPage/webp/PetSOS2-960.webp'
+import landingPageThree from '../assets/Projects/landingPage/webp/PetSOS3-960.webp'
+import landingPageFour from '../assets/Projects/landingPage/webp/PetSOS4-960.webp'
+import landingPageFive from '../assets/Projects/landingPage/webp/PetSOS5-960.webp'
+import landingPageSix from '../assets/Projects/landingPage/webp/PetSOS6-960.webp'
+import lunanPreviewOne from '../assets/lunan/1-540.webp'
+import lunanPreviewTwo from '../assets/lunan/2-540.webp'
+import lunanPreviewThree from '../assets/lunan/3-540.webp'
+import lunanPreviewFour from '../assets/lunan/4-540.webp'
+import lunanPreviewFive from '../assets/lunan/5-540.webp'
+import lunanPreviewSix from '../assets/lunan/6-540.webp'
 
 const projects = [
   {
@@ -257,6 +258,7 @@ function getCardDescription(description, maxLength = 150) {
 
 function ProjectCard({ project, index, onOpenProject }) {
   const { theme } = useTheme()
+  const { isConstrained } = usePerformanceMode()
   const cardRef = useRef(null)
   const [isCardHovered, setIsCardHovered] = useState(false)
   const [isPhonePreviewOpen, setIsPhonePreviewOpen] = useState(false)
@@ -283,16 +285,18 @@ function ProjectCard({ project, index, onOpenProject }) {
     : getCardDescription(project.description)
 
   useEffect(() => {
-    if (!hasPhonePreview || !isPhonePreviewOpen || project.phoneSlides.length < 2) {
+    if (isConstrained || !hasPhonePreview || !isPhonePreviewOpen || project.phoneSlides.length < 2) {
       return undefined
     }
 
     const intervalId = window.setInterval(() => {
-      setActivePhoneSlideIndex((currentIndex) => (currentIndex + 1) % project.phoneSlides.length)
+      if (!document.hidden) {
+        setActivePhoneSlideIndex((currentIndex) => (currentIndex + 1) % project.phoneSlides.length)
+      }
     }, 3200)
 
     return () => window.clearInterval(intervalId)
-  }, [hasPhonePreview, isPhonePreviewOpen, project.phoneSlides])
+  }, [hasPhonePreview, isConstrained, isPhonePreviewOpen, project.phoneSlides])
 
   const togglePhonePreview = () => {
     if (!hasPhonePreview) {
@@ -453,33 +457,24 @@ function ProjectCard({ project, index, onOpenProject }) {
                 </div>
               </div>
             </div>
-          ) : hasImageGrid ? (
-            <div className="grid h-full grid-cols-2 gap-1 p-1">
-              {previewImages.map((image) => (
-                <motion.img
-                  key={image.src}
-                  src={image.src}
-                  alt={image.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full rounded-[18px] object-cover"
-                  style={{ y: imageY }}
-                  animate={{ scale: isCardHovered ? 1.04 : 1 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                />
-              ))}
-            </div>
           ) : (
-            <motion.img
-              src={previewImages[0].src}
-              alt={previewImages[0].alt}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover"
-              style={{ y: imageY }}
-              animate={{ scale: isCardHovered ? 1.05 : 1 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            />
+            <>
+              <motion.img
+                src={previewImages[0].src}
+                alt={previewImages[0].alt}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+                style={{ y: imageY }}
+                animate={{ scale: isCardHovered ? 1.05 : 1 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              />
+              {hasImageGrid ? (
+                <span className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-black/55 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+                  {previewImages.length} previews
+                </span>
+              ) : null}
+            </>
           )}
           {!isPhonePreviewOpen ? (
             <motion.div
@@ -776,7 +771,7 @@ function ProjectModal({ project, onClose }) {
                       aria-label={`Show preview ${previewIndex + 1} for ${project.title}`}
                       onClick={() => setActivePreviewIndex(previewIndex)}
                     >
-                      <img src={preview.src} alt="" aria-hidden="true" />
+                      <img src={preview.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                     </button>
                   ))}
                 </div>

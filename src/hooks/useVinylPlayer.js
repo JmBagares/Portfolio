@@ -18,6 +18,7 @@ export default function useVinylPlayer() {
   const audioRef = useRef(null)
   const frameRef = useRef(null)
   const playbackTokenRef = useRef(0)
+  const lastTimelineUpdateRef = useRef(0)
 
   const invalidatePlayback = useCallback(() => {
     playbackTokenRef.current += 1
@@ -83,13 +84,21 @@ export default function useVinylPlayer() {
   const startProgressLoop = useCallback(() => {
     stopProgressLoop()
 
-    const tick = () => {
+    const tick = (timestamp) => {
       const audio = audioRef.current
 
       if (!audio) {
         frameRef.current = null
         return
       }
+
+      // The time display does not need a 60 FPS React render loop. Updating
+      // four times per second keeps it smooth while dramatically reducing CPU.
+      if (timestamp - lastTimelineUpdateRef.current < 250) {
+        frameRef.current = requestAnimationFrame(tick)
+        return
+      }
+      lastTimelineUpdateRef.current = timestamp
 
       const durationValue = Number.isFinite(audio.duration) ? audio.duration : 0
       const currentValue = Number.isFinite(audio.currentTime) ? audio.currentTime : 0
@@ -354,6 +363,22 @@ export default function useVinylPlayer() {
       cleanupAudio()
     }
   ), [cleanupAudio])
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      const audio = audioRef.current
+
+      if (document.hidden) {
+        stopProgressLoop()
+      } else if (audio && !audio.paused && !audio.ended) {
+        syncTimelineFromAudio(audio)
+        startProgressLoop()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [startProgressLoop, stopProgressLoop, syncTimelineFromAudio])
 
   useEffect(() => {
     if (audioRef.current) {

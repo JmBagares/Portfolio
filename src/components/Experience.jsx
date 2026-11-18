@@ -5,6 +5,21 @@ import StreetArtLayer from './StreetArtLayer'
 const experience = [
   {
     id: 1,
+    role: 'Web Developer & CRM Automation Specialist',
+    org: 'Kurtis Online Holdings LLC · Remote',
+    period: 'October 2026 – Present',
+    current: true,
+    color: '#56B6C6',
+    points: [
+      'Build and maintain local lead-generation websites in GoHighLevel and Astro, including custom HTML, CSS, and JavaScript components, responsive layouts, forms, and pre-launch QA.',
+      'Rebuilt a 20-page lead-generation website in Astro and connected its contact form to GoHighLevel through Cloudflare and an inbound webhook, with leads tagged by website and niche.',
+      'Designed a reusable GoHighLevel lead system with lead and call intake workflows, call recordings, standardized custom fields, Customer Leads and Tenant Sales pipelines, and rental-status-based email routing.',
+      'Set up a website lease agreement in GoHighLevel Documents & Contracts with editable tenant fields and e-signature.',
+      'Create reusable templates, AI content prompts, QA checklists, and step-by-step guides so the VA team can build and manage sites consistently.',
+    ],
+  },
+  {
+    id: 2,
     role: 'IT Intern',
     org: 'Magnaval Services',
     period: 'July 2025 – August 2025',
@@ -102,15 +117,17 @@ export default function Experience() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3" aria-label="Internship project links">
-                    {item.links.map((link) => (
-                      <a key={link.href} href={link.href} className="theme-link-muted text-sm font-medium underline underline-offset-4"
-                        target={link.external ? '_blank' : undefined}
-                        rel={link.external ? 'noopener noreferrer' : undefined}>
-                        {link.label}
-                      </a>
-                    ))}
-                  </div>
+                  {item.links?.length ? (
+                    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3" aria-label={`${item.role} links`}>
+                      {item.links.map((link) => (
+                        <a key={link.href} href={link.href} className="theme-link-muted text-sm font-medium underline underline-offset-4"
+                          target={link.external ? '_blank' : undefined}
+                          rel={link.external ? 'noopener noreferrer' : undefined}>
+                          {link.label}
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               </motion.div>
             ))}

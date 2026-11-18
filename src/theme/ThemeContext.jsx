@@ -3,6 +3,12 @@ import themes, { THEME_DEFAULT } from './themeConfig'
 
 const ThemeContext = createContext(null)
 
+const THEME_FONT_STYLESHEETS = {
+  happiness: 'https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap',
+  'missin-you-crazy': 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap',
+  'hip-hop-mix': 'https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap',
+}
+
 /**
  * Read the current theme from context.
  * Returns { themeId, theme, setThemeSource }
@@ -49,6 +55,21 @@ export function ThemeProvider({ children }) {
       root?.style.setProperty(key, value)
     }
   }, [theme])
+
+  /* Theme-only webfonts are fetched after a visitor chooses that theme. */
+  useEffect(() => {
+    const href = THEME_FONT_STYLESHEETS[themeId]
+    if (!href) return
+
+    const linkId = `theme-font-${themeId}`
+    if (document.getElementById(linkId)) return
+
+    const link = document.createElement('link')
+    link.id = linkId
+    link.rel = 'stylesheet'
+    link.href = href
+    document.head.appendChild(link)
+  }, [themeId])
 
   /* ── Apply body class for per-theme global selectors ──────── */
   useEffect(() => {

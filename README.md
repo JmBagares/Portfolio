@@ -1,6 +1,6 @@
 # Portfolio
 
-A personal portfolio built with React and Vite for junior frontend and web development applications. It opens directly to the developer introduction, followed by React projects, deployed company websites, internship experience, and skills. A music-inspired turntable and theme experience appears after the professional sections.
+A personal portfolio built with React and Vite for junior frontend and web development applications. It opens directly to the developer introduction, followed by React projects, deployed company websites, work experience, and skills. A music-inspired turntable and theme experience appears after the professional sections.
 
 ## Features
 

@@ -1,14 +1,72 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useTheme } from '../theme/ThemeContext'
+import { usePerformanceMode } from '../performance/PerformanceContext'
 import { sectionMediaByTheme } from '../theme/themeMedia'
+
+function DecorativeVideo({ src }) {
+  const videoRef = useRef(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return undefined
+
+    let isVisible = false
+    const syncPlayback = () => {
+      if (isVisible && !document.hidden) {
+        if (!video.src) {
+          video.src = src
+        }
+        video.play().catch(() => {})
+      } else {
+        video.pause()
+      }
+    }
+
+    let observer
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        isVisible = entry.isIntersecting
+        syncPlayback()
+      }, { rootMargin: '180px' })
+      observer.observe(video)
+    } else {
+      isVisible = true
+      syncPlayback()
+    }
+
+    document.addEventListener('visibilitychange', syncPlayback)
+
+    return () => {
+      document.removeEventListener('visibilitychange', syncPlayback)
+      observer?.disconnect()
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
+    }
+  }, [src])
+
+  return (
+    <video
+      ref={videoRef}
+      className="section-media__video"
+      loop
+      muted
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      draggable={false}
+    />
+  )
+}
 
 export default function StreetArtLayer({ sectionId }) {
   const { themeId } = useTheme()
+  const { isConstrained } = usePerformanceMode()
   const posters = sectionMediaByTheme[themeId]?.[sectionId] ?? []
   const layerRef = useRef(null)
 
-  if (!posters.length) {
+  if (isConstrained || !posters.length) {
     return null
   }
 
@@ -42,17 +100,7 @@ export default function StreetArtLayer({ sectionId }) {
           >
             <div className={`section-media__frame section-media__frame--${poster.frameVariant}`}>
               {poster.kind === 'video' ? (
-                <video
-                  className="section-media__video"
-                  src={poster.src}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="metadata"
-                  aria-hidden="true"
-                  draggable={false}
-                />
+                <DecorativeVideo src={poster.src} />
               ) : (
                 <img className="section-media__image" src={poster.src} alt="" draggable={false} loading="lazy" decoding="async" />
               )}

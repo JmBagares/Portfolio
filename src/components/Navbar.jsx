@@ -125,7 +125,7 @@ export default function Navbar() {
               transition: 'background 0.8s ease, color 0.8s ease, border-radius 0.8s ease'
             }}
           >
-            Hire Me
+            Work With Me
           </a>
         </div>
 
@@ -204,7 +204,7 @@ export default function Navbar() {
                   borderRadius: 'var(--t-btn-radius)',
                 }}
               >
-                Hire Me
+                Work With Me
               </a>
             </div>
           </motion.div>

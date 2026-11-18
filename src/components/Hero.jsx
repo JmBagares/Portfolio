@@ -1,16 +1,17 @@
-import { lazy, Suspense } from 'react'
-import { motion } from 'framer-motion'
-import Particles from './Particles'
+import { lazy, Suspense, useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
 import MagneticButton from './MagneticButton'
 import ErrorBoundary from './ErrorBoundary'
 import { useTheme } from '../theme/ThemeContext'
+import { usePerformanceMode } from '../performance/PerformanceContext'
 import { trackEvent } from '../utils/analytics'
 import cvFile from '../assets/Jan Manuel Bagares CV.pdf'
 
+const Particles = lazy(() => import('./Particles'))
 const GridScan = lazy(() => import('./GridScan'))
 const Dither = lazy(() => import('./Dither'))
 
-const heroCopyVariants = {
+const heroCopyVariants = {  
   hidden: {},
   visible: {
     transition: {
@@ -30,23 +31,25 @@ const heroItemVariants = {
 }
 
 /* ─── Background per theme (unchanged) ────────────────────── */
-function HeroBackground({ theme, themeId }) {
+function HeroBackground({ theme, themeId, enableEffects }) {
   if (themeId === 'missin-you-crazy') {
     return (
       <div className="hero-scene hero-scene--missin" aria-hidden="true">
-        <Suspense fallback={null}>
-          <div className="hero-scene__effect hero-scene__effect--grid">
-            <GridScan
-              sensitivity={0.48} lineThickness={1} linesColor="#2a3355"
-              gridScale={0.15} lineStyle="dashed" lineJitter={0.06}
-              scanColor="#ff99e8" scanOpacity={0.26} enablePost
-              bloomIntensity={0.34} bloomThreshold={0.16} bloomSmoothing={0.18}
-              chromaticAberration={0.0014} noiseIntensity={0.008}
-              scanGlow={0.34} scanSoftness={1.6} scanDuration={2.6} scanDelay={2.4}
-              className="w-full h-full"
-            />
-          </div>
-        </Suspense>
+        {enableEffects ? (
+          <Suspense fallback={null}>
+            <div className="hero-scene__effect hero-scene__effect--grid">
+              <GridScan
+                sensitivity={0.48} lineThickness={1} linesColor="#2a3355"
+                gridScale={0.15} lineStyle="dashed" lineJitter={0.06}
+                scanColor="#ff99e8" scanOpacity={0.26} enablePost
+                bloomIntensity={0.34} bloomThreshold={0.16} bloomSmoothing={0.18}
+                chromaticAberration={0.0014} noiseIntensity={0.008}
+                scanGlow={0.34} scanSoftness={1.6} scanDuration={2.6} scanDelay={2.4}
+                className="w-full h-full"
+              />
+            </div>
+          </Suspense>
+        ) : null}
         <div className="hero-scene__wash hero-scene__wash--missin" />
         <div className="hero-scene__glow hero-scene__glow--missin-purple" />
         <div className="hero-scene__glow hero-scene__glow--missin-pink" />
@@ -58,16 +61,18 @@ function HeroBackground({ theme, themeId }) {
   if (themeId === 'hip-hop-mix') {
     return (
       <div className="hero-scene hero-scene--hiphop" aria-hidden="true">
-        <Suspense fallback={null}>
-          <div className="hero-scene__effect hero-scene__effect--dither">
-            <Dither
-              className="hero-dither-canvas" waveSpeed={0.085}
-              waveFrequency={4.6} waveAmplitude={0.5}
-              waveColor={[0.62, 0.14, 0.08]} colorNum={5} pixelSize={2.6}
-              disableAnimation={false} enableMouseInteraction mouseRadius={0.18}
-            />
-          </div>
-        </Suspense>
+        {enableEffects ? (
+          <Suspense fallback={null}>
+            <div className="hero-scene__effect hero-scene__effect--dither">
+              <Dither
+                className="hero-dither-canvas" waveSpeed={0.085}
+                waveFrequency={4.6} waveAmplitude={0.5}
+                waveColor={[0.62, 0.14, 0.08]} colorNum={5} pixelSize={2.6}
+                disableAnimation={false} enableMouseInteraction mouseRadius={0.18}
+              />
+            </div>
+          </Suspense>
+        ) : null}
         <div className="hero-scene__wash hero-scene__wash--hiphop" />
         <div className="hero-scene__glow hero-scene__glow--hiphop-gold" />
         <div className="hero-scene__glow hero-scene__glow--hiphop-red" />
@@ -78,12 +83,16 @@ function HeroBackground({ theme, themeId }) {
 
   return (
     <div className="hero-scene hero-scene--default" aria-hidden="true">
-      <Particles
-        particleColors={[theme.css['--t-accent'], theme.css['--t-accent-light'], theme.css['--t-text']]}
-        particleCount={200} particleSpread={10} speed={0.1}
-        particleBaseSize={300} moveParticlesOnHover particleHoverFactor={2}
-        alphaParticles disableRotation={false}
-      />
+      {enableEffects ? (
+        <Suspense fallback={null}>
+          <Particles
+            particleColors={[theme.css['--t-accent'], theme.css['--t-accent-light'], theme.css['--t-text']]}
+            particleCount={200} particleSpread={10} speed={0.1}
+            particleBaseSize={300} moveParticlesOnHover particleHoverFactor={2}
+            alphaParticles disableRotation={false}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }
@@ -91,8 +100,12 @@ function HeroBackground({ theme, themeId }) {
 /* ─── Hero Component ──────────────────────────────────────── */
 export default function Hero() {
   const { theme, themeId } = useTheme()
+  const { isConstrained } = usePerformanceMode()
+  const sectionRef = useRef(null)
+  const isHeroVisible = useInView(sectionRef, { margin: '200px 0px' })
   const isMissin = themeId === 'missin-you-crazy'
   const isHipHop = themeId === 'hip-hop-mix'
+  const enableEffects = isHeroVisible && !isConstrained
 
   const titleFont = isHipHop
     ? '"Marsneveneksk", "Old English Text MT", "Lucida Blackletter", serif'
@@ -109,13 +122,14 @@ export default function Hero() {
   return (
     <section
       id="hero"
+      ref={sectionRef}
       className={`hero-section relative min-h-screen flex items-center justify-center overflow-hidden px-6 ${
         isMissin ? 'hero-section--missin' : isHipHop ? 'hero-section--hiphop' : 'hero-section--default'
       }`}
     >
       <div className="hero-section__backdrop absolute inset-0 z-0">
         <ErrorBoundary>
-          <HeroBackground theme={theme} themeId={themeId} />
+          <HeroBackground theme={theme} themeId={themeId} enableEffects={enableEffects} />
         </ErrorBoundary>
       </div>
 
@@ -154,7 +168,7 @@ export default function Hero() {
           >
             Las Pi&ntilde;as City, Metro Manila, Philippines
             <span className="block mt-2 normal-case tracking-[0.04em]">
-              Available for full-time, part-time, and freelance work · Remote, hybrid, or on-site
+              Currently employed · Open to part-time and freelance opportunities
             </span>
           </motion.p>
 
