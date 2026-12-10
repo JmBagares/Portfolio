@@ -1,26 +1,21 @@
 # Portfolio
 
-A personal portfolio built with React and Vite for junior frontend and web development applications. It opens directly to the developer introduction, followed by React projects, deployed company websites, work experience, and skills. A music-inspired turntable and theme experience appears after the professional sections.
+A personal portfolio built with React and Vite for junior frontend and web development applications. It opens on a short introduction, followed by selected projects, work experience and education, an about section with the toolkit, an interactive turntable that restyles the whole site, and a contact form.
 
 ## Features
 
-- Responsive single-page portfolio layout
-- Animated hero, project cards, skills, education, and contact sections
-- Interactive turntable section with draggable records and audio playback
-- Theme engine that changes the site's mood based on the selected/playing record
-- WebGL and shader-based visual effects using Three.js, React Three Fiber, OGL, and postprocessing
-- Smooth motion and scroll animations with Framer Motion
-- Project showcase with image previews, mobile mockup previews, and external links
-- Custom cursor and hover interactions for desktop users
+- Responsive single-page layout with a record-sleeve ("liner notes") visual language
+- Three featured projects plus a compact tracklist for the rest
+- Interactive turntable with draggable records, tap-to-load sleeves and real audio playback
+- Theme engine that changes the palette, type and motion of the whole site to match the record on the deck
+- Now-playing bar that follows the page, with pause, next and a way back to the default theme
+- Contact form backed by Formspree
 
 ## Tech Stack
 
 - React 19
 - Vite
-- Tailwind CSS
-- Framer Motion
-- Three.js / React Three Fiber
-- OGL
+- Tailwind CSS (base layer) with hand-written CSS driven by custom properties
 - React DnD
 - ESLint
 
@@ -70,25 +65,30 @@ npm run lint
 
 ```text
 src/
-  assets/              Images, audio, videos, fonts, and project previews
-  components/          Portfolio sections and reusable interactive components
-  hooks/               Custom React hooks
+  assets/              Images, audio, resume PDFs and project previews
+  components/          Page sections and the turntable
+  data/                Records in the crate and shared profile links
+  hooks/               Audio playback and scroll-reveal hooks
+  player/              Player context shared by the deck, header and now-playing bar
   theme/               Theme configuration and theme context
   App.jsx              Main page composition
   main.jsx             React entry point
-  index.css            Global styles
+  index.css            Global styles and the default theme tokens
 ```
 
 ## Main Sections
 
-- `Hero` - landing section with animated background visuals
-- `SelectedWorks` - project showcase with previews and links
-- `Experience` - internship contributions and company website links
-- `Skills` - development, design, and hardware skill highlights
-- `AboutMe` - short background and mobile thesis contribution
-- `Education` - academic background
-- `TurntableSection` - optional interactive vinyl player and theme/audio experience
-- `Contact` - contact call-to-action
+- `SiteHeader` and `NowPlayingBar` - navigation, resume download and playback controls
+- `Hero` - introduction, portrait sleeve and the at-a-glance strip
+- `SelectedWorks` - three featured projects and the tracklist of the others
+- `Experience` - roles and education
+- `AboutMe` - short background and toolkit
+- `TurntableSection` / `VinylPlayer` - interactive vinyl player that switches themes
+- `Contact` - contact details and form
+
+## Changing a Record
+
+The crate is defined in `src/data/records.js`. Each record points at an audio file in `src/assets/songs` and a sleeve image in `src/assets/BG`. To change a sleeve, replace its image (square images work best) or import a new one there. Each record's theme colors and fonts live in `src/theme/themeConfig.js`; the default theme is the `:root` block in `src/index.css`.
 
 ## Resume
 

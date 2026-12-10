@@ -11,20 +11,13 @@
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",
-    "@react-three/fiber": "^9.6.1",
-    "@react-three/postprocessing": "^3.0.4",
     "@tailwindcss/vite": "^4.2.4",
     "@vercel/analytics": "^2.0.1",
-    "face-api.js": "^0.22.2",
-    "framer-motion": "^12.38.0",
-    "ogl": "^1.0.11",
-    "postprocessing": "^6.39.1",
     "react": "^19.2.5",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
     "react-dom": "^19.2.5",
-    "tailwindcss": "^4.2.4",
-    "three": "^0.184.0"
+    "tailwindcss": "^4.2.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

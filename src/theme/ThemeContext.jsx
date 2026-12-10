@@ -4,16 +4,16 @@ import themes, { THEME_DEFAULT } from './themeConfig'
 const ThemeContext = createContext(null)
 
 const THEME_FONT_STYLESHEETS = {
-  happiness: 'https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap',
-  'missin-you-crazy': 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap',
+  happiness: 'https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap',
+  'missin-you-crazy': 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap',
   'hip-hop-mix': 'https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap',
 }
 
 /**
  * Read the current theme from context.
  * Returns { themeId, theme, setThemeSource }
- *   themeId      – string key in themeConfig (e.g. 'happiness')
- *   theme        – the full config object for the active theme
+ *   themeId        – string key in themeConfig (e.g. 'happiness')
+ *   theme          – the full config object for the active theme
  *   setThemeSource – call with { songId } to trigger theme changes
  */
 // Context and provider intentionally share a module so consumers import one public theme API.
@@ -27,14 +27,15 @@ export function useTheme() {
 export function ThemeProvider({ children }) {
   const [themeId, setThemeId] = useState(THEME_DEFAULT)
   const prevBodyClass = useRef('')
+  const appliedKeys = useRef([])
+  const hasAppliedTheme = useRef(false)
 
   /* Derive the resolved theme object, always a valid object */
   const theme = useMemo(() => themes[themeId] || themes[THEME_DEFAULT], [themeId])
 
   /**
-   * Called by VinylPlayer (or anything else) to signal a theme change.
-   * If songId maps to a known theme → activate it.
-   * Otherwise → revert to default.
+   * Called by the player to signal a theme change.
+   * If songId maps to a known theme, activate it. Otherwise revert to default.
    */
   const setThemeSource = useCallback(({ songId }) => {
     if (songId && themes[songId]) {
@@ -44,17 +45,50 @@ export function ThemeProvider({ children }) {
     }
   }, [])
 
-  /* ── Apply CSS custom properties on #root ──────────────────── */
+  /* Apply the theme's CSS custom properties on <html>. */
   useEffect(() => {
     const documentRoot = document.documentElement
-    const root = document.getElementById('root')
 
-    const vars = theme.css
-    for (const [key, value] of Object.entries(vars)) {
-      documentRoot.style.setProperty(key, value)
-      root?.style.setProperty(key, value)
+    const applyTheme = () => {
+      for (const key of appliedKeys.current) {
+        documentRoot.style.removeProperty(key)
+      }
+
+      const entries = Object.entries(theme.css)
+      for (const [key, value] of entries) {
+        documentRoot.style.setProperty(key, value)
+      }
+
+      appliedKeys.current = entries.map(([key]) => key)
+      documentRoot.dataset.theme = themeId
+
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+      if (themeColorMeta && theme.themeColor) {
+        themeColorMeta.setAttribute('content', theme.themeColor)
+      }
     }
-  }, [theme])
+
+    // Cross-fade between themes where the browser can; otherwise switch at once.
+    const isFirstRun = !hasAppliedTheme.current
+    hasAppliedTheme.current = true
+    const canTransition = !isFirstRun
+      && typeof document.startViewTransition === 'function'
+      && !document.hidden
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (!canTransition) {
+      applyTheme()
+      return
+    }
+
+    try {
+      const transition = document.startViewTransition(applyTheme)
+      transition.ready?.catch(() => {})
+      transition.finished?.catch(() => {})
+    } catch {
+      applyTheme()
+    }
+  }, [theme, themeId])
 
   /* Theme-only webfonts are fetched after a visitor chooses that theme. */
   useEffect(() => {
@@ -71,16 +105,14 @@ export function ThemeProvider({ children }) {
     document.head.appendChild(link)
   }, [themeId])
 
-  /* ── Apply body class for per-theme global selectors ──────── */
+  /* Apply body class for per-theme global selectors. */
   useEffect(() => {
     const body = document.body
 
-    // Remove previous theme class
     if (prevBodyClass.current) {
       body.classList.remove(prevBodyClass.current)
     }
 
-    // Add new theme class
     if (theme.bodyClass) {
       body.classList.add(theme.bodyClass)
     }

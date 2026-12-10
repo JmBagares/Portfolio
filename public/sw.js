@@ -6,7 +6,7 @@
 //   - Static assets (Vite emits content-hashed, immutable files): cache-first.
 //   - Old caches are pruned on activate.
 
-const CACHE_VERSION = 'v2'
+const CACHE_VERSION = 'v3'
 const CACHE_NAME = `jm-portfolio-${CACHE_VERSION}`
 const APP_SHELL = '/'
 

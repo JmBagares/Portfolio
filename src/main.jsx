@@ -4,12 +4,15 @@ import './index.css'
 import App from './App.jsx'
 import { ThemeProvider } from './theme/ThemeContext'
 import { PerformanceProvider } from './performance/PerformanceContext'
+import { PlayerProvider } from './player/PlayerContext'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <PerformanceProvider>
       <ThemeProvider>
-        <App />
+        <PlayerProvider>
+          <App />
+        </PlayerProvider>
       </ThemeProvider>
     </PerformanceProvider>
   </StrictMode>,

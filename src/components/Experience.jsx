@@ -1,137 +1,75 @@
-import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
-import StreetArtLayer from './StreetArtLayer'
+import useReveal from '../hooks/useReveal'
 
-const experience = [
+const ROLES = [
   {
-    id: 1,
-    role: 'Web Developer & CRM Automation Specialist',
-    org: 'Kurtis Online Holdings LLC · Remote',
-    period: 'October 2026 – Present',
-    current: true,
-    color: '#56B6C6',
+    title: 'Web Developer & CRM Automation Specialist',
+    period: 'Oct 2026 to present',
+    company: 'Kurtis Online Holdings LLC · Remote',
     points: [
-      'Build and maintain local lead-generation websites in GoHighLevel and Astro, including custom HTML, CSS, and JavaScript components, responsive layouts, forms, and pre-launch QA.',
-      'Rebuilt a 20-page lead-generation website in Astro and connected its contact form to GoHighLevel through Cloudflare and an inbound webhook, with leads tagged by website and niche.',
-      'Designed a reusable GoHighLevel lead system with lead and call intake workflows, call recordings, standardized custom fields, Customer Leads and Tenant Sales pipelines, and rental-status-based email routing.',
-      'Set up a website lease agreement in GoHighLevel Documents & Contracts with editable tenant fields and e-signature.',
-      'Create reusable templates, AI content prompts, QA checklists, and step-by-step guides so the VA team can build and manage sites consistently.',
+      'Build and maintain local lead-generation websites in GoHighLevel and Astro, with custom HTML, CSS and JavaScript components, forms and pre-launch QA.',
+      'Rebuilt a 20-page lead-generation site in Astro and connected its contact form to GoHighLevel through Cloudflare and an inbound webhook, with leads tagged by website and niche.',
+      'Designed a reusable GoHighLevel lead system: intake workflows, call recordings, standardized custom fields, sales pipelines and rental-status email routing.',
+      'Write the templates, QA checklists and step-by-step guides the VA team uses to build and manage sites consistently.',
     ],
   },
   {
-    id: 2,
-    role: 'IT Intern',
-    org: 'Magnaval Services',
-    period: 'July 2025 – August 2025',
-    current: false,
-    color: '#56B6C6',
+    title: 'IT Intern',
+    period: 'Jul to Aug 2025',
+    company: 'Magnaval Services',
     points: [
-      'Built and deployed two company websites for Magnaval Services and Warduz Petshop using WordPress, cPanel, and custom domain configuration.',
-      'Improved responsive page layouts and organized service and product content for clear browsing across screen sizes.',
-      'Supported client requests and prepared technical documentation.',
-      'Performed hardware and software troubleshooting and assisted with networking, CCTV, and biometric access installations.',
-    ],
-    links: [
-      { label: 'Website Case Study', href: '/case-study-company-websites.html', external: false },
-      { label: 'Magnaval Services', href: 'https://magnavalservices.com', external: true },
-      { label: 'Warduz Petshop', href: 'https://warduzpetshop.com', external: true },
+      'Built and deployed two company websites using WordPress, cPanel and custom domain configuration.',
+      'Supported client requests, prepared technical documentation, and handled hardware, networking, CCTV and biometric access installs.',
     ],
   },
 ]
 
+const EDUCATION = [
+  {
+    label: 'Education / 2022 to 2026',
+    title: 'BS Computer Science',
+    detail: 'Cavite State University, Bacoor Campus. Graduated September 17, 2026.',
+  },
+  {
+    label: 'Senior high / 2020',
+    title: 'ICT Strand',
+    detail: 'University of Perpetual Help System DALTA, Las Piñas Campus.',
+  },
+]
+
 export default function Experience() {
-  const sectionRef = useRef(null)
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' })
+  const ref = useReveal()
 
   return (
-    <section id="experience" className="py-24 md:py-36 relative overflow-hidden" ref={sectionRef}>
-      <StreetArtLayer sectionId="experience" />
-      <div className="section-container max-w-5xl mx-auto px-6 relative z-10">
-        {/* Section header */}
-        <motion.div
-          className="mb-16 text-center"
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="text-teal text-sm font-semibold uppercase tracking-[0.3em] block mb-4">
-            Where I&apos;ve Worked
-          </span>
-          <h2 className="education-section__title text-4xl md:text-6xl transition-colors duration-700" style={{ fontFamily: 'var(--t-heading-font)', color: 'var(--t-text)' }}>
-            Experience
-          </h2>
-        </motion.div>
+    <section id="experience" ref={ref} className="section section--split shell" aria-labelledby="experience-title">
+      <div className="section-title">
+        <p className="eyebrow mono">Credits</p>
+        <h2 id="experience-title" className="display h2">Experience</h2>
+      </div>
 
-        {/* Timeline */}
-        <div className="relative max-w-2xl mx-auto">
-          {/* Vertical line */}
-          <div className="absolute left-6 md:left-8 top-0 bottom-0 w-px bg-deep/10" />
+      <div className="section__body">
+        {ROLES.map((role) => (
+          <article key={role.title} className="role">
+            <div className="role__header">
+              <h3 className="display role__title">{role.title}</h3>
+              <p className="role__period mono">{role.period}</p>
+            </div>
+            <p className="role__company">{role.company}</p>
+            <ul className="bullets bullets--loose">
+              {role.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
 
-          <div className="space-y-12">
-            {experience.map((item, index) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, x: -30 }}
-                animate={isInView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.7, delay: 0.2 + index * 0.15, ease: [0.22, 1, 0.36, 1] }}
-                className="timeline-item relative pl-16 md:pl-20"
-              >
-                {/* Timeline dot */}
-                <div className="absolute left-4 md:left-6 top-1 flex items-center justify-center">
-                  <div className="w-4 h-4 rounded-full border-2 relative"
-                    style={{
-                      borderColor: item.color,
-                      backgroundColor: item.current ? item.color : 'transparent',
-                    }}>
-                    {item.current && (
-                      <div className="absolute inset-0 rounded-full animate-ping opacity-30"
-                        style={{ backgroundColor: item.color }} />
-                    )}
-                  </div>
-                </div>
-
-                {/* Card */}
-                <div className="timeline-card glass-card p-6 rounded-[24px] transition-all duration-300">
-                  {/* Period badge */}
-                  <span className="inline-block text-xs font-semibold uppercase tracking-[0.15em] px-3 py-1 rounded-full mb-3"
-                    style={{
-                      backgroundColor: `${item.color}15`,
-                      color: item.color,
-                      border: `1px solid ${item.color}25`,
-                    }}>
-                    {item.period}
-                  </span>
-
-                  <h3 className="text-lg md:text-xl font-semibold leading-snug mb-1 transition-colors duration-700" style={{ color: 'var(--t-text)' }}>
-                    {item.role}
-                  </h3>
-                  <p className="text-sm md:text-base font-light mb-4 transition-colors duration-700" style={{ color: 'var(--t-text-muted)' }}>
-                    {item.org}
-                  </p>
-
-                  <ul className="space-y-2">
-                    {item.points.map((point) => (
-                      <li key={point} className="relative pl-5 text-sm font-light leading-relaxed transition-colors duration-700" style={{ color: 'var(--t-text-muted)' }}>
-                        <span className="absolute left-0 top-2 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: item.color }} />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                  {item.links?.length ? (
-                    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3" aria-label={`${item.role} links`}>
-                      {item.links.map((link) => (
-                        <a key={link.href} href={link.href} className="theme-link-muted text-sm font-medium underline underline-offset-4"
-                          target={link.external ? '_blank' : undefined}
-                          rel={link.external ? 'noopener noreferrer' : undefined}>
-                          {link.label}
-                        </a>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              </motion.div>
-            ))}
-          </div>
+        <div className="education">
+          {EDUCATION.map((item) => (
+            <div key={item.title} className="education__item">
+              <p className="stack mono">{item.label}</p>
+              <h3 className="education__title">{item.title}</h3>
+              <p className="education__detail">{item.detail}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
