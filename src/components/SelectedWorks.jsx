@@ -13,10 +13,48 @@ import { trackEvent } from '../utils/analytics'
 
 const SIGNSENSE_COVER = '/projects/signsense/cover.svg'
 
+const QWAIB_SHOTS = [
+  {
+    src: '/projects/qwaib/landing.webp',
+    alt: 'QWAIB landing page: Know Every Asset. Never Miss a Warranty.',
+    width: 1600,
+    height: 1000,
+  },
+  {
+    src: '/projects/qwaib/action-center.webp',
+    alt: 'QWAIB Action Center listing the warranties, maintenance and claims that need attention, shown with test data',
+    width: 1600,
+    height: 1000,
+  },
+]
+
+const COMPANY_SHOTS = [
+  { src: magnavalSite, alt: 'Magnaval Services website home page', width: 1900, height: 912 },
+  { src: warduzSite, alt: 'Warduz Petshop website home page', width: 1897, height: 912 },
+]
+
 const FEATURED = [
   {
+    id: 'qwaib',
+    kind: 'Web app / Client project, in development',
+    title: 'QWAIB',
+    summary:
+      'A warranty and asset tracker for service contractors. Customers, equipment, warranties, service history and claims live in one workspace, and an Action Center shows what needs attention next.',
+    points: [
+      'Solo developer, from database schema to interface',
+      'Each business only sees its own records, enforced with PostgreSQL Row Level Security',
+      'Warranty scanner with in-browser OCR, CSV and Excel import, and PDF Warranty Passports',
+      'Backed by 1,100+ automated unit tests plus database policy checks',
+    ],
+    stack: 'Next.js · React · TypeScript · Supabase · PostgreSQL · Tailwind CSS',
+    media: 'browsers',
+    shots: QWAIB_SHOTS,
+    primary: { label: 'Read the case study →', href: '/case-study-qwaib.html' },
+    links: [],
+    note: 'Private client repository. Screens show sample and test data.',
+  },
+  {
     id: 'petsos',
-    number: '01',
     kind: 'Mobile app / Thesis project',
     title: 'PetSOS',
     summary:
@@ -35,7 +73,6 @@ const FEATURED = [
   },
   {
     id: 'signsense',
-    number: '02',
     kind: 'Computer vision / Live',
     title: 'SignSense',
     summary:
@@ -55,7 +92,6 @@ const FEATURED = [
   },
   {
     id: 'company-websites',
-    number: '03',
     kind: 'WordPress / Internship',
     title: 'Two company websites',
     summary:
@@ -67,6 +103,7 @@ const FEATURED = [
     ],
     stack: 'WordPress · Elementor · cPanel · Custom domains',
     media: 'browsers',
+    shots: COMPANY_SHOTS,
     primary: { label: 'Read the case study →', href: '/case-study-company-websites.html' },
     links: [
       { label: 'Magnaval ↗', href: 'https://magnavalservices.com', external: true },
@@ -78,7 +115,6 @@ const FEATURED = [
 const TRACKS = [
   {
     id: 'lunan',
-    number: '04',
     title: 'Lunan',
     summary: 'Android travel diary with saved places, photos and maps. Saved diary data stays available offline',
     meta: 'Solo · React Native · Expo',
@@ -87,7 +123,6 @@ const TRACKS = [
   },
   {
     id: 'petsos-landing',
-    number: '05',
     title: 'PetSOS landing page',
     summary: 'Responsive promotional site that explains the rescue app and its features',
     meta: 'Solo · React 19 · Tailwind · GSAP',
@@ -96,7 +131,6 @@ const TRACKS = [
   },
   {
     id: 'enrollment',
-    number: '06',
     title: 'CvSU Enrollment System',
     summary: 'Enrollment interface with form validation and API requests to a team-built backend',
     meta: 'Front end, team · React · Axios',
@@ -105,7 +139,6 @@ const TRACKS = [
   },
   {
     id: 'adventurers-quest',
-    number: '07',
     title: "Adventurer's Quest",
     summary: '2D adventure game with playable encounters and connected scenes',
     meta: 'Solo · Godot',
@@ -114,7 +147,6 @@ const TRACKS = [
   },
   {
     id: 'webit',
-    number: '08',
     title: 'WebIT',
     summary: 'Fictional company website built as a landing-page style course project',
     meta: 'Solo · React',
@@ -124,6 +156,10 @@ const TRACKS = [
   },
 ]
 
+function trackNumber(position) {
+  return String(position).padStart(2, '0')
+}
+
 function externalProps(isExternal) {
   return isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 }
@@ -132,7 +168,9 @@ function trackProjectLink(project, label) {
   trackEvent('project_link_click', { project, link: label })
 }
 
-function FeaturedMedia({ media }) {
+function FeaturedMedia({ project }) {
+  const { media, shots = [] } = project
+
   if (media === 'phones') {
     return (
       <div className="feature__media feature__media--phones">
@@ -153,20 +191,21 @@ function FeaturedMedia({ media }) {
 
   return (
     <div className="feature__media feature__media--browsers">
-      <img src={magnavalSite} alt="Magnaval Services website home page" width="1900" height="912" loading="lazy" decoding="async" />
-      <img src={warduzSite} alt="Warduz Petshop website home page" width="1897" height="912" loading="lazy" decoding="async" />
+      {shots.map((shot) => (
+        <img key={shot.src} src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+      ))}
     </div>
   )
 }
 
-function FeaturedProject({ project }) {
+function FeaturedProject({ project, number }) {
   const ref = useReveal()
 
   return (
     <article ref={ref} className="feature">
-      <FeaturedMedia media={project.media} />
+      <FeaturedMedia project={project} />
       <div className="feature__body">
-        <p className="eyebrow mono">{`${project.number} / ${project.kind}`}</p>
+        <p className="eyebrow mono">{`${number} / ${project.kind}`}</p>
         <h3 className="feature__title display">{project.title}</h3>
         <p className="feature__summary">{project.summary}</p>
         <ul className="bullets">
@@ -196,15 +235,16 @@ function FeaturedProject({ project }) {
             </a>
           ))}
         </div>
+        {project.note ? <p className="feature__note">{project.note}</p> : null}
       </div>
     </article>
   )
 }
 
-function TrackRow({ track }) {
+function TrackRow({ track, number }) {
   const content = (
     <>
-      <span className="track__number mono">{track.number}</span>
+      <span className="track__number mono">{number}</span>
       <img className="track__thumb" src={track.thumb} alt="" width="288" height="180" loading="lazy" decoding="async" />
       <span className="track__title display">{track.title}</span>
       <span className="track__summary">{track.summary}</span>
@@ -244,22 +284,24 @@ export default function SelectedWorks() {
           <h2 id="work-title" className="display h2 h2--large">Selected work</h2>
         </div>
         <p className="work__intro">
-          Three projects I would walk you through first. Five more sit in the tracklist below.
+          Four projects I would walk you through first. Five more sit in the tracklist below.
         </p>
       </div>
 
-      {FEATURED.map((project) => (
-        <FeaturedProject key={project.id} project={project} />
+      {FEATURED.map((project, index) => (
+        <FeaturedProject key={project.id} project={project} number={trackNumber(index + 1)} />
       ))}
 
       <div ref={tracklistRef} className="tracklist">
         <div className="tracklist__header">
           <h3 className="display tracklist__title">Also on the record</h3>
-          <p className="stack mono">Tracks 04 to 08</p>
+          <p className="stack mono">
+            {`Tracks ${trackNumber(FEATURED.length + 1)} to ${trackNumber(FEATURED.length + TRACKS.length)}`}
+          </p>
         </div>
         <ol className="tracklist__rows">
-          {TRACKS.map((track) => (
-            <TrackRow key={track.id} track={track} />
+          {TRACKS.map((track, index) => (
+            <TrackRow key={track.id} track={track} number={trackNumber(FEATURED.length + index + 1)} />
           ))}
         </ol>
       </div>

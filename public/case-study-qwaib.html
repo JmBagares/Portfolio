@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>QWAIB Case Study | Jan Manuel Bagares</title>
+  <link rel="canonical" href="https://www.jmbagares.com/case-study-qwaib.html" />
+  <meta name="description" content="Case study of QWAIB, a warranty and asset tracking web app for service contractors, built by Jan Manuel Bagares with Next.js, TypeScript, Supabase and PostgreSQL Row Level Security." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/case-study.css" />
+  <link rel="stylesheet" href="/case-study-responsive.css" />
+</head>
+<body>
+  <main class="wrap">
+    <nav class="topbar" aria-label="Breadcrumb"><a class="back-link" href="/#work">&larr; Back to Projects</a></nav>
+
+    <header>
+      <span class="eyebrow">Client Project Case Study</span>
+      <h1>QWAIB</h1>
+      <p class="subtitle">A warranty and asset tracking web app for service contractors, with an Action Center that shows what needs attention next.</p>
+      <p class="meta">Solo Developer &middot; Client project &middot; October 2026 &ndash; present &middot; In development</p>
+      <div class="tags">
+        <span class="tag">Next.js</span>
+        <span class="tag">React</span>
+        <span class="tag">TypeScript</span>
+        <span class="tag">Supabase</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">Row Level Security</span>
+        <span class="tag">Tailwind CSS</span>
+        <span class="tag">Playwright</span>
+      </div>
+    </header>
+
+    <div class="metrics">
+      <div class="metric"><span class="metric-value">1,142</span><span class="metric-label">Automated unit tests passing</span></div>
+      <div class="metric"><span class="metric-value">1,073</span><span class="metric-label">Database and access-policy checks passing</span></div>
+      <div class="metric"><span class="metric-value">20</span><span class="metric-label">SQL migrations</span></div>
+      <div class="metric"><span class="metric-value">7</span><span class="metric-label">Linked record types</span></div>
+    </div>
+
+    <section class="block">
+      <h2>1. Project Overview</h2>
+      <p>QWAIB is a web app for service contractors who install and maintain equipment such as air conditioners, water heaters and solar inverters. It keeps each customer, the equipment installed for them, its warranties, service visits, claims and recorded costs connected in one workspace, so the contractor can see which warranties are about to expire, which maintenance is overdue and which records are missing information.</p>
+      <p class="note">This is client work that is still in development. The source code is private and the app is not publicly deployed yet, so this page shows it through screenshots. The screens below use sample and test records, not real customer data.</p>
+      <figure class="project-figure">
+        <img src="/projects/qwaib/landing.webp" alt="QWAIB landing page with the headline Know Every Asset. Never Miss a Warranty. beside an Action Center illustration" width="1600" height="1000" loading="lazy" decoding="async" />
+        <figcaption>The public landing page, captured from a local production build.</figcaption>
+      </figure>
+    </section>
+
+    <section class="block">
+      <h2>2. Problem and Objectives</h2>
+      <p>A contractor&apos;s warranty information usually lives in paper documents, photos of equipment labels and separate spreadsheets. When a unit fails, someone has to work out whether it is still covered and whether the paperwork for a claim exists. The goal was one place that holds the records, and a clear list of what to act on, without the app pretending to decide coverage or claim approval on the contractor&apos;s behalf.</p>
+    </section>
+
+    <section class="block">
+      <h2>3. My Role and Contributions</h2>
+      <p>I am the only developer on the project. I designed the data model, wrote the SQL migrations and access policies, built the Next.js application and its interface, and wrote the automated tests and the project documentation. The work is delivered to the client in milestones.</p>
+    </section>
+
+    <section class="block">
+      <h2>4. Technology Stack</h2>
+      <p>The app is one Next.js App Router project written in TypeScript, with React Server Components, Server Actions and Tailwind CSS. Supabase provides authentication, the PostgreSQL database and private file storage. PDFs are generated on the server, and text recognition for the warranty scanner runs in the browser with Tesseract.js. Tests run on Node&apos;s test runner, an embedded PostgreSQL database and Playwright.</p>
+    </section>
+
+    <section class="block">
+      <h2>5. Key Features</h2>
+      <ul>
+        <li><strong>Connected records:</strong> customers, assets, jobs, warranties, service visits, claims and cost entries, each with search, pagination and guarded deletion.</li>
+        <li><strong>Action Center:</strong> rules run over the saved records and list warranties expiring soon, maintenance and review dates that are due, claim follow-ups and records with missing information, with a monthly report of what changed.</li>
+        <li><strong>Warranty scanner:</strong> take a photo or choose an image or PDF of an equipment label, extract the visible details in the browser, review every field, then match it to an asset and save only the values that were ticked.</li>
+        <li><strong>Import and export:</strong> a five-step wizard brings in customers, assets and warranties from CSV or Excel files with validation and a duplicate review before anything is saved, and every list exports to CSV.</li>
+        <li><strong>Warranty Passport and QR labels:</strong> a PDF summary of one asset&apos;s warranties, service history and claims, and a printable QR label that opens the asset&apos;s page after login.</li>
+        <li><strong>Guided setup:</strong> new businesses are walked through their first customer, asset, warranty and documents, or can start from a spreadsheet instead.</li>
+      </ul>
+      <figure class="project-figure">
+        <img src="/projects/qwaib/action-center.webp" alt="Action Center overview with tabs for Maintenance, Expirations, Attention items and Monthly report, and a list of fifteen items needing attention" width="1600" height="1000" loading="lazy" decoding="async" />
+        <figcaption>Action Center overview. Rendered from the project&apos;s screen previews with test records, which is why the names read &ldquo;[FIXTURE]&rdquo;.</figcaption>
+      </figure>
+      <figure class="project-figure">
+        <img src="/projects/qwaib/guided-setup.webp" alt="Guided setup screen offering two ways to start: add first records by hand or bring in a spreadsheet" width="1400" height="875" loading="lazy" decoding="async" />
+        <figcaption>Guided setup: start from scratch or import existing data.</figcaption>
+      </figure>
+      <figure class="project-figure">
+        <img src="/projects/qwaib/import-preview.webp" alt="Import wizard preview step showing rows in the file, empty rows ignored, rows to import and how the first row will be read" width="1400" height="875" loading="lazy" decoding="async" />
+        <figcaption>Import wizard, step 3 of 5: a preview of how each row will be read before anything is saved (test records).</figcaption>
+      </figure>
+      <figure class="project-figure">
+        <img src="/projects/qwaib/scanner-save.webp" alt="Scanner Save to record panel comparing the scanned warranty start and end dates with the values already on record" width="1400" height="875" loading="lazy" decoding="async" />
+        <figcaption>Warranty scanner: scanned values are compared with the saved record, and only ticked values are saved (test records).</figcaption>
+      </figure>
+    </section>
+
+    <section class="block">
+      <h2>6. Technical Implementation</h2>
+      <ul>
+        <li><strong>Tenant isolation in the database:</strong> every table that holds business data has Row Level Security enabled, so a signed-in user can only read and write rows that belong to their own business. The app never uses an administrative key to get around those policies.</li>
+        <li><strong>Server-side identity checks:</strong> protected pages, Server Actions and route handlers each verify the user with Supabase again on the server. A business ID sent from a form is treated as a request, never as proof of access.</li>
+        <li><strong>Exact money:</strong> recorded costs are stored as exact decimals and summed per currency in integer units, so totals never pass through floating-point arithmetic and currencies are never mixed.</li>
+        <li><strong>Private documents and local OCR:</strong> uploaded photos are re-encoded on the server without location metadata, files are stored privately, and the text recognition assets are served from the app itself instead of a third-party CDN.</li>
+        <li><strong>Careful imports and exports:</strong> files are checked against size, row and column limits, encrypted or unreadable workbooks are refused, and exported cells are guarded so a spreadsheet cannot read saved text as a formula.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>7. Challenges and Solutions</h2>
+      <p>The hardest part to get right was proving that one business can never see another&apos;s records. Reading the policies is not enough, so the test suite starts an embedded PostgreSQL database, applies the real migrations, and then runs the queries as ordinary signed-in and anonymous roles: two businesses, tampered IDs, and every read and write that should be denied. It needs no Docker or hosted project, so the checks can be run on any machine before a change goes in.</p>
+      <p>The second challenge was keeping the Action Center honest. Each item states the recorded fact it is based on and the next step, and checks that still need agreed rules with the client are listed as &ldquo;not checked yet&rdquo; instead of being guessed.</p>
+      <figure class="project-figure">
+        <img src="/projects/qwaib/monthly-report.webp" alt="Monthly report for November 2026 showing scans recorded, first and last scan dates and counts of new and still-open items" width="1400" height="875" loading="lazy" decoding="async" />
+        <figcaption>Monthly report: what was new, still open and no longer flagged, based on recorded scans (test records).</figcaption>
+      </figure>
+    </section>
+
+    <section class="block">
+      <h2>8. Testing and Results</h2>
+      <ul>
+        <li><strong>1,142 unit tests</strong> cover validation, the Action Center rules, import and export, the scanner&apos;s save step and static renders of 179 named screen states.</li>
+        <li><strong>1,073 database checks</strong> run the real migrations and access policies in the embedded PostgreSQL database.</li>
+        <li><strong>A Playwright browser suite</strong> checks public navigation and that every protected route turns away anonymous visitors, on desktop and mobile.</li>
+        <li><strong>Screen previews</strong> lay out each named state at six widths and fail on horizontal overflow or touch targets smaller than 44 pixels.</li>
+      </ul>
+      <p>The unit and database suites were last run in December 2026 and all passed. The app is a development preview: it is not publicly deployed, and email reminders, scheduled checks and subscriptions are later work.</p>
+    </section>
+
+    <section class="block">
+      <h2>9. What I Learned</h2>
+      <p>This project moved me from front-end work into owning a full application: modelling data so the database enforces the rules, treating authorization as something to test instead of assume, and writing down exactly what a feature does and does not claim. It also taught me to keep a client project reviewable, with documented decisions and results recorded as they happened.</p>
+    </section>
+
+    <footer><a class="btn btn-primary" href="/#work">Back to Projects</a><a class="btn" href="/#contact">Get in Touch</a></footer>
+  </main>
+</body>
+</html>

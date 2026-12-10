@@ -7,7 +7,16 @@ const TOOLKIT = [
   },
   {
     label: 'From project work',
-    items: ['React', 'TypeScript', 'React Native and Expo', 'Supabase and PostgreSQL', 'Tailwind CSS', 'Framer Motion'],
+    items: [
+      'React and Next.js',
+      'TypeScript',
+      'React Native and Expo',
+      'Supabase and PostgreSQL',
+      'Row Level Security',
+      'Tailwind CSS',
+      'Playwright testing',
+      'Framer Motion',
+    ],
   },
   {
     label: 'Also',
@@ -34,8 +43,9 @@ export default function AboutMe() {
         <p className="about__more">
           On the job I build and maintain local lead-generation sites, connect their forms to
           automated lead workflows, and write the templates, QA checklists and documentation that
-          keep delivery consistent. My project work adds React, TypeScript, React Native, Expo and
-          Supabase.
+          keep delivery consistent. My project work adds React, Next.js, TypeScript, React Native,
+          Expo and Supabase, most recently on QWAIB, a warranty and asset tracker I am building
+          for a client.
         </p>
 
         <div className="toolkit">

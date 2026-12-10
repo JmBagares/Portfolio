@@ -5,7 +5,7 @@ A personal portfolio built with React and Vite for junior frontend and web devel
 ## Features
 
 - Responsive single-page layout with a record-sleeve ("liner notes") visual language
-- Three featured projects plus a compact tracklist for the rest
+- Four featured projects plus a compact tracklist for the rest
 - Interactive turntable with draggable records, tap-to-load sleeves and real audio playback
 - Theme engine that changes the palette, type and motion of the whole site to match the record on the deck
 - Now-playing bar that follows the page, with pause, next and a way back to the default theme
@@ -80,7 +80,7 @@ src/
 
 - `SiteHeader` and `NowPlayingBar` - navigation, resume download and playback controls
 - `Hero` - introduction, portrait sleeve and the at-a-glance strip
-- `SelectedWorks` - three featured projects and the tracklist of the others
+- `SelectedWorks` - four featured projects and the tracklist of the others (numbers follow their order in the file)
 - `Experience` - roles and education
 - `AboutMe` - short background and toolkit
 - `TurntableSection` / `VinylPlayer` - interactive vinyl player that switches themes
@@ -113,6 +113,8 @@ npm run build
 ```
 
 Project claims should describe completed work and distinguish individual contributions from team work. Lunan stores saved diary data locally; map tiles and reverse geocoding require a connection.
+
+QWAIB is client work in development with a private repository, so it is shown through a case study (`public/case-study-qwaib.html`) and screenshots in `public/projects/qwaib/`. The landing page was captured from a local production build; the application screens come from that project's own fixture previews and show test records. Replace them with captures from the running app when it is deployed, and keep client names and commercial terms out of the portfolio.
 
 ## Evidence Still to Add
 

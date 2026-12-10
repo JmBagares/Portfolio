@@ -9,6 +9,10 @@ const FACTS = [
     text: 'Web Developer & CRM Automation Specialist at Kurtis Online Holdings, remote',
   },
   {
+    label: 'Building',
+    text: 'QWAIB, a warranty and asset tracker for service contractors, in Next.js and Supabase',
+  },
+  {
     label: 'Recently shipped',
     text: 'A 20-page lead-generation site rebuilt in Astro, with forms feeding GoHighLevel',
   },
@@ -42,7 +46,7 @@ export default function Hero() {
           </h1>
 
           <p className="hero__lede">
-            Frontend developer working in Astro, React and TypeScript, with forms wired straight
+            Frontend developer working in Astro, React, Next.js and TypeScript, with forms wired straight
             into GoHighLevel CRM workflows. Currently at Kurtis Online Holdings, and open to
             part-time and freelance projects.
           </p>
