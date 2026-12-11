@@ -9,8 +9,11 @@ import Experience from './components/Experience'
 import AboutMe from './components/AboutMe'
 import Contact from './components/Contact'
 import SiteFooter from './components/SiteFooter'
+import CrateSheet from './components/CrateSheet'
+import Lightbox from './components/Lightbox'
 import DeferredSection from './components/DeferredSection'
 import ErrorBoundary from './components/ErrorBoundary'
+import { initJumps } from './navigation/goTo'
 import { initializeAnalytics, initScrollDepthTracking } from './utils/analytics'
 
 // The turntable brings the drag-and-drop library with it, so it loads as the
@@ -21,7 +24,12 @@ export default function App() {
   useEffect(() => {
     initializeAnalytics()
     const cleanupScrollTracking = initScrollDepthTracking()
-    return cleanupScrollTracking
+    const cleanupJumps = initJumps()
+
+    return () => {
+      cleanupScrollTracking()
+      cleanupJumps()
+    }
   }, [])
 
   return (
@@ -36,15 +44,21 @@ export default function App() {
         <Operations />
         <Experience />
         <AboutMe />
-        <DeferredSection id="records" minHeight="960px" preloadDistance={900}>
-          <ErrorBoundary>
-            <TurntableSection />
-          </ErrorBoundary>
-        </DeferredSection>
+        {/* The section spy watches this wrapper: the turntable takes the
+            place of its stand-in, so the section element itself changes. */}
+        <div data-spy="records">
+          <DeferredSection id="records" className="deferred-section--records" preloadDistance={900}>
+            <ErrorBoundary>
+              <TurntableSection />
+            </ErrorBoundary>
+          </DeferredSection>
+        </div>
         <Contact />
       </main>
 
       <SiteFooter />
+      <CrateSheet />
+      <Lightbox />
       <Analytics />
     </div>
   )

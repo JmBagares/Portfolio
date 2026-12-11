@@ -1,40 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { readPerformanceProfile } from './profile'
 
 const PerformanceContext = createContext(null)
-
-function getConnection() {
-  return navigator.connection || navigator.mozConnection || navigator.webkitConnection
-}
-
-function readPerformanceProfile() {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
-    return {
-      isConstrained: false,
-      reducedMotion: false,
-      saveData: false,
-      slowConnection: false,
-      lowMemory: false,
-      lowCpu: false,
-    }
-  }
-
-  const connection = getConnection()
-  const effectiveType = connection?.effectiveType
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const saveData = connection?.saveData === true
-  const slowConnection = ['slow-2g', '2g', '3g'].includes(effectiveType)
-  const lowMemory = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4
-  const lowCpu = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4
-
-  return {
-    isConstrained: reducedMotion || saveData || slowConnection || lowMemory || lowCpu,
-    reducedMotion,
-    saveData,
-    slowConnection,
-    lowMemory,
-    lowCpu,
-  }
-}
 
 // Context and provider intentionally share one public performance API.
 // eslint-disable-next-line react-refresh/only-export-components
@@ -53,7 +20,7 @@ export function PerformanceProvider({ children }) {
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const connection = getConnection()
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection
     const updateProfile = () => setProfile(readPerformanceProfile())
 
     if (motionQuery.addEventListener) {

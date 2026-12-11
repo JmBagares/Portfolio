@@ -1,6 +1,9 @@
+import { useEffect, useRef } from 'react'
 import portrait from '../assets/picture/webp/1-720.webp'
 import usePointerTilt from '../hooks/usePointerTilt'
+import useReveal from '../hooks/useReveal'
 import { usePlayer } from '../player/PlayerContext'
+import { openSheet } from '../sheets/sheetStore'
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, RESUME_FILENAME, RESUME_URL } from '../data/links'
 import { trackEvent } from '../utils/analytics'
 
@@ -27,14 +30,48 @@ const FACTS = [
   },
 ]
 
+// The needle drop: the CSS animations that run once when the page loads.
+const INTRO_ANIMATIONS = ['vinyl-out', 'sticker-press', 'door-in']
+
 export default function Hero() {
   const { isPlaying } = usePlayer()
+  const heroRef = useRef(null)
   const sleeveRef = usePointerTilt()
+  const factsRef = useReveal()
+
+  // The needle drop is CSS and starts with the first paint, before this code
+  // runs. Once it is over the section is marked as played, and the CSS no
+  // longer names the animations. Without the mark they would run a second
+  // time whenever the motion profile changes after load, for example when a
+  // slow connection picks up speed.
+  useEffect(() => {
+    const hero = heroRef.current
+
+    if (typeof hero.getAnimations !== 'function') {
+      return undefined
+    }
+
+    let isCurrent = true
+    const intro = hero
+      .getAnimations({ subtree: true })
+      .filter((animation) => INTRO_ANIMATIONS.includes(animation.animationName))
+
+    Promise.allSettled(intro.map((animation) => animation.finished)).then(() => {
+      if (isCurrent) {
+        hero.dataset.played = ''
+      }
+    })
+
+    return () => {
+      isCurrent = false
+    }
+  }, [])
 
   return (
     <>
-      <section className="hero shell" aria-labelledby="hero-title">
-        <div className="hero__copy">
+      {/* The three blocks are in the order a phone shows them. */}
+      <section ref={heroRef} className="hero shell" aria-labelledby="hero-title">
+        <div className="hero__intro">
           <p className="hero__meta mono">
             <span className="dot" aria-hidden="true" />
             <span>Web developer</span>
@@ -44,9 +81,42 @@ export default function Hero() {
           </p>
 
           <h1 id="hero-title" className="hero__title display">
-            I build websites and the lead systems behind them.
+            I build <a className="hero__door" href="#work">websites</a> and
+            the <a className="hero__door" href="#operations">lead systems</a> behind them.
           </h1>
+        </div>
 
+        <div className="hero__visual">
+          <div ref={sleeveRef} className="sleeve-art">
+            <button
+              type="button"
+              className={'sleeve-art__vinyl' + (isPlaying ? ' is-spinning' : '')}
+              aria-label="Pick a record"
+              aria-haspopup="dialog"
+              onClick={() => openSheet('crate')}
+            >
+              <span className="sleeve-art__label">
+                <span />
+              </span>
+            </button>
+            <figure className="sleeve-art__card">
+              <img
+                src={portrait}
+                alt="Pixel-art portrait of Jan Manuel Bagares"
+                width="720"
+                height="960"
+                fetchPriority="high"
+              />
+              <figcaption className="mono">
+                <span>Jan Manuel Bagares</span>
+                <span>Side A</span>
+              </figcaption>
+            </figure>
+            <p className="sleeve-art__sticker mono">Open to freelance</p>
+          </div>
+        </div>
+
+        <div className="hero__rest">
           <p className="hero__lede">
             Frontend developer building projects in React, Next.js and TypeScript. In my day job
             I set up and run the systems behind a US website-rental business: GoHighLevel
@@ -73,36 +143,12 @@ export default function Hero() {
             <a href={`mailto:${EMAIL}`}>Email</a>
           </div>
         </div>
-
-        <div className="hero__visual">
-          <div ref={sleeveRef} className="sleeve-art">
-            <div className={`sleeve-art__vinyl ${isPlaying ? 'is-spinning' : ''}`} aria-hidden="true">
-              <div className="sleeve-art__label">
-                <span />
-              </div>
-            </div>
-            <figure className="sleeve-art__card">
-              <img
-                src={portrait}
-                alt="Pixel-art portrait of Jan Manuel Bagares"
-                width="720"
-                height="960"
-                fetchPriority="high"
-              />
-              <figcaption className="mono">
-                <span>Jan Manuel Bagares</span>
-                <span>Side A</span>
-              </figcaption>
-            </figure>
-            <p className="sleeve-art__sticker mono">Open to freelance</p>
-          </div>
-        </div>
       </section>
 
-      <section className="facts shell" aria-label="At a glance">
+      <section ref={factsRef} className="facts shell" aria-label="At a glance">
         <dl className="facts__grid">
-          {FACTS.map((fact) => (
-            <div key={fact.label} className="facts__item">
+          {FACTS.map((fact, index) => (
+            <div key={fact.label} className="facts__item" data-cue="rise" style={{ '--i': index }}>
               <dt className="eyebrow mono">{fact.label}</dt>
               <dd>{fact.text}</dd>
             </div>

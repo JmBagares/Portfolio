@@ -1,11 +1,23 @@
 import { useEffect, useRef } from 'react'
 
+// How far above the bottom of the window a block's top edge has to be before
+// its entrance plays, as a percentage of the window's height. The entrances
+// move things without hiding them, so they are only seen once the block is
+// properly on screen: any closer to the bottom edge and the rule under a
+// section header is still below the fold while it draws.
+const REVEAL_LINE = 30
+
 /**
- * Fade-and-rise entrance for a block as it scrolls into view.
+ * Scroll entrance for a section-level block.
  *
- * The element is only hidden once this hook has confirmed it is below the
- * fold and that motion is welcome, so content never depends on the animation
- * to become readable.
+ * The hook only sets classes: `reveal` on a block that starts below the
+ * screen, and `is-visible` once its top edge passes the reveal line. The CSS
+ * turns those into --drawn (0, then 1), which rules and [data-cue] children
+ * read with a default of 1. Nothing is ever made transparent, and a block
+ * this hook never touches is fully drawn.
+ *
+ * It does nothing unless the page is on the full performance profile with
+ * reduced motion off.
  */
 export default function useReveal() {
   const ref = useRef(null)
@@ -17,33 +29,61 @@ export default function useReveal() {
       return undefined
     }
 
+    const isFull = document.documentElement.dataset.performance === 'full'
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const isLite = document.documentElement.dataset.performance === 'lite'
 
-    if (prefersReducedMotion || isLite) {
+    if (!isFull || prefersReducedMotion) {
       return undefined
     }
 
-    if (element.getBoundingClientRect().top < window.innerHeight * 0.92) {
-      return undefined
-    }
+    let isArmed = false
 
-    element.classList.add('reveal')
-
+    // The root reaches far above the window, so "intersecting" means the top
+    // edge is at or above the reveal line. A fling, the End key or an anchor
+    // jump past the block therefore still resolves it.
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1]
+
         if (entry.isIntersecting) {
-          element.classList.add('is-visible')
-          observer.disconnect()
+          if (isArmed) {
+            element.classList.add('is-visible')
+          }
+
+          stop()
+          return
+        }
+
+        // Arm only what is fully below the window. A block whose top is
+        // already on screen keeps its finished look.
+        if (!isArmed && entry.boundingClientRect.top >= window.innerHeight) {
+          isArmed = true
+          element.classList.add('reveal')
         }
       },
-      { rootMargin: '0px 0px -8% 0px' },
+      { rootMargin: `100000px 0px -${REVEAL_LINE}% 0px` },
     )
 
+    // The web fonts make the hero taller when they arrive, which can push a
+    // block that was on screen at the first reading below the window.
+    // Observing it afresh reads its position again, so it can still be armed.
+    function readAgain() {
+      if (!isArmed) {
+        observer.unobserve(element)
+        observer.observe(element)
+      }
+    }
+
+    function stop() {
+      observer.disconnect()
+      document.fonts?.removeEventListener('loadingdone', readAgain)
+    }
+
     observer.observe(element)
+    document.fonts?.addEventListener('loadingdone', readAgain)
 
     return () => {
-      observer.disconnect()
+      stop()
       element.classList.remove('reveal', 'is-visible')
     }
   }, [])

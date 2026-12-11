@@ -78,16 +78,20 @@ const PRINCIPLES = [
 ]
 
 export default function AboutMe() {
-  const ref = useReveal()
+  const headerRef = useReveal()
+  const toolkitRef = useReveal()
+  const principlesRef = useReveal()
 
   return (
-    <section id="about" ref={ref} className="section section--split shell" aria-labelledby="about-title">
-      <div className="section-title">
-        <p className="eyebrow mono">Liner notes</p>
-        <h2 id="about-title" className="display h2">About</h2>
+    <section id="about" className="section shell" data-spy="about" aria-labelledby="about-title">
+      <div ref={headerRef} className="work__header">
+        <div className="section-title" data-cue="rise">
+          <p className="eyebrow mono">Liner notes</p>
+          <h2 id="about-title" className="display h2 h2--large">About</h2>
+        </div>
       </div>
 
-      <div className="section__body about">
+      <div className="about">
         <p className="about__lead">
           Computer Science graduate and frontend developer based in Las Piñas City, Metro Manila.
           I work remotely as a Virtual Assistant for a US website-rental company, setting up and
@@ -102,9 +106,9 @@ export default function AboutMe() {
           client.
         </p>
 
-        <div className="toolkit">
-          {TOOLKIT.map((group) => (
-            <div key={group.label} className="toolkit__group">
+        <div ref={toolkitRef} className="toolkit">
+          {TOOLKIT.map((group, index) => (
+            <div key={group.label} className="toolkit__group" data-cue="rise" style={{ '--i': index }}>
               <h3 className="eyebrow mono">{group.label}</h3>
               <ul>
                 {group.items.map((item) => (
@@ -115,11 +119,11 @@ export default function AboutMe() {
           ))}
         </div>
 
-        <div className="principles">
+        <div ref={principlesRef} className="principles">
           <h3 className="eyebrow mono">How I work</h3>
           <ul className="principles__list">
-            {PRINCIPLES.map((principle) => (
-              <li key={principle.title}>
+            {PRINCIPLES.map((principle, index) => (
+              <li key={principle.title} data-cue="rise" style={{ '--i': index }}>
                 <strong>{principle.title}</strong>
                 <span>{principle.text}</span>
               </li>

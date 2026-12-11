@@ -7,6 +7,22 @@
    the turntable, ThemeContext overrides them from themeConfig.js and
    the whole page restyles.
    ───────────────────────────────────────────────────────────────── */
+/* Stand-ins for the two web fonts while they load: Arial, scaled to the same
+   width, so the hero keeps its lines and nothing below it moves when the real
+   faces arrive. Where Arial is missing the next font in the stack is used. */
+@font-face {
+  font-family: 'Bricolage Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 500 800;
+  size-adjust: 101%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 106.7%;
+}
+
 :root {
   --bg: #F4F1EA;
   --surface: #FFFDF8;
@@ -24,7 +40,7 @@
   --focus: #C8360F;
   --shadow: rgba(23, 12, 121, 0.16);
 
-  --head-font: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif;
+  --head-font: 'Bricolage Grotesque', 'Bricolage Fallback', 'Arial Narrow', Arial, sans-serif;
   --head-weight: 800;
   --head-weight-sub: 700;
   --head-tracking: -0.035em;
@@ -66,17 +82,19 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --reveal-shift: 18px;
   --reveal-time: 0.6s;
+  --t-tap: 0.15s;
+  --t-move: calc(var(--reveal-time) * 0.7);
+  --t-open: var(--reveal-time);
+  --t-wave: calc(var(--reveal-time) * 1.1);
+  --stagger: 50ms;
+  --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
 
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --gutter: clamp(20px, 4vw, 40px);
   --section-gap: clamp(72px, 9vw, 104px);
-  --header-h: 0px;
+  --header-h: calc(56px + env(safe-area-inset-top, 0px));
   --now-bar-h: 0px;
-}
-
-:root:has(.now-bar) {
-  --now-bar-h: 52px;
 }
 
 html[data-theme='missin-you-crazy'],
@@ -84,9 +102,21 @@ html[data-theme='hip-hop-mix'] {
   color-scheme: dark;
 }
 
+/* --header-h is the header as it is drawn, so measure it again after any
+   change to the header. The now-playing bar only exists from 960px. */
 @media (min-width: 960px) {
   :root {
-    --header-h: 72px;
+    --header-h: calc(79px + env(safe-area-inset-top, 0px));
+  }
+
+  :root:has(.now-bar) {
+    --now-bar-h: 52px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --section-gap: 56px;
   }
 }
 
@@ -99,6 +129,22 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Whatever a jump scrolls to stops 12px clear of the bars that stay on
+   screen. It is a margin on every possible target and not scroll-padding on
+   <html>, because padding also counts for the links inside the sticky header:
+   the page would scroll half a screen each time one of them took keyboard
+   focus. Sections and the band set their own distance further down. */
+:where([id]) {
+  scroll-margin-top: calc(var(--now-bar-h) + var(--header-h) + 12px);
+}
+
+/* The same for every control below the header: Shift+Tab brings the control
+   before into view at the top of the window, where the header would cover
+   it. */
+:where(main, .site-footer) :where(a, button, input, textarea, summary) {
+  scroll-margin-top: calc(var(--now-bar-h) + var(--header-h) + 12px);
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -108,6 +154,14 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* A record that spins is a square box turning, and its corners sweep wider
+   than the circle one sees. Beside the edge of the screen they made the page
+   scroll sideways while music played. Clipping, unlike hiding, does not turn
+   main into a scroll container, so sticky bars and jumps work as before. */
+main {
+  overflow-x: clip;
 }
 
 ::selection {
@@ -136,7 +190,17 @@ button {
   font: inherit;
 }
 
-/* Theme changes cross-fade where the browser supports view transitions. */
+/* No grey flash and no double-tap delay on touch screens. */
+a,
+button,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Theme changes cross-fade where the browser supports view transitions. On
+   the full profile the motion section replaces the fade with the theme
+   wave. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.45s;
@@ -147,6 +211,13 @@ button {
   max-width: 1200px;
   margin-inline: auto;
   padding-inline: var(--gutter);
+}
+
+/* A phone held sideways: the gutters stay clear of the notch. */
+@media (max-width: 959.98px) {
+  .shell {
+    padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  }
 }
 
 .visually-hidden {
@@ -285,7 +356,8 @@ button {
   box-shadow: none;
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
@@ -335,6 +407,10 @@ button {
 }
 
 .link-row a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   padding: 10px 0;
 }
 
@@ -379,8 +455,8 @@ button {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   background: transparent;
@@ -502,42 +578,11 @@ button {
   display: none;
 }
 
-@media (max-width: 760px) {
-  .now-bar__inner {
-    gap: 10px;
-  }
-
-  .now-bar__status,
-  .now-bar__artist,
-  .now-bar__progress {
+/* Under 960px there is one bar only. The header carries Pause or Play, and
+   Next and "Back to the default theme" are in the crate sheet. */
+@media (max-width: 959.98px) {
+  .now-bar {
     display: none;
-  }
-
-  .now-bar__title {
-    flex: 1 1 auto;
-  }
-
-  .now-bar__reset {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
-  }
-
-  .now-bar__reset svg {
-    display: block;
-  }
-
-  .now-bar__reset-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
@@ -545,9 +590,12 @@ button {
    Header
    ───────────────────────────────────────────────────────────────── */
 .site-header {
+  position: sticky;
+  top: var(--now-bar-h);
   z-index: 50;
+  padding-top: env(safe-area-inset-top);
   background: var(--bg);
-  transition: box-shadow 0.2s ease;
+  box-shadow: 0 1px 0 var(--line);
 }
 
 .site-header__inner {
@@ -572,7 +620,22 @@ button {
   display: none;
 }
 
+/* Under 960px, where the nav is in the tracklist sheet, the header prints
+   the section being read beside the wordmark. */
+.site-header__now {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
 .site-nav {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
@@ -588,14 +651,27 @@ button {
   transition: color 0.15s ease, background-size 0.25s var(--ease);
 }
 
-/* The underline grows on hover and stays on the section being read. */
-.site-nav a:hover,
-.site-nav a[aria-current] {
+/* The underline grows on hover. The section being read is marked by the
+   needle. */
+.site-nav a:hover {
   background-size: 100% 2px;
 }
 
-.mobile-menu a[aria-current] {
-  color: var(--accent);
+/* One bar for the whole nav, on the line the hover underline is drawn on.
+   SiteHeader.jsx sets --needle-x and --needle-w to the current link's offset
+   and width in px, and the bar slides and resizes between links. With no
+   current link its width is 0. */
+.site-nav__needle {
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+  width: 1px;
+  height: 2px;
+  background: var(--accent-fill);
+  transform-origin: 0 50%;
+  translate: calc(var(--needle-x, 0) * 1px) 0;
+  scale: var(--needle-w, 0) 1;
+  transition: translate var(--t-move) var(--ease), scale var(--t-move) var(--ease);
 }
 
 .site-header__actions {
@@ -632,6 +708,8 @@ button {
   white-space: nowrap;
 }
 
+/* The same disc as the now-playing bar: the gradient lets the turn be seen
+   while a record plays, and the label takes that record's colour. */
 .record-dot {
   flex: none;
   display: grid;
@@ -639,14 +717,14 @@ button {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--vinyl-a);
+  background: conic-gradient(var(--vinyl-a) 0 35%, var(--vinyl-b) 50%, var(--vinyl-a) 65% 100%);
 }
 
 .record-dot span {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--label);
+  background: var(--disc-label, var(--label));
 }
 
 .site-header__resume {
@@ -666,18 +744,33 @@ button {
   cursor: pointer;
 }
 
-.mobile-menu {
-  display: none;
+.site-header .icon-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The groove along the header's bottom edge fills as the page is read: one
+   sixth for each section passed (--spy, set by SiteHeader.jsx). Where the
+   browser has scroll timelines, the rule further down makes it follow the
+   scroll itself. The easing is the one for drawn rules, which never runs
+   past its end: an overshoot here would make the page wider than the
+   window. */
+.site-header__groove {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent-fill);
+  transform-origin: 0 50%;
+  scale: var(--spy, 0) 1;
+  transition: scale var(--t-move) var(--ease-draw);
 }
 
 @media (min-width: 960px) {
-  .site-header {
-    position: sticky;
-    top: var(--now-bar-h);
-  }
-
-  .site-header.is-stuck {
-    box-shadow: 0 1px 0 var(--line);
+  .site-header__now,
+  .site-header__transport {
+    display: none;
   }
 }
 
@@ -702,12 +795,20 @@ button {
 
 @media (max-width: 959.98px) {
   .site-header__inner {
-    min-height: 64px;
-    padding-block: 10px;
+    min-height: 56px;
+    padding-block: 6px;
   }
 
+  /* 44px tall with its padding, and on one baseline with the section name
+     beside it. */
   .wordmark {
+    align-self: baseline;
     font-size: 20px;
+    line-height: 28px;
+  }
+
+  .site-header__now {
+    align-self: baseline;
   }
 
   .wordmark__full {
@@ -760,45 +861,91 @@ button {
   .menu-button {
     display: grid;
   }
+}
 
-  .mobile-menu:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 24px;
+/* Most phones have no room for the section name once the Pause or Play
+   button is in the header: with the widest theme font in the wordmark, the
+   longest name only fits from 423px. */
+@media (max-width: 429.98px) {
+  .site-header:has(.site-header__transport) .site-header__now {
+    display: none;
+  }
+}
+
+/* The narrowest phones: no section name at all, and tighter gaps, so that
+   the wordmark and three buttons still fit a 320px screen. */
+@media (max-width: 359.98px) {
+  .site-header__inner {
+    column-gap: 8px;
   }
 
-  .mobile-menu a:not(.btn) {
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
-    font-size: 28px;
-    line-height: 1.2;
-    text-decoration: none;
+  .site-header__actions {
+    gap: 6px;
   }
 
-  .mobile-menu .btn {
-    align-self: flex-start;
-    margin-top: 16px;
+  .site-header__now {
+    display: none;
+  }
+}
+
+/* Decorative motion, so the full profile only (see "Motion" below). */
+@media (prefers-reduced-motion: no-preference) {
+  /* The section name rolls up into its place when it changes. The clip
+     moves against the text, so the text shows only inside its own box. */
+  html[data-performance='full'] .site-header__now {
+    animation: now-roll var(--t-move) var(--ease) backwards;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    html[data-performance='full'] .site-header__groove {
+      animation: groove linear both;
+      animation-timeline: scroll(root block);
+      transition: none;
+    }
+  }
+}
+
+@keyframes now-roll {
+  from {
+    translate: 0 100%;
+    clip-path: inset(-100% 0 100% 0);
+  }
+
+  to {
+    translate: 0 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes groove {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    Hero
    ───────────────────────────────────────────────────────────────── */
+/* One column whose order is the order of the markup: intro, sleeve, rest.
+   From 960px the sleeve moves into a second column beside both. */
 .hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 56px 64px;
-  padding-block: 56px 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding-block: 20px 48px;
 }
 
-.hero__copy {
-  flex: 1.5 1 480px;
+.hero__intro,
+.hero__rest {
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 28px;
+  gap: 22px;
 }
 
 .hero__meta {
@@ -831,6 +978,39 @@ button {
   text-wrap: balance;
 }
 
+/* The two phrases in the headline that are links to their sections. The
+   padding makes each a taller touch target and the margin takes the same
+   amount back, so the lines keep their spacing. */
+.hero__door {
+  position: relative;
+  display: inline-block;
+  margin-block: -0.08em;
+  padding-block: 0.08em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero__door:hover {
+  color: inherit;
+}
+
+.hero__door::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.1em;
+  height: 0.07em;
+  background: var(--accent-fill);
+  transform-origin: 0 50%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__door:hover {
+    color: var(--accent);
+  }
+}
+
 .hero__lede {
   max-width: 560px;
   margin: 0;
@@ -839,19 +1019,19 @@ button {
 }
 
 .hero__visual {
-  flex: 1 1 380px;
   min-width: 0;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .sleeve-art {
   position: relative;
   width: 100%;
-  max-width: 520px;
+  max-width: 420px;
   aspect-ratio: 520 / 380;
 }
 
+/* The record is the button that opens the crate. */
 .sleeve-art__vinyl {
   position: absolute;
   z-index: 1;
@@ -861,9 +1041,27 @@ button {
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: repeating-radial-gradient(circle at center, var(--vinyl-a) 0, var(--vinyl-a) 2px, var(--vinyl-b) 3px, var(--vinyl-a) 4px);
   box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: translate var(--t-tap) var(--ease);
+}
+
+/* Everything that animates the record is one list of two: the slide out of
+   the sleeve when the page loads, then the spin. Each state sets one of the
+   two properties and never the list, so the slide keeps its place and can
+   not run a second time when the music starts or stops. */
+.sleeve-art .sleeve-art__vinyl {
+  --vinyl-intro: none;
+  --vinyl-spin: none;
+  animation: var(--vinyl-intro), var(--vinyl-spin);
+}
+
+.sleeve-art .sleeve-art__vinyl.is-spinning {
+  --vinyl-spin: spin var(--spin) linear infinite;
 }
 
 .sleeve-art__label {
@@ -953,6 +1151,11 @@ button {
   text-align: center;
   text-transform: uppercase;
   transform: rotate(-10deg);
+  /* Where the needle drop starts the sticker from (sticker-press in the
+     motion section). It starts at one and a half times its size. Under the
+     headline that would cover the end of the last line, so it also starts a
+     quarter of its height lower and its top edge never rises. */
+  --sticker-from: 0 25%;
 }
 
 /* Mouse only: the sleeve tilts toward the pointer, and the record slides
@@ -972,16 +1175,19 @@ button {
   .sleeve-art__vinyl {
     translate: calc(var(--tilt-x) * 5px) 0;
     transition: translate 0.45s var(--ease);
-    animation: spin calc(var(--spin) * 2.5) linear infinite paused;
   }
 
   .sleeve-art:hover .sleeve-art__vinyl {
     translate: calc(3% + var(--tilt-x) * 5px) 0;
-    animation-play-state: running;
   }
 
-  .sleeve-art__vinyl.is-spinning {
-    animation: spin var(--spin) linear infinite;
+  /* With no music the record turns slowly, and only under the mouse. */
+  .sleeve-art .sleeve-art__vinyl:not(.is-spinning) {
+    --vinyl-spin: spin calc(var(--spin) * 2.5) linear infinite paused;
+  }
+
+  .sleeve-art:hover .sleeve-art__vinyl:not(.is-spinning) {
+    --vinyl-spin: spin calc(var(--spin) * 2.5) linear infinite;
   }
 
   .sleeve-art__sticker {
@@ -992,21 +1198,65 @@ button {
     rotate: 14deg;
   }
 
-  html[data-performance='lite'] .sleeve-art__vinyl:not(.is-spinning) {
-    animation: none;
+  html[data-performance='lite'] .sleeve-art .sleeve-art__vinyl:not(.is-spinning) {
+    --vinyl-spin: none;
+  }
+}
+
+/* Pressed, the record comes a little way out. While the crate is open it
+   stays further out. Written after the mouse rules so that both hold while
+   the pointer is over the sleeve. */
+.sleeve-art .sleeve-art__vinyl:active {
+  translate: 6% 0;
+  transition-duration: var(--t-tap);
+}
+
+html:has(#sheet-crate[open]) .sleeve-art__vinyl {
+  translate: 12% 0;
+  transition-duration: var(--t-tap);
+}
+
+/* 1.3 to 1 gives the sleeve the width it had beside the copy before the hero
+   was a grid. */
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas:
+      'intro visual'
+      'rest visual';
+    gap: 28px 64px;
+    padding-block: 56px 72px;
+  }
+
+  .hero__intro {
+    grid-area: intro;
+    align-self: end;
+    gap: 28px;
+  }
+
+  .hero__rest {
+    grid-area: rest;
+    align-self: start;
+    gap: 28px;
+  }
+
+  .hero__visual {
+    grid-area: visual;
+    align-self: center;
+    justify-content: center;
+  }
+
+  .sleeve-art {
+    max-width: 520px;
+  }
+
+  /* Beside the copy there is nothing above the sticker to cover. */
+  .sleeve-art__sticker {
+    --sticker-from: 0 0;
   }
 }
 
 @media (max-width: 600px) {
-  .hero {
-    gap: 44px;
-    padding-block: 20px 48px;
-  }
-
-  .hero__copy {
-    gap: 22px;
-  }
-
   .hero__meta {
     gap: 6px 10px;
     font-size: 12px;
@@ -1023,6 +1273,23 @@ button {
 
   .hero__place-short {
     display: inline;
+  }
+
+  /* The two buttons share one row and split it evenly. A label never breaks
+     in two: on a screen too narrow for both, the second button goes below. */
+  .hero .button-row {
+    align-self: stretch;
+  }
+
+  .hero .btn--large {
+    flex: 1 1 148px;
+    padding-inline: 8px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .sleeve-art {
+    max-width: 320px;
   }
 
   .sleeve-art__card {
@@ -1045,11 +1312,23 @@ button {
    At a glance
    ───────────────────────────────────────────────────────────────── */
 .facts__grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 0 32px;
   margin: 0;
-  border-top: 2px solid var(--ink);
+  padding-top: 2px;
+}
+
+/* The rule above the facts. The motion section draws it from the left. */
+.facts__grid::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--ink);
 }
 
 .facts__item {
@@ -1072,53 +1351,99 @@ button {
   color: var(--ink);
 }
 
+/* On phones the facts are the table on the back of the sleeve: five rows,
+   the label in a narrow column and the text beside it. */
+@media (max-width: 600px) {
+  .facts__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts__item {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 12px 0 14px;
+  }
+
+  .facts__item .eyebrow {
+    padding-top: 3px;
+  }
+
+  .facts__item dd {
+    font-size: 15px;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────
    Sections
    ───────────────────────────────────────────────────────────────── */
+/* A section brings its own gap above the heading, so a jump tucks 40px of
+   that gap under the header. */
 .section {
   padding-top: var(--section-gap);
   scroll-margin-top: calc(var(--now-bar-h) + var(--header-h) - 40px);
 }
 
-.section--split {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 32px 64px;
+/* The landing mark: a bar beside the heading or track row a jump lands on.
+   goTo() sets data-landed for a moment (src/navigation/goTo.js), and the
+   motion section makes the bar sweep down and fade. */
+[data-landed] {
+  position: relative;
 }
 
-.section--split > .section-title {
-  flex: 1 1 260px;
-  min-width: 0;
+[data-landed]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: -12px;
+  width: 3px;
+  background: var(--accent-fill);
+  transform-origin: 50% 0;
 }
 
-.section__body {
-  flex: 2.6 1 560px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+.band [data-landed]::before {
+  background: var(--band-accent);
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(var(--reveal-shift));
-  transition: opacity var(--reveal-time) ease, transform var(--reveal-time) var(--ease);
+@media (max-width: 600px) {
+  [data-landed]::before {
+    width: 4px;
+  }
 }
 
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
+/* What a jump moves focus to, so that Tab carries on from there: a section
+   heading, or one of the two page wrappers for the skip link and "Back to
+   top". None of them is a control. The heading gets the landing mark, and a
+   focus ring round the whole page would only look like a fault. */
+.site:focus-visible,
+main:focus-visible,
+h2:focus-visible {
+  outline: none;
 }
 
 /* ─────────────────────────────────────────────────────────────────
    Selected work
    ───────────────────────────────────────────────────────────────── */
 .work__header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px 48px;
   padding-bottom: 48px;
+}
+
+/* The rule under the section header. The motion section draws it from the
+   left. */
+.work__header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ink);
 }
 
 .work__intro {
@@ -1133,10 +1458,6 @@ button {
   gap: 32px 64px;
   padding: 48px 0;
   border-top: 1px solid var(--line);
-}
-
-.work__header + .feature {
-  border-top: 2px solid var(--ink);
 }
 
 .feature__media {
@@ -1159,14 +1480,34 @@ button {
   background: var(--panel-a);
 }
 
-.feature__media--phones img {
+/* Every screenshot is a button that opens it in the viewer (Lightbox.jsx).
+   The button takes the place the picture had in the composition, and its
+   corners follow the picture's, so the focus ring does too. */
+.shot {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.shot img {
+  width: 100%;
+  transition: translate var(--t-tap) var(--ease), scale var(--t-tap) var(--ease);
+}
+
+.feature__media--phones .shot {
   width: 29%;
-  border: 5px solid var(--device);
   border-radius: 16px;
 }
 
-.feature__media--phones img:nth-child(odd) {
+.feature__media--phones .shot:nth-child(odd) {
   margin-top: 28px;
+}
+
+.feature__media--phones .shot img {
+  border: 5px solid var(--device);
+  border-radius: 16px;
 }
 
 .feature__media--cover {
@@ -1186,40 +1527,33 @@ button {
   background: var(--panel-c);
 }
 
-.feature__media--browsers img {
+.feature__media--browsers .shot {
   width: 84%;
   border-radius: 4px;
-  box-shadow: 0 12px 28px rgba(20, 18, 43, 0.22);
 }
 
-.feature__media--browsers img:last-child {
+.feature__media--browsers .shot:last-child {
   align-self: flex-end;
   margin-top: -8%;
 }
 
+.feature__media--browsers .shot img {
+  border-radius: 4px;
+  box-shadow: 0 12px 28px var(--shadow);
+}
+
+/* A screenshot gives a little under the finger and lifts under the mouse.
+   Neither happens for a visitor who asked for less motion, and the lift is
+   left out on the lite profile. */
+@media (prefers-reduced-motion: no-preference) {
+  .shot:active img {
+    scale: 0.98;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .feature__media img {
-    transition: transform 0.45s var(--ease);
-  }
-
-  .feature:hover .feature__media--phones img:nth-child(odd) {
-    transform: translateY(-10px);
-  }
-
-  .feature:hover .feature__media--phones img:nth-child(even) {
-    transform: translateY(10px);
-  }
-
-  .feature:hover .feature__media--cover img {
-    transform: scale(1.04);
-  }
-
-  .feature:hover .feature__media--browsers img:first-child {
-    transform: translate(-8px, -6px);
-  }
-
-  .feature:hover .feature__media--browsers img:last-child:not(:first-child) {
-    transform: translate(8px, 6px);
+  html[data-performance='full'] .shot:hover img {
+    translate: 0 -6px;
   }
 }
 
@@ -1273,17 +1607,156 @@ button {
     padding: 28px 16px;
   }
 
-  .feature__media--phones img {
-    border-width: 4px;
+  .feature__media--phones .shot:nth-child(odd) {
+    margin-top: 20px;
+  }
+
+  .feature__media--phones .shot,
+  .feature__media--phones .shot img {
     border-radius: 12px;
   }
 
-  .feature__media--phones img:nth-child(odd) {
-    margin-top: 20px;
+  .feature__media--phones .shot img {
+    border-width: 4px;
   }
 
   .feature__media--browsers {
     padding: 20px;
+  }
+}
+
+/* A tracklist that plays: each featured track is a row that opens in place,
+   one at a time (Track.jsx). The row is the <summary> of a <details>, and the
+   panel below it reuses the .feature layout. */
+.track-fold {
+  border-top: 1px solid var(--line);
+}
+
+/* The header's own rule sits above the first row. */
+.track-fold:first-child {
+  border-top-color: transparent;
+}
+
+.track-fold__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 28px;
+  grid-template-areas:
+    'kind thumb mark'
+    'title thumb mark';
+  align-items: center;
+  gap: 6px 24px;
+  min-height: 88px;
+  /* The row reaches 12px into the gutter on both sides, so its press and
+     hover tint does not end flush against the text. */
+  margin-inline: -12px;
+  padding: 16px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.track-fold__summary::-webkit-details-marker {
+  display: none;
+}
+
+.track-fold__summary:active {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* The landing mark keeps its place, 12px left of the text. */
+.track-fold__summary[data-landed]::before {
+  left: 0;
+}
+
+.track-fold__kind {
+  grid-area: kind;
+  align-self: end;
+}
+
+/* :where() keeps this as weak as .feature__title itself, so a modifier such
+   as .feature__title--long still sets its own size. */
+:where(.track-fold__summary) .feature__title {
+  grid-area: title;
+  align-self: start;
+  font-size: clamp(28px, 3.2vw, 44px);
+}
+
+.track-fold__thumb {
+  grid-area: thumb;
+  width: 120px;
+  height: 76px;
+  border-radius: 3px;
+  background: var(--thumb-bg);
+  object-fit: cover;
+  object-position: top;
+  filter: var(--img-filter);
+}
+
+/* The open track shows the same picture at full size just below. */
+.track-fold[open] > .track-fold__summary .track-fold__thumb {
+  visibility: hidden;
+}
+
+.track-fold__mark {
+  grid-area: mark;
+  justify-self: end;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  transition: scale var(--t-tap) var(--ease);
+}
+
+.track-fold[open] > .track-fold__summary .track-fold__mark {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  scale: 1.25;
+}
+
+.track-fold__panel.feature {
+  padding: 8px 0 48px;
+  border-top: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .track-fold__summary .feature__title {
+    transition: translate var(--t-tap) var(--ease);
+  }
+
+  .track-fold__thumb {
+    transition: rotate var(--t-tap) var(--ease);
+  }
+
+  .track-fold:not([open]) > .track-fold__summary:hover:not(:active) {
+    background: var(--panel-a);
+  }
+
+  .track-fold:not([open]) > .track-fold__summary:hover .feature__title {
+    translate: 10px 0;
+  }
+
+  .track-fold:not([open]) > .track-fold__summary:hover .track-fold__thumb {
+    rotate: 3deg;
+  }
+}
+
+@media (max-width: 600px) {
+  .track-fold__summary {
+    grid-template-columns: 56px minmax(0, 1fr) 20px;
+    grid-template-areas:
+      'thumb kind mark'
+      'thumb title mark';
+    column-gap: 16px;
+    min-height: 72px;
+    padding-block: 12px;
+  }
+
+  .track-fold__thumb {
+    width: 56px;
+    height: 36px;
+  }
+
+  .track-fold__panel.feature {
+    padding: 4px 0 36px;
   }
 }
 
@@ -1431,41 +1904,49 @@ button {
 @media (max-width: 760px) {
   .track {
     display: grid;
-    grid-template-columns: 84px 1fr;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'thumb number number'
+      'thumb title title'
+      'summary summary summary'
+      'meta meta action';
     align-items: start;
     gap: 4px 16px;
-    padding: 20px 0;
+    padding: 12px 0;
   }
 
   .track__thumb {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    width: 84px;
-    height: 54px;
-    margin-top: 4px;
+    grid-area: thumb;
+    width: 64px;
+    height: 40px;
+    margin-top: 3px;
   }
 
   .track__number {
-    grid-column: 2;
-    grid-row: 1;
+    grid-area: number;
+    line-height: 1.3;
   }
 
   .track__title {
-    grid-column: 2;
-    grid-row: 2;
+    grid-area: title;
     font-size: 22px;
   }
 
-  .track__summary,
-  .track__meta,
-  .track__action {
-    grid-column: 1 / -1;
-    width: auto;
-    text-align: left;
+  .track__summary {
+    grid-area: summary;
+    margin-top: 8px;
   }
 
-  .track__summary {
-    margin-top: 8px;
+  .track__meta {
+    grid-area: meta;
+    align-self: center;
+  }
+
+  .track__action {
+    grid-area: action;
+    align-self: center;
+    width: auto;
+    line-height: 1.3;
   }
 }
 
@@ -1475,6 +1956,47 @@ button {
    employer is anonymous, so a pipeline diagram stands in for the
    screenshot.
    ───────────────────────────────────────────────────────────────── */
+/* A session track has no artwork: its row names the pipeline inside. */
+.track-list--session .track-fold__summary {
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+}
+
+.track-fold__aside {
+  grid-area: thumb;
+}
+
+@media (max-width: 600px) {
+  /* The kind line gets the full width, so it wraps as late as it can. */
+  .track-list--session .track-fold__summary {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    grid-template-areas:
+      'kind kind'
+      'title mark';
+  }
+
+  .track-list--session .track-fold__summary .feature__title {
+    font-size: 26px;
+  }
+
+  /* No room beside the title. The open track prints the same words above
+     its pipeline. */
+  .track-fold__aside {
+    display: none;
+  }
+}
+
+/* Side by side, the text stays next to the pipeline while it runs. */
+@media (min-width: 1080px) {
+  .track-list--session .track-fold__panel {
+    align-items: flex-start;
+  }
+
+  .track-list--session .feature__body {
+    position: sticky;
+    top: calc(var(--now-bar-h) + var(--header-h) + 24px);
+  }
+}
+
 .feature__media--flow {
   display: flex;
   flex-direction: column;
@@ -1502,6 +2024,17 @@ button {
   color: var(--ink);
 }
 
+/* The window the stage number rolls up into (count-roll, motion section). */
+.flow__count {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.flow__count > span {
+  display: inline-block;
+}
+
 .flow__steps {
   list-style: none;
   margin: 0;
@@ -1512,7 +2045,8 @@ button {
   position: relative;
 }
 
-/* Each stage is a button: hover, focus or tap shows its note below. */
+/* Each stage is a button with its note printed under it. A tap, a click or
+   an arrow key pins the marker to the stage (Pipeline.jsx). */
 .flow__button {
   display: block;
   width: 100%;
@@ -1535,6 +2069,28 @@ button {
   text-underline-offset: 5px;
 }
 
+/* A mouse shows which stage a click would pin. */
+@media (hover: hover) and (pointer: fine) {
+  .flow__step:not(.is-active) .flow__button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+}
+
+/* The space above the note keeps it clear of the button's focus ring. */
+.flow__note {
+  margin: 0;
+  padding: 5px 0 12px 30px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.flow__step:last-child .flow__note {
+  padding-bottom: 0;
+}
+
 /* Stage marker, with a line down to the next stage. */
 .flow__step::before {
   content: '';
@@ -1545,7 +2101,7 @@ button {
   height: 12px;
   border: 2px solid var(--ink);
   pointer-events: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease);
+  transition: transform var(--t-move) var(--ease);
 }
 
 .flow__step::after {
@@ -1557,19 +2113,14 @@ button {
   width: 2px;
   background: var(--line-strong);
   pointer-events: none;
-  transition: background-color 0.2s ease;
 }
 
 .flow__step:last-child::after {
   content: none;
 }
 
-/* Stages already passed are filled in, and the chosen one takes the accent. */
+/* Stages already passed are filled in, and the current one takes the accent. */
 .flow__step.is-done::before {
-  background: var(--ink);
-}
-
-.flow__step.is-done::after {
   background: var(--ink);
 }
 
@@ -1579,28 +2130,27 @@ button {
   transform: scale(1.25);
 }
 
-/* All notes share one grid cell, so the panel keeps the height of the
-   longest note and nothing moves when the stage changes. */
-.flow__notes {
-  display: grid;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-strong);
+/* The line inks in from a passed stage down to the next one, over the
+   paler line it lies on. */
+.flow__ink {
+  position: absolute;
+  left: 5px;
+  top: 28px;
+  bottom: -16px;
+  width: 2px;
+  background: var(--ink);
+  pointer-events: none;
+  transform-origin: 50% 0;
+  scale: 1 0;
+  transition: scale var(--t-move) var(--ease);
 }
 
-.flow__note {
-  grid-area: 1 / 1;
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--ink);
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+.flow__step.is-done .flow__ink {
+  scale: 1 1;
 }
 
-.flow__note.is-active {
-  visibility: visible;
-  opacity: 1;
+.flow__step:last-child .flow__ink {
+  display: none;
 }
 
 .feature__title--long {
@@ -1609,30 +2159,150 @@ button {
   text-wrap: balance;
 }
 
-.track--plain .track__title {
-  flex: 1.3 1 280px;
-  font-size: 22px;
+/* "Also in the session". Under 760px each row opens its sentence and tags,
+   one row at a time. From 760px every row is open (Operations.jsx). */
+.track-row {
+  border-top: 1px solid var(--line);
 }
 
-.track--plain .track__summary {
-  flex: 2.2 1 340px;
+.track-fold--row {
+  border-top: 0;
 }
 
-@media (max-width: 760px) {
-  .track--plain {
-    grid-template-columns: 32px 1fr;
+.track-row__summary {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 20px;
+  /* The number sits on the title's first line, and the two are centred in
+     the row together. */
+  align-content: center;
+  align-items: baseline;
+  column-gap: 12px;
+  min-height: 56px;
+  /* Reaches into the gutter like the featured rows, for the press tint. */
+  margin-inline: -12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.track-row__summary::-webkit-details-marker {
+  display: none;
+}
+
+.track-row__summary:active {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .track-fold--row:not([open]) > .track-row__summary:hover:not(:active) {
+    background: var(--panel-a);
+  }
+}
+
+/* The shared rules place these in grid areas this row does not have. */
+.track-fold--row .track__number,
+.track-fold--row .track__title,
+.track-fold--row .track-fold__mark {
+  grid-area: auto;
+}
+
+.track-fold--row .track__title {
+  font-size: 21px;
+}
+
+.track-fold--row .track-fold__mark {
+  align-self: center;
+}
+
+.track-fold--row[open] .track-fold__mark {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  scale: 1.25;
+}
+
+.track-fold__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 16px 44px;
+}
+
+.track-fold--row .track__summary,
+.track-fold--row .track__meta {
+  flex: none;
+  align-self: auto;
+  margin: 0;
+}
+
+@media (min-width: 760px) {
+  .track-fold--row {
+    padding: 18px 0;
   }
 
-  .track--plain .track__number {
-    grid-column: 1;
-    grid-row: 1;
-    padding-top: 5px;
+  /* Nothing folds here, so the row is not a control. */
+  .track-row__summary {
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 24px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    cursor: auto;
+    pointer-events: none;
   }
 
-  .track--plain .track__title {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 21px;
+  .track-fold--row .track-fold__mark {
+    display: none;
+  }
+
+  .track-fold--row .track__title {
+    font-size: 22px;
+  }
+
+  .track-fold__body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 24px;
+    padding: 10px 0 0 56px;
+  }
+
+  .track-fold--row .track__summary {
+    flex: 2.2 1 340px;
+  }
+
+  .track-fold--row .track__meta {
+    flex: 1 1 200px;
+  }
+
+  /* Every sentence shows from the first paint, whatever the open attribute
+     says, so nothing moves when the script opens the rows. */
+  .track-fold--row::details-content {
+    content-visibility: visible;
+  }
+
+  /* Where a <details> can be a grid, the row is the table row it was:
+     number and title, then sentence and tags. */
+  @supports selector(::details-content) {
+    .track-fold--row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      column-gap: 24px;
+    }
+
+    .track-fold__body {
+      padding: 0;
+    }
+  }
+}
+
+@media (min-width: 1080px) {
+  @supports selector(::details-content) {
+    .track-fold--row {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+    }
   }
 }
 
@@ -1647,16 +2317,17 @@ button {
   border-top: 1px solid var(--line);
 }
 
+/* The rule under the section header stands in for the first role's line. */
 .role:first-child {
-  border-top: 2px solid var(--ink);
+  border-top: 0;
 }
 
-.role__header {
+/* Dates and employer: under the title on small screens, and a rail beside
+   the bullets from 900px (see the end of this section). */
+.role__rail {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 24px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .role__title {
@@ -1680,6 +2351,27 @@ button {
   font-size: 16px;
   font-weight: 600;
   color: var(--ink);
+  text-wrap: balance;
+}
+
+/* An exact figure inside a bullet, with its proof mark. The line is drawn
+   here; the motion section only makes it draw in as the bullet scrolls up. */
+.fig {
+  position: relative;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.fig::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent-fill);
+  transform-origin: 0 50%;
 }
 
 .education {
@@ -1708,16 +2400,65 @@ button {
   font-size: 15px;
 }
 
+/* From 900px the section is a dated timeline: each role's dates and employer
+   sit in a left rail that stays under the header while its bullets scroll,
+   and education uses the same two columns. */
+@media (min-width: 900px) {
+  .role,
+  .education__item {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 48px;
+  }
+
+  .role__title,
+  .education__title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .role .bullets,
+  .education__detail {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .role__rail,
+  .education__item .stack {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+
+  .role__rail {
+    position: sticky;
+    top: calc(var(--now-bar-h) + var(--header-h) + 24px);
+  }
+
+  .education {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Lines the small capitals up with the top of the title beside them. */
+  .education__item .stack {
+    padding-top: 3px;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────
    About
    ───────────────────────────────────────────────────────────────── */
 .about {
+  display: flex;
+  flex-direction: column;
   gap: 32px;
+  padding-top: clamp(28px, 4vw, 48px);
 }
 
 .about__lead {
+  max-width: 900px;
   margin: 0;
-  font-size: clamp(21px, 1.9vw, 26px);
+  font-size: clamp(22px, 2.6vw, 34px);
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -1729,25 +2470,37 @@ button {
   margin: 0;
 }
 
-/* Four groups: two by two beside the section title, one column on phones. */
+/* The toolkit is set as a credit block: four ruled groups, two by two, and
+   side by side from 900px. Every item is on the page at every width. */
 .toolkit {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px 48px;
 }
 
-@media (max-width: 600px) {
-  .toolkit {
-    grid-template-columns: 1fr;
-  }
+/* Label and list sit on the toolkit's own rows, so the lists of two groups
+   side by side start level even when one label takes two lines. */
+.toolkit__group {
+  position: relative;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  row-gap: 10px;
+  align-content: start;
+  padding-top: 18px;
 }
 
-.toolkit__group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 2px solid var(--ink);
+/* The rule above each group and above "How I work". The motion section
+   draws it from the left. */
+.toolkit__group::before,
+.principles::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--ink);
 }
 
 .toolkit__group .eyebrow {
@@ -1760,19 +2513,41 @@ button {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   font-size: 16px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.3;
   color: var(--ink);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+@media (max-width: 600px) {
+  .toolkit {
+    gap: 28px 16px;
+  }
+
+  /* Not balanced here: in a column this narrow an item can take three lines,
+     and balancing those can leave "and" on a line of its own. */
+  .toolkit__group ul {
+    font-size: 15px;
+    text-wrap: wrap;
+  }
+}
+
+@media (min-width: 900px) {
+  .toolkit {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+  }
 }
 
 .principles {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 16px;
-  border-top: 2px solid var(--ink);
+  padding-top: 18px;
 }
 
 .principles .eyebrow {
@@ -1784,23 +2559,50 @@ button {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0 48px;
 }
 
 .principles__list li {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 16px 0;
+  padding: 16px 0 16px 20px;
   border-bottom: 1px solid var(--line);
   font-size: 16px;
   line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* The square that marks a bullet everywhere else on the site. */
+.principles__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 24px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent-fill);
 }
 
 .principles__list strong {
   font-weight: 600;
   color: var(--ink);
+  text-wrap: balance;
+}
+
+@media (min-width: 600px) {
+  .principles__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .principles__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 32px;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -1811,6 +2613,83 @@ button {
   margin-top: var(--section-gap);
   background: var(--band-bg);
   scroll-margin-top: calc(var(--now-bar-h) + var(--header-h));
+}
+
+/* The stand-in for the lazy turntable is as tall as the mounted section, so
+   the page below it does not move when the section mounts. The heights were
+   measured at every width from 320 to 1400px, with the deck idle and the
+   default theme. The section grows with the screen (the deck is as wide as
+   the plinth, a cover a third of the row) and gets shorter wherever a line
+   un-wraps or a row is saved, so each rule below is one straight run of that
+   curve. Measure again after changing any text, size or spacing in Side B. */
+.deferred-section--records {
+  min-height: calc(1130.9px + 128.25vw);
+}
+
+@media (min-width: 338px) {
+  .deferred-section--records {
+    min-height: calc(1057.7px + 128.25vw);
+  }
+}
+
+@media (min-width: 370.5px) {
+  .deferred-section--records {
+    min-height: calc(1024.1px + 128.25vw);
+  }
+}
+
+@media (min-width: 422px) {
+  .deferred-section--records {
+    min-height: calc(1001.3px + 128.25vw);
+  }
+}
+
+@media (min-width: 480px) {
+  .deferred-section--records {
+    min-height: calc(1039.2px + 108.26vw);
+  }
+}
+
+@media (min-width: 528px) {
+  .deferred-section--records {
+    min-height: calc(1387.3px + 30vw);
+  }
+}
+
+@media (min-width: 600.02px) {
+  .deferred-section--records {
+    min-height: calc(1754px + 9.88vw);
+  }
+}
+
+@media (min-width: 749px) {
+  .deferred-section--records {
+    min-height: calc(1253.3px + 22vw);
+  }
+}
+
+@media (min-width: 753px) {
+  .deferred-section--records {
+    min-height: calc(1067.5px + 24.29vw);
+  }
+}
+
+@media (min-width: 939px) {
+  .deferred-section--records {
+    min-height: calc(997.9px + 25.54vw);
+  }
+}
+
+@media (min-width: 966px) {
+  .deferred-section--records {
+    min-height: min(470.6px + 69.45vw, 904.3px + 29.9vw);
+  }
+}
+
+@media (min-width: 1134px) {
+  .deferred-section--records {
+    min-height: min(808.2px + 23.56vw, 991.7px + 8.76vw, 1111.2px);
+  }
 }
 
 .band {
@@ -1933,6 +2812,7 @@ button {
   position: absolute;
   left: 4%;
   top: 12%;
+  container-type: inline-size;
   display: grid;
   place-items: center;
   width: 82%;
@@ -1952,7 +2832,9 @@ button {
   border: 1.5px dashed rgba(244, 241, 234, 0.55);
   border-radius: 50%;
   color: #F4F1EA;
-  font-size: 11px;
+  /* Shrinks with a small deck, so "Drop a record" stays on one line above
+     the spindle. */
+  font-size: clamp(8.5px, 4.3cqw, 11px);
   letter-spacing: 0.08em;
   line-height: 1.4;
   text-align: center;
@@ -1965,9 +2847,20 @@ button {
   top: 17.74%;
   width: 70.52%;
   aspect-ratio: 1 / 1;
+  border-radius: 50%;
   cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   animation: seat-record 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   transition: opacity 0.2s ease;
+}
+
+/* The record is also the play and pause button. Its focus ring lies on the
+   dark mat, where the deck's accent shows in every theme. */
+.deck__record:focus-visible {
+  outline-color: var(--deck-accent);
 }
 
 .deck__record.is-lifted {
@@ -2213,6 +3106,13 @@ button {
   gap: 10px;
 }
 
+@media (max-width: 479.98px) {
+  .console__buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .deck-btn {
   min-height: 48px;
   padding: 0 22px;
@@ -2409,14 +3309,62 @@ button {
   margin-top: 6px;
 }
 
-@media (max-width: 480px) {
-  .sleeve {
-    --sleeve: 116px;
+/* Phones: the three sleeves sit side by side with the cover on top, so the
+   crate and the platter under it fit on one screen. */
+@media (max-width: 600px) {
+  .turntable {
+    gap: var(--gutter);
+  }
+
+  .crate__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
 
+  .sleeve {
+    --sleeve: calc((100vw - 2 * var(--gutter) - 24px) / 3 / 1.18);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .sleeve__art {
+    width: calc(var(--sleeve) * 1.18);
+  }
+
+  /* The disc slides out less than on wide screens: it stays inside the gap
+     between two sleeves, and the last one does not widen the page. */
+  .sleeve:not(.is-loaded):hover .sleeve__disc,
+  .sleeve:not(.is-loaded) .sleeve__art:focus-within .sleeve__disc {
+    transform: translateX(calc(var(--sleeve) * 0.08));
+  }
+
+  /* Titles and artists wrap to different line counts. The artist line takes
+     up the slack, so the three pills sit on one line. */
+  .sleeve__meta,
+  .sleeve__artist {
+    flex-grow: 1;
+  }
+
   .sleeve__title {
-    font-size: 19px;
+    font-size: 15px;
+  }
+
+  .sleeve__artist {
+    font-size: 12px;
+  }
+
+  .sleeve__badge {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+}
+
+/* The narrowest phones: "Drag or tap" still fits its column on one line. */
+@media (max-width: 342.98px) {
+  .sleeve__badge {
+    padding-inline: 6px;
+    letter-spacing: 0.04em;
   }
 }
 
@@ -2434,6 +3382,18 @@ button {
   width: 150px;
   height: 150px;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.4));
+}
+
+/* With reduced motion nothing fades or slides while a record is loaded:
+   the buttons, the lifted record and both progress lines change at once. */
+@media (prefers-reduced-motion: reduce) {
+  .deck__strobe,
+  .deck__record,
+  .deck-btn,
+  .screen__progress span,
+  .now-bar__progress span {
+    transition: none;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -2467,6 +3427,31 @@ button {
   margin: 0;
   font-size: clamp(17px, 1.4vw, 19px);
   line-height: 1.5;
+}
+
+/* The address and its Copy button: side by side, wrapping when they must. */
+.contact__mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Wide enough for 'Copied', so the button does not grow when it says so. */
+.contact__copy-button {
+  min-width: 96px;
+}
+
+/* On phones Copy takes its own row under the address. */
+@media (max-width: 600px) {
+  .contact__mail {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .contact__copy-button {
+    min-height: 48px;
+  }
 }
 
 .contact__email {
@@ -2507,6 +3492,46 @@ button {
   line-height: 1.1;
 }
 
+/* The confirmation takes keyboard focus when it replaces the form. If that
+   focus has to scroll it into view, it stops clear of the bars at the top,
+   sticker included. It is not a control, and the sticker marks it, so it
+   draws no focus ring. */
+.contact__card--done {
+  scroll-margin-top: calc(var(--now-bar-h) + var(--header-h) + 32px);
+}
+
+.contact__card--done:focus-visible {
+  outline: none;
+}
+
+/* 'Message sent' is a round sticker, pressed on over the card's top edge
+   like the one on the hero sleeve (the same sticker-press keyframes, in the
+   motion section). The top margin takes it up through the card's padding and
+   20px past the edge. */
+.contact__card--done .eyebrow {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-top: calc(-20px - clamp(20px, 3vw, 32px));
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-align: center;
+  transform: rotate(-10deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'] .contact__card--done .eyebrow {
+    animation: sticker-press 0.35s var(--ease) backwards;
+  }
+}
+
 .contact__pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
@@ -2523,6 +3548,10 @@ button {
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
+}
+
+.field:focus-within label {
+  color: var(--accent);
 }
 
 .field input,
@@ -2542,6 +3571,15 @@ button {
   padding: 12px 14px;
   line-height: 1.5;
   resize: vertical;
+}
+
+/* The message box grows with what is typed. Other browsers keep rows=5. */
+@supports (field-sizing: content) {
+  .field textarea {
+    field-sizing: content;
+    min-height: 7.5em;
+    max-height: 40vh;
+  }
 }
 
 .field input::placeholder,
@@ -2571,19 +3609,840 @@ button {
 }
 
 .site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   Sheets
+   One shell (src/sheets/Sheet.jsx) for everything that opens over
+   the page: a native modal <dialog> that slides up from the bottom
+   edge. Only one is open at a time.
+   ───────────────────────────────────────────────────────────────── */
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(85dvh, 720px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 14px 14px 0 0;
+  background: var(--surface);
+  /* More of the sheet's own colour below its bottom edge. A record whose
+     easing overshoots lifts the sheet a little past its place for a moment,
+     and the page must not show through underneath. */
+  box-shadow: 0 48px 0 var(--surface);
+  color: var(--text);
+  translate: 0 0;
+  transition: translate var(--t-move) var(--ease), overlay var(--t-move) allow-discrete, display var(--t-move) allow-discrete;
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet:not([open]) {
+  translate: 0 100%;
+}
+
+@starting-style {
+  .sheet[open] {
+    translate: 0 100%;
+  }
+}
+
+/* The fallback colour is for browsers whose backdrop cannot read the
+   theme's custom properties. */
+.sheet::backdrop {
+  background: var(--panel-b, #0F1529);
+  opacity: 0.55;
+  transition: opacity var(--t-move) ease, overlay var(--t-move) allow-discrete, display var(--t-move) allow-discrete;
+}
+
+.sheet:not([open])::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The page behind a bottom sheet does not scroll. The gutter keeps the room
+   a desktop scrollbar took, so a narrow window does not reflow. From 960px
+   the page is left alone. */
+@media (max-width: 959.98px) {
+  html:has(dialog.sheet[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+}
+
+.sheet__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px max(var(--gutter), env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+
+/* The Close button comes first in the markup, so it is the first stop for
+   the keyboard, and sits at the right end of the row. */
+.sheet__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sheet__close {
+  order: 1;
+  margin-left: auto;
+}
+
+/* Pills are drawn for the dark band. On a sheet they take the page's ink. */
+.sheet .pill:not(.pill--on) {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+/* The crate (src/components/CrateSheet.jsx). Nothing in it changes size
+   when a record is picked, so no control moves from under the thumb. */
+.sheet--crate .sheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.crate-sheet__records {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The last column is kept free for the "On deck" pill on every row. */
+.crate-sheet__record {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) minmax(78px, auto);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
   padding: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.crate-sheet__record[aria-pressed='true'] {
+  cursor: default;
+}
+
+.crate-sheet__record img {
+  width: 72px;
+  height: 72px;
+  border-radius: 3px;
+  background: var(--thumb-bg);
+  object-fit: cover;
+}
+
+.crate-sheet__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.crate-sheet__title {
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.crate-sheet__artist {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.crate-sheet__record .pill {
+  justify-self: end;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .crate-sheet__title {
+    transition: color 0.15s ease;
+  }
+
+  .crate-sheet__record:not([aria-pressed='true']):hover .crate-sheet__title {
+    color: var(--accent);
+  }
+}
+
+.crate-sheet__transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.crate-sheet__transport .btn {
+  flex: none;
+}
+
+/* Wide enough for "Pause", so "Next" stays put when the label changes. */
+.crate-sheet__transport .btn--primary {
+  min-width: 96px;
+}
+
+.crate-sheet__reset {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: right;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-wrap: balance;
+  cursor: pointer;
+}
+
+.crate-sheet__reset:hover {
+  color: var(--accent);
+}
+
+.crate-sheet__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.crate-sheet__foot .text-link {
+  min-width: 44px;
+  text-align: right;
+}
+
+/* On tablets, and on phones held sideways, the sheet keeps to the middle:
+   at full width its three short rows would stretch from edge to edge. */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .sheet--crate {
+    width: 560px;
+    margin-inline: auto;
+    border: 1px solid var(--line-strong);
+    border-bottom: 0;
+  }
+
+  .sheet--crate .sheet__panel {
+    padding-inline: 24px;
+  }
+}
+
+/* From 960px the crate is a drawer under the right end of the header. It
+   always leaves the 52px of the now-playing bar free: the bar appears on the
+   first pick, and a drawer that followed it would move its rows from under
+   the pointer. */
+@media (min-width: 960px) {
+  .sheet--crate {
+    inset: calc(52px + var(--header-h) + 8px) max(var(--gutter), calc((100% - 1200px) / 2 + var(--gutter))) auto auto;
+    width: 400px;
+    max-height: calc(100dvh - 52px - var(--header-h) - 24px);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    box-shadow: 0 24px 48px var(--shadow);
+    transition: translate var(--t-move) var(--ease), opacity var(--t-move) ease, overlay var(--t-move) allow-discrete, display var(--t-move) allow-discrete;
+  }
+
+  .sheet--crate:not([open]) {
+    opacity: 0;
+    translate: 0 -16px;
+  }
+
+  @starting-style {
+    .sheet--crate[open] {
+      opacity: 0;
+      translate: 0 -16px;
+    }
+  }
+
+  .sheet--crate::backdrop {
+    opacity: 0.16;
+  }
+
+  .sheet--crate .sheet__panel {
+    padding: 20px;
+  }
+}
+
+/* The tracklist (src/components/TracklistSheet.jsx): the menu under 960px,
+   set like the running order printed on a sleeve. The list is longer than
+   the sheet, so the title row stays put while the rows scroll under it. */
+.sheet--tracklist .sheet__panel {
+  padding-top: 0;
+}
+
+.sheet--tracklist .sheet__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 10px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--surface);
+}
+
+/* The bar of the current row hangs in the gutter, so the cover reaches a
+   little further out than the title row itself. */
+.sheet--tracklist .sheet__header::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  background: var(--surface);
+}
+
+.running-order,
+.running-order__tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.running-order > li + li {
+  border-top: 1px solid var(--line-strong);
+}
+
+.running-order a {
+  min-height: 52px;
+  text-decoration: none;
+}
+
+/* A section: its eyebrow over its name. */
+.running-order__section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding-block: 14px 12px;
+}
+
+.running-order__section .eyebrow {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.running-order__section .running-order__title {
+  font-size: 28px;
+  line-height: 1.08;
+}
+
+/* A track: its number in the margin, then its title. */
+.running-order__track {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: baseline;
+  align-content: center;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.running-order__number {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.running-order__track .running-order__title {
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* The section being read carries the same bar a jump lands with. */
+.running-order__section[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset-block: 14px 12px;
+  left: -12px;
+  width: 4px;
+  background: var(--accent-fill);
+}
+
+.running-order__section[aria-current] .running-order__title {
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .running-order__title {
+    transition: color 0.15s ease;
+  }
+
+  .running-order a:hover .running-order__title {
+    color: var(--accent);
+  }
+}
+
+.running-order__foot {
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+
+/* On tablets the sheet keeps to the middle, like the crate. There is no
+   upper limit: a window widened while the sheet is open keeps it this way. */
+@media (min-width: 600px) {
+  .sheet--tracklist {
+    width: 560px;
+    margin-inline: auto;
+    border: 1px solid var(--line-strong);
+    border-bottom: 0;
+  }
+
+  .sheet--tracklist .sheet__panel {
+    padding-inline: 24px;
+  }
+}
+
+/* The screenshot viewer (src/components/Lightbox.jsx): the whole window on
+   the band colour, at every width. Its text and controls take the band's
+   ink; .display would bring the page's ink, which cannot be read here. */
+.sheet--lightbox {
+  inset: 0;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--band-bg);
+  box-shadow: 0 48px 0 var(--band-bg);
+  color: var(--band-ink);
+}
+
+/* The page behind the viewer does not scroll at any width. Without its
+   scrollbar a desktop page would be wider and move sideways, so it keeps the
+   scrollbar's width as padding: the screenshot that opens the viewer measures
+   it (SelectedWorks.jsx). Not a scrollbar gutter, here or on the page at all
+   times: a gutter changes what 1vw measures, and with it the type sized in
+   vw and the height held for Side B, and a dialog cannot paint in it. */
+html:has(dialog.sheet--lightbox[open]) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+  padding-right: var(--page-scrollbar, 0px);
+}
+
+/* Three rows: Close, the stage, the steps. Only the stage scrolls. */
+.sheet--lightbox .sheet__panel {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.lightbox__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: calc(12px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 14px max(12px, env(safe-area-inset-left));
+}
+
+.lightbox__bar--steps {
+  justify-content: center;
+  gap: 8px;
+  padding-block: 14px calc(12px + env(safe-area-inset-bottom));
+}
+
+.sheet--lightbox .icon-button {
+  width: 48px;
+  height: 48px;
+  border-color: var(--band-line);
+  color: var(--band-ink);
+  transition-duration: var(--t-tap);
+}
+
+.sheet--lightbox .icon-button:hover {
+  background: color-mix(in srgb, var(--band-ink) 12%, transparent);
+}
+
+.sheet--lightbox .icon-button[aria-disabled='true'] {
+  background: transparent;
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* On the band the page's focus colour can be too close to the ground. */
+.sheet--lightbox :focus-visible {
+  outline-color: var(--band-accent);
+}
+
+.lightbox__count {
+  min-width: 72px;
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* The picture sits in the middle of the stage. Enlarged, it is wider or
+   taller than the stage and scrolls: the auto margins give way, so no part
+   of it ends up out of reach. The 1px above and below is room for the
+   picture's hairline. */
+.lightbox__stage {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  padding: 1px max(12px, env(safe-area-inset-right)) 1px max(12px, env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--band-muted) transparent;
+}
+
+.lightbox__zoom {
+  flex: none;
+  max-width: 100%;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* 150px is the two bars (12 + 48 + 14 above the stage and the same below)
+   and the stage's own 1px above and below. The hairline gives a pale
+   screenshot an edge on a pale band. */
+.lightbox__zoom img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--band-line);
+  object-fit: contain;
+  filter: var(--img-filter);
+}
+
+.lightbox__stage.is-zoomed .lightbox__zoom {
+  max-width: none;
+  cursor: zoom-out;
+}
+
+.lightbox__stage.is-zoomed img {
+  max-width: none;
+  max-height: none;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   Motion
+
+   Three tiers, for every rule that moves something:
+
+   1. Decorative motion (entrances, staggers, scroll timelines, the
+      theme wave) is opt-in. Write it under html[data-performance='full']
+      inside @media (prefers-reduced-motion: no-preference).
+   2. A direct response to a tap or click uses the motion tokens
+      (--t-tap, --t-move, --t-open) with no condition. The lite profile
+      shortens them and reduced motion sets them to 0s.
+   3. Pointer effects stay inside @media (hover: hover) and
+      (pointer: fine).
+
+   Only transform, translate, rotate, scale, opacity and clip-path are
+   animated. data-performance is written on <html> by an inline script
+   before the first paint (see vite.config.js). With no attribute the
+   page stays still.
+   ───────────────────────────────────────────────────────────────── */
+html[data-performance='lite'] {
+  --t-move: 0.18s;
+  --t-open: 0.18s;
+  --stagger: 0s;
+}
+
+/* Scroll entrances. useReveal puts .reveal on a block that starts below
+   the screen and .is-visible once it scrolls in. The classes hide nothing:
+   they only set --drawn, and everything that reads it falls back to 1, so
+   a block the hook never touched is drawn and in place. */
+.reveal {
+  --drawn: 0;
+}
+
+.reveal.is-visible {
+  --drawn: 1;
+}
+
+/* A page printed before it has been scrolled to the end: every block is
+   drawn and in place on paper. */
+@media print {
+  .reveal {
+    --drawn: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The needle drop: once, when the page loads, the record slides out of the
+     sleeve, and on the full profile the sticker presses on and a line draws
+     under the two links in the headline. It is CSS only, so it runs before
+     React does. Each animation fills backwards and has no end keyframe: what
+     the rules above describe is where it ends. The keyframes use translate,
+     rotate and scale, which leaves transform to the spin and to the
+     sticker's own angle. No headline, paragraph or button moves.
+
+     Hero.jsx sets data-played on the section when the animations are over.
+     From then on none of these rules matches, so a profile that changes
+     later (lite to full on a faster connection) starts nothing again. */
+  html[data-performance] .hero:not([data-played]) .sleeve-art .sleeve-art__vinyl {
+    --vinyl-intro: vinyl-out 0.9s var(--ease) 0.15s backwards;
+  }
+
+  html[data-performance='full'] .hero:not([data-played]) .sleeve-art__sticker {
+    animation: sticker-press 0.35s var(--ease) 0.6s backwards;
+  }
+
+  html[data-performance='full'] .hero:not([data-played]) .hero__door::after {
+    animation: door-in var(--t-open) var(--ease-draw) 0.35s backwards;
+  }
+
+  html[data-performance='full'] .hero:not([data-played]) .hero__door ~ .hero__door::after {
+    animation-delay: 0.5s;
+  }
+
+  /* A child of a revealed block rises into place. --i staggers siblings:
+     the first six land one step apart and the rest arrive with the sixth. */
+  html[data-performance='full'] [data-cue='rise'] {
+    translate: 0 calc((1 - var(--drawn, 1)) * var(--reveal-shift));
+    transition: translate var(--t-open) var(--ease) calc(min(var(--i, 0), 5) * var(--stagger));
+  }
+
+  /* Ruled lines draw from the left. */
+  html[data-performance='full'] .work__header::after,
+  html[data-performance='full'] .facts__grid::before {
+    transform-origin: 0 50%;
+    scale: var(--drawn, 1) 1;
+    transition: scale var(--t-open) var(--ease-draw);
+  }
+
+  /* Liner notes: the rules above the toolkit groups draw one after another,
+     80ms apart, and the square beside each principle grows with its row. */
+  html[data-performance='full'] .toolkit__group::before,
+  html[data-performance='full'] .principles::before {
+    transform-origin: 0 50%;
+    scale: var(--drawn, 1) 1;
+    transition: scale var(--t-open) var(--ease-draw) calc(var(--i, 0) * 80ms);
+  }
+
+  html[data-performance='full'] .principles__list li::before {
+    scale: var(--drawn, 1);
+    transition: scale var(--t-open) var(--ease) calc(min(var(--i, 0), 5) * var(--stagger));
+  }
+
+  /* The landing mark sweeps down, holds and fades. Without this it is a
+     still bar until goTo() takes it away. */
+  html[data-performance='full'] [data-landed]::before {
+    animation: needle-land 1.2s var(--ease) both;
+  }
+
+  /* The theme wave. The old palette stays still and the new one grows over
+     it in a circle. ThemeContext sets --wave-x and --wave-y to the point
+     touched and --wave-r to the distance from there to the farthest corner
+     of the window. */
+  html[data-performance='full']::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html[data-performance='full']::view-transition-new(root) {
+    animation: theme-wave var(--t-wave) var(--ease) both;
+    mix-blend-mode: normal;
+  }
+
+  /* A track the visitor opens (data-toggled, see Track.jsx): a cover in the
+     page colour slides off the media, left to right. The media itself is not
+     clipped: a clipped panel held its lazy pictures back until the wipe was
+     over. The track that is open at load has no data-toggled. */
+  html[data-performance='full'] .track-fold[open][data-toggled] .feature__media {
+    position: relative;
+  }
+
+  html[data-performance='full'] .track-fold[open][data-toggled] .feature__media::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: var(--bg);
+    transform-origin: 100% 50%;
+    pointer-events: none;
+    animation: fold-cover var(--t-open) var(--ease) both;
+  }
+
+  /* Its text lines rise one step apart. This answers a tap, so it runs on
+     every profile; it is inside this block only so that reduced motion
+     starts no animation at all. */
+  .track-fold[open][data-toggled] .feature__body > * {
+    animation: fold-rise var(--t-move) var(--ease) backwards;
+    animation-delay: calc(var(--n) * var(--stagger));
+  }
+
+  .track-fold .feature__body > :nth-child(1) {
+    --n: 0;
+  }
+
+  .track-fold .feature__body > :nth-child(2) {
+    --n: 1;
+  }
+
+  .track-fold .feature__body > :nth-child(3) {
+    --n: 2;
+  }
+
+  .track-fold .feature__body > :nth-child(4) {
+    --n: 3;
+  }
+
+  .track-fold .feature__body > :nth-child(5) {
+    --n: 4;
+  }
+
+  .track-fold .feature__body > :nth-child(n + 6) {
+    --n: 5;
+  }
+
+  /* A pipeline's stage number rolls up when the stage changes. data-roll is
+     only on a number that replaced another one (Pipeline.jsx). */
+  html[data-performance='full'] .flow__count > [data-roll] {
+    animation: count-roll var(--t-move) var(--ease) backwards;
+  }
+}
+
+@keyframes vinyl-out {
+  from {
+    translate: -30% 0;
+    rotate: -200deg;
+  }
+}
+
+/* Both stickers: the one on the hero sleeve and 'Message sent' in Contact.
+   Only the hero sets --sticker-from; the other starts where it ends. */
+@keyframes sticker-press {
+  from {
+    translate: var(--sticker-from, 0 0);
+    scale: 1.5;
+    rotate: -18deg;
+  }
+}
+
+@keyframes door-in {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes theme-wave {
+  from {
+    clip-path: circle(0 at var(--wave-x, 50%) var(--wave-y, 50%));
+  }
+
+  to {
+    clip-path: circle(var(--wave-r, 150vmax) at var(--wave-x, 50%) var(--wave-y, 50%));
+  }
+}
+
+@keyframes needle-land {
+  from {
+    scale: 1 0;
+  }
+
+  25% {
+    scale: 1 1;
+  }
+
+  /* The fade is even: with the record's own easing it would be over in the
+     first few frames. */
+  65% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+
+  to {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+
+/* Credits: the line under each figure draws from the left as its bullet
+   comes up from the bottom of the window. It follows the scroll position, so
+   it needs view timelines; everywhere else the line is simply there. Screen
+   only: on paper nothing scrolls, and a figure further down the page would
+   print without its line. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html[data-performance='full'] .fig::after {
+      animation: fig-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
+@keyframes fig-draw {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes fold-cover {
+  from {
+    scale: 1 1;
+  }
+
+  to {
+    scale: 0 1;
+  }
+}
+
+@keyframes fold-rise {
+  from {
+    translate: 0 12px;
+    opacity: 0;
+  }
+}
+
+@keyframes count-roll {
+  from {
+    translate: 0 100%;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    Motion preferences
    ───────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  :root,
+  :root[data-performance] {
+    --t-tap: 0s;
+    --t-move: 0s;
+    --t-open: 0s;
+    --t-wave: 0s;
+    --stagger: 0s;
+  }
+
   html {
     scroll-behavior: auto;
   }
 
   .vinyl--platter,
   .is-spinning,
+  .sleeve-art .sleeve-art__vinyl,
   .deck__record {
     animation: none;
   }
@@ -2594,8 +4453,6 @@ button {
   .btn,
   .site-nav a,
   .flow__step::before,
-  .flow__step::after,
-  .flow__note,
   .track-preview {
     transition: none;
   }

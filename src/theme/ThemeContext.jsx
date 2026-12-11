@@ -9,6 +9,43 @@ const THEME_FONT_STYLESHEETS = {
   'hip-hop-mix': 'https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap',
 }
 
+// How long a press or drop still counts as what caused a theme change.
+const WAVE_POINT_MAX_AGE = 1000
+
+// On phones the picture the browser takes of the page also runs under its own
+// bars, so the wave grows this much further than the window's corners.
+const WAVE_MARGIN = 64
+
+/**
+ * Where the theme wave starts and how far it grows, in px: from the point
+ * just pressed or dropped on, else the middle of the control that has focus
+ * (a sleeve chosen with the keyboard), else the middle of the window.
+ *
+ * The point is kept inside the window and the radius ends at the farthest
+ * corner, so the circle is still spreading across the window for the whole
+ * of the wave. A fixed, larger radius would cover the window long before the
+ * wave ends, and the page takes no input until it does.
+ */
+function readWave(lastPoint) {
+  const width = window.innerWidth
+  const height = window.innerHeight
+  const focused = document.activeElement
+  let point = { x: width / 2, y: height / 2 }
+
+  if (lastPoint && performance.now() - lastPoint.time < WAVE_POINT_MAX_AGE) {
+    point = lastPoint
+  } else if (focused && focused !== document.body) {
+    const rect = focused.getBoundingClientRect()
+    point = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+  }
+
+  const x = Math.round(Math.min(Math.max(point.x, 0), width))
+  const y = Math.round(Math.min(Math.max(point.y, 0), height))
+  const toFarthestCorner = Math.hypot(Math.max(x, width - x), Math.max(y, height - y))
+
+  return { x, y, radius: Math.ceil(toFarthestCorner) + WAVE_MARGIN }
+}
+
 /**
  * Read the current theme from context.
  * Returns { themeId, theme, setThemeSource }
@@ -29,6 +66,7 @@ export function ThemeProvider({ children }) {
   const prevBodyClass = useRef('')
   const appliedKeys = useRef([])
   const hasAppliedTheme = useRef(false)
+  const lastPoint = useRef(null)
 
   /* Derive the resolved theme object, always a valid object */
   const theme = useMemo(() => themes[themeId] || themes[THEME_DEFAULT], [themeId])
@@ -42,6 +80,24 @@ export function ThemeProvider({ children }) {
       setThemeId(songId)
     } else {
       setThemeId(THEME_DEFAULT)
+    }
+  }, [])
+
+  /* Remember where the visitor last pressed or dropped something. Whatever
+     changes the theme (a sleeve, a console button, the now-playing bar, a
+     record dropped on the platter) then needs no code of its own for the
+     wave to start under the pointer. */
+  useEffect(() => {
+    const rememberPoint = (event) => {
+      lastPoint.current = { x: event.clientX, y: event.clientY, time: performance.now() }
+    }
+
+    document.addEventListener('pointerdown', rememberPoint, { capture: true, passive: true })
+    document.addEventListener('drop', rememberPoint, { capture: true })
+
+    return () => {
+      document.removeEventListener('pointerdown', rememberPoint, { capture: true })
+      document.removeEventListener('drop', rememberPoint, { capture: true })
     }
   }, [])
 
@@ -68,7 +124,9 @@ export function ThemeProvider({ children }) {
       }
     }
 
-    // Cross-fade between themes where the browser can; otherwise switch at once.
+    // Where the browser can, the new theme spreads in a circle from the point
+    // touched (a plain cross-fade on the lite profile; see "Theme wave" in
+    // index.css). Otherwise it switches at once.
     const isFirstRun = !hasAppliedTheme.current
     hasAppliedTheme.current = true
     const canTransition = !isFirstRun
@@ -80,6 +138,11 @@ export function ThemeProvider({ children }) {
       applyTheme()
       return
     }
+
+    const wave = readWave(lastPoint.current)
+    documentRoot.style.setProperty('--wave-x', `${wave.x}px`)
+    documentRoot.style.setProperty('--wave-y', `${wave.y}px`)
+    documentRoot.style.setProperty('--wave-r', `${wave.radius}px`)
 
     try {
       const transition = document.startViewTransition(applyTheme)

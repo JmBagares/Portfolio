@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm, ValidationError } from '@formspree/react'
 import useReveal from '../hooks/useReveal'
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, RESUME_FILENAME, RESUME_URL } from '../data/links'
@@ -9,23 +9,54 @@ const FORMSPREE_FORM_ID = 'xqejrler'
 export default function Contact() {
   const ref = useReveal()
   const [state, handleSubmit] = useForm(FORMSPREE_FORM_ID)
+  const [copied, setCopied] = useState(false)
+  const emailRef = useRef(null)
+  const doneRef = useRef(null)
+  const copiedTimer = useRef(null)
 
   useEffect(() => {
     if (state.succeeded) {
       trackEvent('contact_submit', { form: 'formspree' })
+      // The form has just unmounted with focus inside it.
+      doneRef.current?.focus()
     }
   }, [state.succeeded])
 
+  useEffect(() => () => clearTimeout(copiedTimer.current), [])
+
+  const copyEmail = async () => {
+    trackEvent('email_copy')
+
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+    } catch {
+      // No clipboard, or not allowed to use it: select the address instead,
+      // ready to copy by hand.
+      window.getSelection().selectAllChildren(emailRef.current)
+      return
+    }
+
+    setCopied(true)
+    clearTimeout(copiedTimer.current)
+    copiedTimer.current = setTimeout(() => setCopied(false), 2000)
+  }
+
   return (
-    <section id="contact" ref={ref} className="section contact shell" aria-labelledby="contact-title">
-      <div className="contact__copy">
+    <section id="contact" data-spy="contact" ref={ref} className="section contact shell" aria-labelledby="contact-title">
+      <div className="contact__copy" data-cue="rise">
         <p className="eyebrow mono">Get in touch</p>
         <h2 id="contact-title" className="display contact__title">Let&rsquo;s work together.</h2>
         <p className="contact__lede">
           I&rsquo;m currently employed and available for part-time web development, CRM automation
           and freelance projects.
         </p>
-        <a href={`mailto:${EMAIL}`} className="contact__email display">{EMAIL}</a>
+        <div className="contact__mail">
+          <a ref={emailRef} href={`mailto:${EMAIL}`} className="contact__email display">{EMAIL}</a>
+          <button type="button" className="btn btn--outline btn--small contact__copy-button" onClick={copyEmail}>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+          <span role="status" className="visually-hidden">{copied ? 'Copied' : ''}</span>
+        </div>
         <div className="link-row">
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -40,13 +71,13 @@ export default function Contact() {
       </div>
 
       {state.succeeded ? (
-        <div className="contact__card contact__card--done" role="status">
+        <div ref={doneRef} tabIndex={-1} className="contact__card contact__card--done" role="status" data-cue="rise">
           <p className="eyebrow mono">Message sent</p>
           <h3 className="display contact__done-title">Thanks for reaching out!</h3>
           <p>Your message is in my inbox. I&rsquo;ll get back to you as soon as I can.</p>
         </div>
       ) : (
-        <form className="contact__card" onSubmit={handleSubmit}>
+        <form className="contact__card" data-cue="rise" onSubmit={handleSubmit}>
           {/* Honeypot: hidden from people, filled in by bots. */}
           <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="visually-hidden" />
           <input type="hidden" name="_subject" value="New message from jmbagares.com" />

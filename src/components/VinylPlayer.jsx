@@ -52,8 +52,9 @@ function DragRecordLayer() {
   )
 }
 
-/* The record sitting on the platter. Dragging it off the deck ejects it. */
-function LoadedPlatterRecord({ record, isPlaying, isHidden, onLiftOff, onDragFinish }) {
+/* The record sitting on the platter. A click or tap pauses and resumes it;
+   dragging it off the deck ejects it. */
+function LoadedPlatterRecord({ record, isPlaying, isHidden, onPlay, onPause, onLiftOff, onDragFinish }) {
   const [{ isDragging }, dragRef, previewRef] = useDrag(() => ({
     type: VINYL_ITEM,
     item: () => {
@@ -72,11 +73,29 @@ function LoadedPlatterRecord({ record, isPlaying, isHidden, onLiftOff, onDragFin
     previewRef(getEmptyImage(), { captureDraggingState: true })
   }, [previewRef])
 
+  const togglePlayback = () => (isPlaying ? onPause() : onPlay())
+
   return (
     <div
       ref={dragRef}
       className={`deck__record ${isDragging || isHidden ? 'is-lifted' : ''}`}
       title="Drag off the platter to eject"
+      role="button"
+      tabIndex={0}
+      aria-label={(isPlaying ? 'Pause ' : 'Play ') + record.title}
+      onClick={togglePlayback}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') {
+          return
+        }
+
+        // Space would otherwise scroll the page.
+        event.preventDefault()
+
+        if (!event.repeat) {
+          togglePlayback()
+        }
+      }}
     >
       <VinylDisc
         record={record}
@@ -197,6 +216,27 @@ export default function VinylPlayer() {
 
   return (
     <div className="turntable">
+      <div className="crate">
+        <div className="crate__header">
+          <h3 className="eyebrow mono">The crate</h3>
+          <p className="crate__hint">
+            {loadedRecord
+              ? 'Drag the record off the platter, or press Eject, to return to the default theme.'
+              : 'Three records. Drag one onto the platter, or tap its sleeve.'}
+          </p>
+        </div>
+        <ul className="crate__grid">
+          {records.map((record) => (
+            <Sleeve
+              key={record.id}
+              record={record}
+              isLoaded={loadedRecord?.id === record.id}
+              onCue={cueRecord}
+            />
+          ))}
+        </ul>
+      </div>
+
       <div className="plinth">
         <div
           ref={dropRef}
@@ -213,6 +253,8 @@ export default function VinylPlayer() {
               record={loadedRecord}
               isPlaying={isPlaying}
               isHidden={isRecordLifted}
+              onPlay={play}
+              onPause={pause}
               onLiftOff={beginPlatterDrag}
               onDragFinish={finishPlatterDrag}
             />
@@ -314,27 +356,6 @@ export default function VinylPlayer() {
             <span className="volume__value">{`${volumePercent}%`}</span>
           </label>
         </div>
-      </div>
-
-      <div className="crate">
-        <div className="crate__header">
-          <h3 className="eyebrow mono">The crate</h3>
-          <p className="crate__hint">
-            {loadedRecord
-              ? 'Drag the record off the platter, or press Eject, to return to the default theme.'
-              : 'Three records. Drag one onto the platter, or tap its sleeve.'}
-          </p>
-        </div>
-        <ul className="crate__grid">
-          {records.map((record) => (
-            <Sleeve
-              key={record.id}
-              record={record}
-              isLoaded={loadedRecord?.id === record.id}
-              onCue={cueRecord}
-            />
-          ))}
-        </ul>
       </div>
 
       <DragRecordLayer />

@@ -5,11 +5,14 @@ A personal portfolio built with React and Vite for junior frontend and web devel
 ## Features
 
 - Responsive single-page layout with a record-sleeve ("liner notes") visual language
-- Four featured projects plus a compact tracklist for the rest
+- Four featured projects and three operations projects as tracks that open in place, one at a time, plus compact tracklists for the rest
+- Screenshots that enlarge in a full-screen viewer
+- Pipelines that print every stage note and follow the scroll, or stay on the stage you tap
+- A crate sheet that opens from the hero record or the header, so a record can be picked from anywhere on the page
 - Interactive turntable with draggable records, tap-to-load sleeves and real audio playback
-- Theme engine that changes the palette, type and motion of the whole site to match the record on the deck
-- Now-playing bar that follows the page, with pause, next and a way back to the default theme
-- Contact form backed by Formspree
+- Theme engine that changes the palette, type and motion of the whole site to match the record on the deck; the new theme spreads from the point touched
+- Sticky header with the current section, a scroll progress line and a tracklist menu, and a now-playing bar on wide screens with pause, next and a way back to the default theme
+- Contact form backed by Formspree, with a copy button for the address
 
 ## Tech Stack
 
@@ -70,26 +73,45 @@ npm run lint
 ```text
 src/
   assets/              Images, audio, resume PDFs and project previews
-  components/          Page sections and the turntable
-  data/                Records in the crate and shared profile links
-  hooks/               Audio playback and scroll-reveal hooks
-  player/              Player context shared by the deck, header and now-playing bar
+  components/          Page sections, the turntable, the sheets (crate, tracklist, lightbox), Track and Pipeline
+  data/                Projects (work.js), operations work (operations.js), records in the crate, profile links
+  hooks/               Audio playback, scroll reveal, section spy, pipeline stage by scroll, media query, pointer tilt
+  navigation/          goTo.js: in-page jumps that open the target, move focus there and mark the landing
+  performance/         The performance profile (profile.js) and its context
+  player/              Player context shared by the deck, header, crate sheet and now-playing bar
+  sheets/              Sheet.jsx (the native modal dialog every sheet uses) and sheetStore.js (which sheet is open)
   theme/               Theme configuration and theme context
   App.jsx              Main page composition
+  Root.jsx             Providers and App, shared by the browser and the pre-render
+  entry-server.js      Server entry used by the pre-render
   main.jsx             React entry point
   index.css            Global styles and the default theme tokens
 ```
 
 ## Main Sections
 
-- `SiteHeader` and `NowPlayingBar` - navigation, resume download and playback controls
-- `Hero` - introduction, portrait sleeve and the at-a-glance strip
-- `SelectedWorks` - four featured projects and the tracklist of the others (numbers follow their order in the file)
-- `Operations` - operations and CRM automation work: three short project cards and a tracklist of the rest (numbers follow their order in the file)
-- `Experience` - roles and education
+- `SiteHeader` and `NowPlayingBar` - sticky navigation with the current section, scroll progress, the record chip, resume download and playback controls. `TracklistSheet` is the menu on small screens
+- `Hero` - introduction, the portrait sleeve whose record opens `CrateSheet`, and the at-a-glance strip
+- `SelectedWorks` - four featured projects as `Track` rows that open in place, and the tracklist of the others (numbers follow their order in `src/data/work.js`). Screenshots open in `Lightbox`
+- `Operations` - operations and CRM automation work: three `Track` rows, each with a `Pipeline`, and a tracklist of the rest (numbers follow their order in `src/data/operations.js`)
+- `Experience` - roles and education as a dated timeline
 - `AboutMe` - short background, toolkit and working principles
 - `TurntableSection` / `VinylPlayer` - interactive vinyl player that switches themes
-- `Contact` - contact details and form
+- `Contact` - contact details, a copy button for the address and the form
+
+## Motion
+
+All motion is CSS. Its timing comes from tokens in `src/index.css` (`--t-tap`, `--t-move`, `--t-open`, `--t-wave`, `--stagger`) that derive from each theme's `--reveal-time` and `--ease`, so every record changes how the site moves. There are three tiers:
+
+- Decorative motion (entrances, scroll-driven lines, the theme wave) runs only under `html[data-performance='full']` with `prefers-reduced-motion: no-preference`.
+- Direct responses to a tap or click use the tokens on every profile.
+- Pointer effects sit behind `(hover: hover) and (pointer: fine)`.
+
+`src/performance/profile.js` picks the profile: `lite` for reduced motion, data saver, a 2G or 3G connection, 2 GB of memory or less, or 2 CPU cores or fewer, and `full` otherwise. `vite.config.js` puts the same function in the page head as an inline script, so the attribute is set before first paint. Under reduced motion every token is 0s.
+
+Text is never hidden in order to reveal it. `useReveal` only sets `--drawn` on a block, and the rules and rising children inside it read that value.
+
+Closed tracks and rows stay in the pre-rendered HTML, so their text and links are in the page source. `scripts/prerender.mjs` fails the build if they drop out.
 
 ## Content Rules for the Current Job
 

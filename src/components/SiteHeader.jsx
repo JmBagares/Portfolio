@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { usePlayer } from '../player/PlayerContext'
 import { RESUME_FILENAME, RESUME_URL } from '../data/links'
+import useSectionSpy, { SPY_IDS } from '../hooks/useSectionSpy'
+import { openSheet } from '../sheets/sheetStore'
 import { trackEvent } from '../utils/analytics'
+import TracklistSheet from './TracklistSheet'
 
 const NAV_LINKS = [
   { href: '#work', label: 'Work' },
@@ -11,106 +14,126 @@ const NAV_LINKS = [
   { href: '#contact', label: 'Contact' },
 ]
 
-// Sections in page order. "records" has no nav link, so no link is marked
-// while the turntable is on screen.
-const SPY_IDS = ['work', 'operations', 'experience', 'about', 'records', 'contact']
+// The word the phone header prints beside the wordmark for each section.
+const NOW_LABELS = {
+  work: 'Work',
+  operations: 'Operations',
+  experience: 'Experience',
+  about: 'About',
+  records: 'Records',
+  contact: 'Contact',
+}
 
-function RecordDot() {
+function RecordDot({ record, isPlaying }) {
   return (
-    <span className="record-dot" aria-hidden="true">
+    <span
+      className={`record-dot ${isPlaying ? 'is-spinning' : ''}`}
+      style={record ? { '--disc-label': record.label } : undefined}
+      aria-hidden="true"
+    >
       <span />
     </span>
   )
 }
 
 export default function SiteHeader() {
-  const { loadedRecord, isPlaying } = usePlayer()
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isStuck, setIsStuck] = useState(false)
-  const [activeId, setActiveId] = useState('')
+  const { loadedRecord, isPlaying, isLoading, play, pause } = usePlayer()
+  const activeId = useSectionSpy()
+  const navRef = useRef(null)
 
   const chipLabel = loadedRecord
     ? `${isPlaying ? 'Playing' : 'On deck'}: ${loadedRecord.title}`
     : 'Pick a record'
 
+  // The needle under the nav is one bar. It slides to the link of the section
+  // being read and takes that link's width, or closes up when no link is
+  // current. The links change width with the theme's fonts, hence the
+  // ResizeObserver.
   useEffect(() => {
-    if (!isMenuOpen) {
+    const nav = navRef.current
+
+    const placeNeedle = () => {
+      const link = nav.querySelector('a[aria-current]')
+
+      if (link) {
+        nav.style.setProperty('--needle-x', link.offsetLeft)
+      }
+
+      nav.style.setProperty('--needle-w', link ? link.offsetWidth : 0)
+    }
+
+    placeNeedle()
+
+    if (!('ResizeObserver' in window)) {
       return undefined
     }
 
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setIsMenuOpen(false)
-      }
-    }
+    const observer = new ResizeObserver(placeNeedle)
+    observer.observe(nav)
 
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isMenuOpen])
-
-  useEffect(() => {
-    let frame = 0
-
-    const update = () => {
-      frame = 0
-      setIsStuck(window.scrollY > 8)
-
-      // The current section is the last one whose top has passed a line a
-      // third of the way down the screen.
-      const line = window.innerHeight * 0.35
-      let current = ''
-
-      for (const id of SPY_IDS) {
-        const section = document.getElementById(id)
-
-        if (section && section.getBoundingClientRect().top <= line) {
-          current = id
-        }
-      }
-
-      const atPageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
-
-      setActiveId(current && atPageEnd ? 'contact' : current)
-    }
-
-    const handleScroll = () => {
-      if (!frame) {
-        frame = requestAnimationFrame(update)
-      }
-    }
-
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    window.addEventListener('resize', handleScroll)
-
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleScroll)
-    }
-  }, [])
+    return () => observer.disconnect()
+  }, [activeId])
 
   const currentProps = (href) => (href === `#${activeId}` ? { 'aria-current': 'location' } : {})
 
-  const closeMenu = () => setIsMenuOpen(false)
+  // The chip stays a link to "Side B" until the page is hydrated, and in a
+  // browser without <dialog>. Otherwise a plain click opens the crate here.
+  const handleChipClick = (event) => {
+    const isPlainClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+
+    if (!isPlainClick || !window.HTMLDialogElement?.prototype.showModal) {
+      return
+    }
+
+    event.preventDefault()
+    openSheet('crate')
+  }
 
   return (
-    <header className={`site-header ${isStuck ? 'is-stuck' : ''}`}>
+    <header className="site-header" style={{ '--spy': (SPY_IDS.indexOf(activeId) + 1) / SPY_IDS.length }}>
       <div className="site-header__inner shell">
-        <a href="#top" className="wordmark display" onClick={closeMenu}>
+        <a href="#top" className="wordmark display">
           <span className="wordmark__full">Jan Manuel Bagares</span>
           <span className="wordmark__short" aria-hidden="true">JM Bagares</span>
         </a>
 
-        <nav className="site-nav" aria-label="Main">
+        {/* The key makes each new word a new element, so its entrance plays. */}
+        <span key={activeId} className="site-header__now mono" aria-hidden="true">
+          {NOW_LABELS[activeId] ?? ''}
+        </span>
+
+        <nav ref={navRef} className="site-nav" aria-label="Main">
           {NAV_LINKS.map((link) => (
             <a key={link.href} href={link.href} {...currentProps(link.href)}>{link.label}</a>
           ))}
+          <span className="site-nav__needle" aria-hidden="true" />
         </nav>
 
         <div className="site-header__actions">
-          <a href="#records" className="record-chip mono" aria-label={chipLabel} onClick={closeMenu}>
-            <RecordDot />
+          {/* Phones only: under 960px the now-playing bar is not shown.
+              aria-disabled, not disabled: a disabled button drops keyboard
+              focus. play() itself does nothing while a record loads. */}
+          {loadedRecord ? (
+            <button
+              type="button"
+              className="icon-button site-header__transport"
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+              aria-disabled={!isPlaying && isLoading}
+              onClick={isPlaying ? pause : play}
+            >
+              {isPlaying ? (
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M5.5 3.5v9M10.5 3.5v9" />
+                </svg>
+              ) : (
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M5 3.2v9.6a.5.5 0 0 0 .77.42l7.4-4.8a.5.5 0 0 0 0-.84l-7.4-4.8A.5.5 0 0 0 5 3.2z" />
+                </svg>
+              )}
+            </button>
+          ) : null}
+          <a href="#records" className="record-chip mono" aria-label={chipLabel} onClick={handleChipClick}>
+            <RecordDot record={loadedRecord} isPlaying={isPlaying} />
             <span className="record-chip__label">{chipLabel}</span>
           </a>
           <a
@@ -124,37 +147,20 @@ export default function SiteHeader() {
           <button
             type="button"
             className="menu-button"
-            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-label="Open tracklist"
+            aria-haspopup="dialog"
+            aria-controls="sheet-tracklist"
+            onClick={() => openSheet('tracklist')}
           >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              {isMenuOpen
-                ? <path d="M5 5l10 10M15 5L5 15" />
-                : <path d="M3 6h14M3 10h14M3 14h14" />}
+              <path d="M3 6h14M3 10h14M3 14h14" />
             </svg>
           </button>
         </div>
       </div>
 
-      <nav id="mobile-menu" className="mobile-menu shell" aria-label="Main, mobile" hidden={!isMenuOpen}>
-        {NAV_LINKS.map((link) => (
-          <a key={link.href} href={link.href} className="display" onClick={closeMenu} {...currentProps(link.href)}>{link.label}</a>
-        ))}
-        <a href="#records" className="display" onClick={closeMenu}>Records</a>
-        <a
-          href={RESUME_URL}
-          download={RESUME_FILENAME}
-          className="btn btn--primary"
-          onClick={() => {
-            trackEvent('cv_download', { location: 'mobile-menu' })
-            closeMenu()
-          }}
-        >
-          Download resume
-        </a>
-      </nav>
+      <span className="site-header__groove" aria-hidden="true" />
+      <TracklistSheet activeId={activeId} />
     </header>
   )
 }

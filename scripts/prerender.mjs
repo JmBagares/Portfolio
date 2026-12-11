@@ -13,13 +13,18 @@ const serverDir = `${root}dist-server`
 const marker = '<div id="root"></div>'
 
 // Text that must be in the output. If any is missing, the build fails
-// instead of quietly shipping an empty page.
+// instead of quietly shipping an empty page. The last three guard the session
+// work: its tracklist, a link inside a track that is folded when the page
+// loads, and a pipeline note.
 const mustContain = [
   'Jan Manuel Bagares',
   '<h1',
   'Selected work',
   'Operations and automation',
   'href="/case-study-',
+  'Also in the session',
+  'case-study-local-seo-websites.html',
+  'The end of the pipeline',
 ]
 
 try {

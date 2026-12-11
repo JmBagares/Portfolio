@@ -1,222 +1,39 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
+import { FEATURED_OPERATIONS, MORE_OPERATIONS } from '../data/operations'
+import { trackNumber } from '../data/trackNumber'
+import useMediaQuery from '../hooks/useMediaQuery'
 import useReveal from '../hooks/useReveal'
+import { keepInPlace } from '../navigation/goTo'
 import { trackEvent } from '../utils/analytics'
+import Pipeline from './Pipeline'
+import Track from './Track'
 
-/**
- * Work done as a Virtual Assistant for a US website-rental company.
- *
- * The employer and its clients are anonymous on purpose: no company, brand,
- * domain, staff or customer names, and no account ids, prices or links.
- * Every count here comes from the work logs, so keep them exact.
- */
-const FEATURED = [
-  {
-    id: 'sales-system',
-    number: '01',
-    kind: 'CRM automation / AI-assisted',
-    title: 'Prospect-to-tenant sales system',
-    summary:
-      'A GoHighLevel pipeline that tracks a prospect from the first cold call to a paid sign-up, with the stage moves automated.',
-    points: [
-      'The card moves when the agent logs a call result, and again when the prospect opens the preview link',
-      'Sign-ups are matched to the right prospect by the contact ID in the preview link',
-    ],
-    stack: 'GoHighLevel workflows, pipelines and webhooks',
-    flow: {
-      caption: 'Sales pipeline',
-      tone: 'a',
-      steps: [
-        { label: 'Prospect', note: 'Imported from a cleaned, de-duplicated cold-call list.' },
-        { label: 'Attempts', note: 'After each unanswered call the agent picks a result and the card moves on.' },
-        { label: 'Interested', note: 'Set automatically when the prospect opens the preview link.' },
-        { label: 'Pending Onboarding', note: 'The sign-up is matched to the prospect by the contact ID in the preview link.' },
-        { label: 'Rented', note: 'The end of the pipeline: the business rents the site.' },
-      ],
-    },
-  },
-  {
-    id: 'onboarding',
-    number: '02',
-    kind: 'Workflow automation / AI-assisted',
-    title: 'Automated customer onboarding',
-    summary:
-      'After a business pays, a 6-stage pipeline takes the site from their details to live, with a 48-hour target.',
-    points: [
-      'A welcome email and text with a pre-filled onboarding form, then reminders and 48-hour alerts',
-      'Tested end to end, which caught and fixed a bug in the webhook data path',
-    ],
-    stack: 'GoHighLevel · 12+ workflows · Forms',
-    flow: {
-      caption: 'Onboarding pipeline',
-      tone: 'c',
-      steps: [
-        { label: 'Pending Onboarding', note: 'A welcome email and text go out with a pre-filled onboarding form.' },
-        { label: 'Details Received', note: 'The form is in, with services, opening days, logo and photos.' },
-        { label: 'Building', note: 'The site is updated with the business’s details.' },
-        { label: 'Tenant Review', note: 'The customer gets an “Approve my website” link.' },
-        { label: 'Final QA', note: 'A Final QA checklist task before go-live.' },
-        { label: 'Live', note: 'A go-live email and text go out.' },
-      ],
-    },
-  },
-  {
-    id: 'launches',
-    number: '03',
-    kind: 'Cloudflare / Web launch',
-    title: 'Ten website launches and a domain migration',
-    summary:
-      'Launched 10 local service websites on Cloudflare Pages, and moved one domain to Cloudflare.',
-    points: [
-      'Custom domains with SSL, and www redirects that keep the page path and query string',
-      'Registration checks before setup caught 2 domains not yet bought and 1 owned by another company',
-      'All 11 DNS records copied before the domain move, and every launch tested',
-    ],
-    stack: 'Cloudflare Pages · DNS · Redirect Rules · Email Routing',
-    caseStudy: { label: 'Read the case study →', href: '/case-study-local-seo-websites.html' },
-    flow: {
-      caption: 'Launch steps',
-      tone: 'a',
-      steps: [
-        { label: 'Check the domain record', note: 'A registration lookup before any setup.' },
-        { label: 'Connect the domain', note: 'Custom domain with SSL on Cloudflare Pages.' },
-        { label: 'Set the redirects', note: 'www to the main domain with a 301 that keeps the path and query string.' },
-        { label: 'Test the live site', note: 'In a private window: the domain loads, SSL works, redirects land on the right page and tracking parameters are kept.' },
-      ],
-    },
-  },
-]
+// From this width "Also in the session" is a table with every row open.
+// index.css switches its layout at the same width.
+const WIDE_SCREEN = '(min-width: 760px)'
 
-const TRACKS = [
-  {
-    id: 'pre-launch-qa',
-    title: 'Pre-launch QA',
-    summary: 'An accessibility scan across 40 pages, and 80 site-check failures traced to two placeholder items',
-    meta: 'QA · Accessibility · Compliance',
-  },
-  {
-    id: 'call-tracking',
-    title: 'Call tracking and missed-call text-back',
-    summary: 'Call intake per website number, with one text-back per missed caller per day',
-    meta: 'Telephony · SMS · A2P 10DLC',
-  },
-  {
-    id: 'prospect-lists',
-    title: 'Prospect lists for cold calling',
-    summary: '153 prospects across 6 Southern California cities, cleaned and de-duplicated',
-    meta: 'Lead generation · Data cleaning',
-  },
-  {
-    id: 'search-analytics',
-    title: 'Search Console and GA4 for 13 websites',
-    summary: 'Domain properties verified by DNS, sitemaps submitted and each GA4 property linked',
-    meta: 'SEO · Analytics',
-  },
-  {
-    id: 'local-listings',
-    title: 'Local business listings',
-    summary: 'A Yelp business page, with an hours mismatch and a shared address flagged to the owner',
-    meta: 'Local SEO · Yelp',
-  },
-  {
-    id: 'email-deliverability',
-    title: 'Email deliverability and a domain rebrand',
-    summary: 'A sending domain with SPF, DKIM and DMARC, and a rebrand behind a 301 redirect',
-    meta: 'Email · DNS · Compliance',
-  },
-  {
-    id: 'spam-protection',
-    title: 'Spam protection for website leads',
-    summary: 'A spam check in lead intake, plus a one-tag block for repeat spammers',
-    meta: 'CRM hygiene · Automation',
-  },
-  {
-    id: 'pricing-agreements',
-    title: 'Pricing, agreements and failed payments',
-    summary: 'Three plans, sign-then-pay agreements and a failed-payment email sequence',
-    meta: 'Payments · Stripe via GoHighLevel',
-  },
-  {
-    id: 'seo-training',
-    title: 'Local SEO training notes',
-    summary: 'Structured notes on a 49-lesson training, with a location research method for choosing new cities',
-    meta: 'Local SEO · Research',
-  },
-  {
-    id: 'research',
-    title: 'Research and proposals for the owner',
-    summary: 'Contractor rules for remote agents, a lower-priced plan proposal and CRM structure research',
-    meta: 'Research · AI-assisted',
-  },
-]
+const MORE_GROUP = 'session-more'
 
-function trackNumber(position) {
-  return String(position).padStart(2, '0')
-}
+// Opening one track or row closes its neighbour, and the browser reports the
+// two changes in either order. Written this way the result is the same.
+const afterToggle = (id, open) => (current) => (open ? id : current === id ? null : current)
 
-/**
- * A pipeline diagram the visitor can step through. Hovering, focusing or
- * tapping a stage marks progress up to it and shows that stage's note.
- * Every note stays in the page, so nothing depends on the interaction.
- */
-function Flow({ flow }) {
-  const [active, setActive] = useState(0)
-  const noteId = useId()
-
+function FeaturedOperation({ project, index, isOpen, onOpenChange }) {
   return (
-    <div className={`feature__media feature__media--flow feature__media--flow-${flow.tone}`}>
-      <p className="flow__caption mono">
-        <span>{flow.caption}</span>
-        <span aria-hidden="true">{`Stage ${active + 1} of ${flow.steps.length}`}</span>
-      </p>
-      <ol className="flow__steps">
-        {flow.steps.map((step, index) => {
-          const state = index === active ? 'is-active' : index < active ? 'is-done' : ''
-
-          return (
-            <li key={step.label} className={`flow__step ${state}`}>
-              <button
-                type="button"
-                className="flow__button display"
-                aria-current={index === active ? 'step' : undefined}
-                aria-describedby={`${noteId}-${index}`}
-                onClick={() => setActive(index)}
-                onFocus={() => setActive(index)}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === 'mouse') {
-                    setActive(index)
-                  }
-                }}
-              >
-                {step.label}
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-      <div className="flow__notes">
-        {flow.steps.map((step, index) => (
-          <p
-            key={step.label}
-            id={`${noteId}-${index}`}
-            className={`flow__note ${index === active ? 'is-active' : ''}`}
-          >
-            {step.note}
-          </p>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function FeaturedOperation({ project }) {
-  const ref = useReveal()
-
-  return (
-    <article ref={ref} className="feature">
-      <Flow flow={project.flow} />
+    <Track
+      group="session"
+      id={project.id}
+      index={index}
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      number={project.number}
+      kind={project.kind}
+      title={project.title}
+      titleClassName="feature__title--long"
+      aside={<span className="stack mono track-fold__aside">{project.flow.caption}</span>}
+    >
+      <Pipeline flow={project.flow} />
       <div className="feature__body">
-        <p className="eyebrow mono">{`${project.number} / ${project.kind}`}</p>
-        <h3 className="feature__title feature__title--long display">{project.title}</h3>
         <p className="feature__summary">{project.summary}</p>
         <ul className="bullets">
           {project.points.map((point) => (
@@ -236,45 +53,121 @@ function FeaturedOperation({ project }) {
           </div>
         ) : null}
       </div>
-    </article>
+    </Track>
+  )
+}
+
+/**
+ * One row of "Also in the session". Under 760px it is a row that opens its
+ * sentence and tags, one row at a time. From 760px every row is open and
+ * cannot be folded: the CSS shows the folded text from the first paint, and
+ * `isWide` then sets `open` for browsers the CSS does not reach.
+ */
+function SessionRow({ track, number, index, isWide, isOpen, onOpenChange }) {
+  const handleClick = (event) => {
+    if (isWide) {
+      event.preventDefault()
+      return
+    }
+
+    const details = event.currentTarget.parentElement
+
+    keepInPlace(event)
+
+    if (!details.open) {
+      // As in Track.jsx: fold the open neighbour now, for browsers that do
+      // not know <details name>, or the row would jump.
+      for (const other of document.querySelectorAll(`details[name="${MORE_GROUP}"][open]`)) {
+        other.open = false
+      }
+
+      trackEvent('track_open', { group: MORE_GROUP, track: track.id })
+    }
+  }
+
+  // Wide screens open every row at once, which is not the visitor's choice.
+  const handleToggle = (event) => {
+    if (!isWide) {
+      onOpenChange(track.id, event.currentTarget.open)
+    }
+  }
+
+  return (
+    <li className="track-row" data-cue="rise" style={{ '--i': index }}>
+      <details
+        className="track-fold track-fold--row"
+        name={isWide ? undefined : MORE_GROUP}
+        open={isWide || isOpen}
+        onToggle={handleToggle}
+      >
+        <summary className="track-row__summary" onClick={handleClick} tabIndex={isWide ? -1 : undefined}>
+          <span className="track__number mono">{number}</span>
+          <span className="track__title display">{track.title}</span>
+          <span className="track-fold__mark" aria-hidden="true" />
+        </summary>
+        <div className="track-fold__body">
+          <span className="track__summary">{track.summary}</span>
+          <span className="track__meta mono">{track.meta}</span>
+        </div>
+      </details>
+    </li>
   )
 }
 
 export default function Operations() {
+  const headerRef = useReveal()
+  const listRef = useReveal()
   const tracklistRef = useReveal()
+  const isWide = useMediaQuery(WIDE_SCREEN)
+  const [openId, setOpenId] = useState(FEATURED_OPERATIONS[0].id)
+  const [moreOpenId, setMoreOpenId] = useState(MORE_OPERATIONS[0].id)
+
+  const handleOpenChange = (id, open) => setOpenId(afterToggle(id, open))
+  const handleMoreOpenChange = (id, open) => setMoreOpenId(afterToggle(id, open))
 
   return (
-    <section id="operations" className="section shell" aria-labelledby="operations-title">
-      <div className="work__header">
-        <div className="section-title">
+    <section id="operations" data-spy="operations" className="section shell" aria-labelledby="operations-title">
+      <div ref={headerRef} className="work__header">
+        <div className="section-title" data-cue="rise">
           <p className="eyebrow mono">Session work</p>
           <h2 id="operations-title" className="display h2 h2--large">Operations and automation</h2>
         </div>
-        <p className="work__intro">
+        <p className="work__intro" data-cue="rise">
           What I set up and run for a US website-rental company. The employer and its clients
           stay anonymous.
         </p>
       </div>
 
-      {FEATURED.map((project) => (
-        <FeaturedOperation key={project.id} project={project} />
-      ))}
+      <div ref={listRef} className="track-list track-list--session">
+        {FEATURED_OPERATIONS.map((project, index) => (
+          <FeaturedOperation
+            key={project.id}
+            project={project}
+            index={index}
+            isOpen={openId === project.id}
+            onOpenChange={handleOpenChange}
+          />
+        ))}
+      </div>
 
-      <div ref={tracklistRef} className="tracklist">
+      <div ref={tracklistRef} id="operations-more" className="tracklist">
         <div className="tracklist__header">
           <h3 className="display tracklist__title">Also in the session</h3>
           <p className="stack mono">
-            {`Tracks ${trackNumber(FEATURED.length + 1)} to ${trackNumber(FEATURED.length + TRACKS.length)}`}
+            {`Tracks ${trackNumber(FEATURED_OPERATIONS.length + 1)} to ${trackNumber(FEATURED_OPERATIONS.length + MORE_OPERATIONS.length)}`}
           </p>
         </div>
         <ol className="tracklist__rows">
-          {TRACKS.map((track, index) => (
-            <li key={track.id} className="track track--plain">
-              <span className="track__number mono">{trackNumber(FEATURED.length + index + 1)}</span>
-              <span className="track__title display">{track.title}</span>
-              <span className="track__summary">{track.summary}</span>
-              <span className="track__meta mono">{track.meta}</span>
-            </li>
+          {MORE_OPERATIONS.map((track, index) => (
+            <SessionRow
+              key={track.id}
+              track={track}
+              number={trackNumber(FEATURED_OPERATIONS.length + index + 1)}
+              index={index}
+              isWide={isWide}
+              isOpen={moreOpenId === track.id}
+              onOpenChange={handleMoreOpenChange}
+            />
           ))}
         </ol>
       </div>
