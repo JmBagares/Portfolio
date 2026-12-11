@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import petsosHome from '../assets/Projects/PetSOS/1-540.webp'
 import petsosRescueHub from '../assets/Projects/PetSOS/2-540.webp'
 import petsosForum from '../assets/Projects/PetSOS/3-540.webp'
@@ -256,13 +257,14 @@ function TrackRow({ track, number }) {
   )
 
   if (!track.link) {
-    return <li className="track">{content}</li>
+    return <li className="track" data-preview={track.thumb}>{content}</li>
   }
 
   return (
     <li>
       <a
         className="track track--link"
+        data-preview={track.thumb}
         href={track.link.href}
         onClick={() => trackProjectLink(track.id, track.link.label)}
         {...externalProps(track.link.external)}
@@ -275,6 +277,50 @@ function TrackRow({ track, number }) {
 
 export default function SelectedWorks() {
   const tracklistRef = useReveal()
+  const previewRef = useRef(null)
+  const frameRef = useRef(0)
+  const [preview, setPreview] = useState({ src: '', isVisible: false })
+
+  useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
+
+  // Desktop only: a larger copy of the row's thumbnail follows the mouse.
+  // The CSS keeps it hidden on touch screens and narrow windows.
+  const handlePreviewMove = (event) => {
+    if (event.pointerType !== 'mouse') {
+      return
+    }
+
+    const row = event.target.closest('[data-preview]')
+
+    if (!row) {
+      setPreview((current) => (current.isVisible ? { ...current, isVisible: false } : current))
+      return
+    }
+
+    const src = row.dataset.preview
+    setPreview((current) => (
+      current.src === src && current.isVisible ? current : { src, isVisible: true }
+    ))
+
+    const { clientX, clientY } = event
+
+    cancelAnimationFrame(frameRef.current)
+    frameRef.current = requestAnimationFrame(() => {
+      const node = previewRef.current
+
+      if (!node) {
+        return
+      }
+
+      const x = Math.min(clientX + 24, window.innerWidth - node.offsetWidth - 16)
+      const y = Math.min(clientY + 24, window.innerHeight - node.offsetHeight - 16)
+      node.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`
+    })
+  }
+
+  const hidePreview = () => {
+    setPreview((current) => (current.isVisible ? { ...current, isVisible: false } : current))
+  }
 
   return (
     <section id="work" className="section shell" aria-labelledby="work-title">
@@ -299,11 +345,21 @@ export default function SelectedWorks() {
             {`Tracks ${trackNumber(FEATURED.length + 1)} to ${trackNumber(FEATURED.length + TRACKS.length)}`}
           </p>
         </div>
-        <ol className="tracklist__rows">
+        <ol className="tracklist__rows" onPointerMove={handlePreviewMove} onPointerLeave={hidePreview}>
           {TRACKS.map((track, index) => (
             <TrackRow key={track.id} track={track} number={trackNumber(FEATURED.length + index + 1)} />
           ))}
         </ol>
+      </div>
+
+      {/* Outside the tracklist on purpose: its reveal transform would
+          otherwise become the containing block for this fixed element. */}
+      <div
+        ref={previewRef}
+        className={`track-preview ${preview.isVisible ? 'is-visible' : ''}`}
+        aria-hidden="true"
+      >
+        {preview.src ? <img src={preview.src} alt="" width="288" height="180" /> : null}
       </div>
     </section>
   )

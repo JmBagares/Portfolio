@@ -1,4 +1,5 @@
 import portrait from '../assets/picture/webp/1-720.webp'
+import usePointerTilt from '../hooks/usePointerTilt'
 import { usePlayer } from '../player/PlayerContext'
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, RESUME_FILENAME, RESUME_URL } from '../data/links'
 import { trackEvent } from '../utils/analytics'
@@ -6,7 +7,7 @@ import { trackEvent } from '../utils/analytics'
 const FACTS = [
   {
     label: 'Now',
-    text: 'Web Developer & CRM Automation Specialist at Kurtis Online Holdings, remote',
+    text: 'Virtual Assistant: Operations and CRM Automation, at a US website-rental company (remote)',
   },
   {
     label: 'Building',
@@ -14,11 +15,11 @@ const FACTS = [
   },
   {
     label: 'Recently shipped',
-    text: 'A 20-page lead-generation site rebuilt in Astro, with forms feeding GoHighLevel',
+    text: '10 local service websites launched on Cloudflare Pages, and one domain moved to Cloudflare',
   },
   {
-    label: 'Deployed',
-    text: 'Two company websites built and launched on WordPress',
+    label: 'Automated',
+    text: '30+ GoHighLevel workflows built or reworked, from sales and onboarding to lead routing',
   },
   {
     label: 'Degree',
@@ -28,6 +29,7 @@ const FACTS = [
 
 export default function Hero() {
   const { isPlaying } = usePlayer()
+  const sleeveRef = usePointerTilt()
 
   return (
     <>
@@ -46,9 +48,11 @@ export default function Hero() {
           </h1>
 
           <p className="hero__lede">
-            Frontend developer working in Astro, React, Next.js and TypeScript, with forms wired straight
-            into GoHighLevel CRM workflows. Currently at Kurtis Online Holdings, and open to
-            part-time and freelance projects.
+            Frontend developer building projects in React, Next.js and TypeScript. In my day job
+            I set up and run the systems behind a US website-rental business: GoHighLevel
+            workflows, website launches on Cloudflare, and Search Console and Analytics, with an AI
+            agent doing the hands-on setup under my direction. Open to part-time and freelance
+            projects.
           </p>
 
           <div className="button-row">
@@ -71,7 +75,7 @@ export default function Hero() {
         </div>
 
         <div className="hero__visual">
-          <div className="sleeve-art">
+          <div ref={sleeveRef} className="sleeve-art">
             <div className={`sleeve-art__vinyl ${isPlaying ? 'is-spinning' : ''}`} aria-hidden="true">
               <div className="sleeve-art__label">
                 <span />

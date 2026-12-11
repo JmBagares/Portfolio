@@ -5,10 +5,15 @@ import { trackEvent } from '../utils/analytics'
 
 const NAV_LINKS = [
   { href: '#work', label: 'Work' },
+  { href: '#operations', label: 'Operations' },
   { href: '#experience', label: 'Experience' },
   { href: '#about', label: 'About' },
   { href: '#contact', label: 'Contact' },
 ]
+
+// Sections in page order. "records" has no nav link, so no link is marked
+// while the turntable is on screen.
+const SPY_IDS = ['work', 'operations', 'experience', 'about', 'records', 'contact']
 
 function RecordDot() {
   return (
@@ -22,6 +27,7 @@ export default function SiteHeader() {
   const { loadedRecord, isPlaying } = usePlayer()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isStuck, setIsStuck] = useState(false)
+  const [activeId, setActiveId] = useState('')
 
   const chipLabel = loadedRecord
     ? `${isPlaying ? 'Playing' : 'On deck'}: ${loadedRecord.title}`
@@ -43,12 +49,48 @@ export default function SiteHeader() {
   }, [isMenuOpen])
 
   useEffect(() => {
-    const handleScroll = () => setIsStuck(window.scrollY > 8)
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      setIsStuck(window.scrollY > 8)
+
+      // The current section is the last one whose top has passed a line a
+      // third of the way down the screen.
+      const line = window.innerHeight * 0.35
+      let current = ''
+
+      for (const id of SPY_IDS) {
+        const section = document.getElementById(id)
+
+        if (section && section.getBoundingClientRect().top <= line) {
+          current = id
+        }
+      }
+
+      const atPageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+
+      setActiveId(current && atPageEnd ? 'contact' : current)
+    }
+
+    const handleScroll = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(update)
+      }
+    }
 
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('resize', handleScroll)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
   }, [])
+
+  const currentProps = (href) => (href === `#${activeId}` ? { 'aria-current': 'location' } : {})
 
   const closeMenu = () => setIsMenuOpen(false)
 
@@ -62,7 +104,7 @@ export default function SiteHeader() {
 
         <nav className="site-nav" aria-label="Main">
           {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href}>{link.label}</a>
+            <a key={link.href} href={link.href} {...currentProps(link.href)}>{link.label}</a>
           ))}
         </nav>
 
@@ -98,7 +140,7 @@ export default function SiteHeader() {
 
       <nav id="mobile-menu" className="mobile-menu shell" aria-label="Main, mobile" hidden={!isMenuOpen}>
         {NAV_LINKS.map((link) => (
-          <a key={link.href} href={link.href} className="display" onClick={closeMenu}>{link.label}</a>
+          <a key={link.href} href={link.href} className="display" onClick={closeMenu} {...currentProps(link.href)}>{link.label}</a>
         ))}
         <a href="#records" className="display" onClick={closeMenu}>Records</a>
         <a

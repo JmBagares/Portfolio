@@ -2,14 +2,19 @@ import useReveal from '../hooks/useReveal'
 
 const ROLES = [
   {
-    title: 'Web Developer & CRM Automation Specialist',
+    // The employer stays anonymous: no company, brand, domain or client names.
+    title: 'Virtual Assistant: Operations and CRM Automation',
     period: 'Oct 2026 to present',
-    company: 'Kurtis Online Holdings LLC · Remote',
+    company: 'US website-rental company · Remote',
     points: [
-      'Build and maintain local lead-generation websites in GoHighLevel and Astro, with custom HTML, CSS and JavaScript components, forms and pre-launch QA.',
-      'Rebuilt a 20-page lead-generation site in Astro and connected its contact form to GoHighLevel through Cloudflare and an inbound webhook, with leads tagged by website and niche.',
-      'Designed a reusable GoHighLevel lead system: intake workflows, call recordings, standardized custom fields, sales pipelines and rental-status email routing.',
-      'Write the templates, QA checklists and step-by-step guides the VA team uses to build and manage sites consistently.',
+      'Built and maintained 30+ GoHighLevel workflows covering sales, onboarding, lead routing, call tracking, payments and spam protection, with an AI agent doing the hands-on setup under my direction.',
+      'Launched 10 websites on Cloudflare Pages, each tested after launch, and moved a domain from GoHighLevel to Cloudflare with documented rollback steps.',
+      'Set up Google Search Console and GA4 for 13 websites, with sitemaps submitted and both tools linked.',
+      'Built cold-call lists for 6 cities (153 prospects) from Google Maps and listings data, cleaned and imported with owners and tags.',
+      'Set up 6 sales agents: logins, permissions, tracked preview links and site-based auto-assignment.',
+      'Switched checkout to live payments, then set up monthly, annual and lower-priced plans, e-sign agreements and failed-payment emails.',
+      'Checked every site before launch and sent the builder a fix list, including an accessibility scan across 40 pages and 80 site-check failures traced to two placeholder items.',
+      'Wrote shift handovers and daily EOD reports for a US owner and a Philippine team.',
     ],
   },
   {

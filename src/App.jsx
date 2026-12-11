@@ -4,6 +4,7 @@ import NowPlayingBar from './components/NowPlayingBar'
 import SiteHeader from './components/SiteHeader'
 import Hero from './components/Hero'
 import SelectedWorks from './components/SelectedWorks'
+import Operations from './components/Operations'
 import Experience from './components/Experience'
 import AboutMe from './components/AboutMe'
 import Contact from './components/Contact'
@@ -32,6 +33,7 @@ export default function App() {
       <main id="main-content">
         <Hero />
         <SelectedWorks />
+        <Operations />
         <Experience />
         <AboutMe />
         <DeferredSection id="records" minHeight="960px" preloadDistance={900}>

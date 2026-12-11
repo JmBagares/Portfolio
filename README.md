@@ -1,6 +1,6 @@
 # Portfolio
 
-A personal portfolio built with React and Vite for junior frontend and web development applications. It opens on a short introduction, followed by selected projects, work experience and education, an about section with the toolkit, an interactive turntable that restyles the whole site, and a contact form.
+A personal portfolio built with React and Vite for junior frontend and web development applications. It opens on a short introduction, followed by selected projects, operations and automation work, work experience and education, an about section with the toolkit, an interactive turntable that restyles the whole site, and a contact form.
 
 ## Features
 
@@ -81,10 +81,20 @@ src/
 - `SiteHeader` and `NowPlayingBar` - navigation, resume download and playback controls
 - `Hero` - introduction, portrait sleeve and the at-a-glance strip
 - `SelectedWorks` - four featured projects and the tracklist of the others (numbers follow their order in the file)
+- `Operations` - operations and CRM automation work: three short project cards and a tracklist of the rest (numbers follow their order in the file)
 - `Experience` - roles and education
-- `AboutMe` - short background and toolkit
+- `AboutMe` - short background, toolkit and working principles
 - `TurntableSection` / `VinylPlayer` - interactive vinyl player that switches themes
 - `Contact` - contact details and form
+
+## Content Rules for the Current Job
+
+The current employer and its clients are anonymous on this site. When editing `Hero`, `Operations`, `Experience` or `AboutMe`:
+
+- Say "a US website-rental company" and "local home-service websites in Southern California". Do not name the company, its brands, domains, staff, business owners or customers.
+- Leave out phone numbers, emails, account IDs, Measurement IDs, workflow IDs, company prices, passwords, keys, tokens and webhook links.
+- Present the work as AI-assisted: an AI agent did the hands-on setup under direction.
+- Use the exact counts from the work logs. Do not round them up.
 
 ## Changing a Record
 
