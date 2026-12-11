@@ -49,6 +49,10 @@ http://localhost:5173
 npm run build
 ```
 
+The build has three steps: the normal Vite build into `dist/`, a server build of `src/entry-server.js`, and `scripts/prerender.mjs`, which writes the rendered homepage into `dist/index.html`. The homepage text and case study links are then in the HTML file itself, and the browser takes over that markup when the JavaScript loads. The dev server skips this and renders in the browser as before.
+
+Code that runs while a component renders must not touch `window`, `document` or audio. Keep those inside effects and event handlers, or the pre-render fails the build.
+
 ### Preview Production Build
 
 ```bash
@@ -102,7 +106,7 @@ The crate is defined in `src/data/records.js`. Each record points at an audio fi
 
 ## Resume
 
-The hero and navigation download a separate one-page frontend developer resume with clickable profile, project, and source-code links. The original `src/assets/Jan Manuel Bagares CV.pdf` is retained.
+The hero and navigation download a separate one-page frontend developer resume with clickable profile, project, and source-code links. The original CV is retained as `src/assets/jan-manuel-bagares-cv.pdf`.
 
 To update the new resume, edit the verified content in `scripts/build_resume.py`, then run:
 
@@ -151,9 +155,9 @@ dist
 
 ## Search Appearance
 
-The portfolio uses **Jan Manuel Bagares | Junior Frontend Developer** as its homepage title. Keep the homepage, social metadata, Person structured data, and preview image consistent when changing the professional title. Mobile projects remain part of the portfolio's work history.
+The portfolio uses **JM Bagares | Frontend Developer & SEO Virtual Assistant** as its homepage title. Keep the homepage, social metadata, Person structured data, and preview image consistent when changing the professional title. Mobile projects remain part of the portfolio's work history.
 
-The production host is `https://www.jmbagares.com/`; Vercel redirects the address without `www` to it. Canonical links, the sitemap, and `robots.txt` use the production host. Each case study has its own canonical URL.
+The production host is `https://www.jmbagares.com/`; Vercel redirects the address without `www` to it. Canonical links, the sitemap, and `robots.txt` use the production host. Each case study has its own canonical URL, sharing tags, structured data and a 1200 × 630 JPG sharing image in `public/og/`. When a page changes, update its `<lastmod>` in `public/sitemap.xml`.
 
 After deploying a search metadata change:
 

@@ -1,7 +1,7 @@
-import resumePdf from '../assets/Jan Manuel Bagares Web Developer Resume.pdf'
+import resumePdf from '../assets/jan-manuel-bagares-resume.pdf'
 
 export const RESUME_URL = resumePdf
-export const RESUME_FILENAME = 'Jan Manuel Bagares - Frontend Developer Resume.pdf'
+export const RESUME_FILENAME = 'jan-manuel-bagares-resume.pdf'
 
 export const EMAIL = 'jmbagares52@gmail.com'
 export const GITHUB_URL = 'https://github.com/JmBagares'

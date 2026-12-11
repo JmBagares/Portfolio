@@ -12,7 +12,7 @@ from reportlab.platypus import HRFlowable, KeepTogether, Paragraph, SimpleDocTem
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "output" / "pdf" / "Jan-Manuel-Bagares-Web-Developer-Resume.pdf"
-ASSET = ROOT / "src" / "assets" / "Jan Manuel Bagares Web Developer Resume.pdf"
+ASSET = ROOT / "src" / "assets" / "jan-manuel-bagares-resume.pdf"
 INK = colors.HexColor("#192832")
 ACCENT = colors.HexColor("#236879")
 MUTED = colors.HexColor("#4b5961")

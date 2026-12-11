@@ -1,22 +1,16 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
-import { ThemeProvider } from './theme/ThemeContext'
-import { PerformanceProvider } from './performance/PerformanceContext'
-import { PlayerProvider } from './player/PlayerContext'
+import Root from './Root.jsx'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <PerformanceProvider>
-      <ThemeProvider>
-        <PlayerProvider>
-          <App />
-        </PlayerProvider>
-      </ThemeProvider>
-    </PerformanceProvider>
-  </StrictMode>,
-)
+const container = document.getElementById('root')
+
+// The production build ships the homepage already rendered into #root, so
+// the browser takes over that markup. The dev server serves an empty #root.
+if (container.hasChildNodes()) {
+  hydrateRoot(container, <Root />)
+} else {
+  createRoot(container).render(<Root />)
+}
 
 // Register the service worker for offline support / installability.
 // Production only, since keeping it out of dev avoids stale-cache headaches.

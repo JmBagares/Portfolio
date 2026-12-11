@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import useReveal from '../hooks/useReveal'
+import { trackEvent } from '../utils/analytics'
 
 /**
  * Work done as a Virtual Assistant for a US website-rental company.
@@ -71,6 +72,7 @@ const FEATURED = [
       'All 11 DNS records copied before the domain move, and every launch tested',
     ],
     stack: 'Cloudflare Pages · DNS · Redirect Rules · Email Routing',
+    caseStudy: { label: 'Read the case study →', href: '/case-study-local-seo-websites.html' },
     flow: {
       caption: 'Launch steps',
       tone: 'a',
@@ -222,6 +224,17 @@ function FeaturedOperation({ project }) {
           ))}
         </ul>
         <p className="stack mono">{project.stack}</p>
+        {project.caseStudy ? (
+          <div className="feature__links">
+            <a
+              href={project.caseStudy.href}
+              className="btn btn--primary"
+              onClick={() => trackEvent('project_link_click', { project: project.id, link: project.caseStudy.label })}
+            >
+              {project.caseStudy.label}
+            </a>
+          </div>
+        ) : null}
       </div>
     </article>
   )

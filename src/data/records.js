@@ -1,9 +1,9 @@
 import seeYouAgainSong from '../assets/songs/SEE YOU AGAIN featuring Kali Uchis.mp3'
 import nobodyKnowsSong from '../assets/songs/Russ - Nobody Knows (Official Audio).mp3'
 import writeThisDownSong from '../assets/songs/write_this_down.mp3'
-import seeYouAgainCover from '../assets/BG/SeeYouAgain.jpg'
+import seeYouAgainCover from '../assets/BG/SeeYouAgain.webp'
 import nobodyKnowsCover from '../assets/BG/russ.jpg'
-import writeThisDownCover from '../assets/BG/WritethisDownBG.jpg'
+import writeThisDownCover from '../assets/BG/WritethisDownBG.webp'
 
 /**
  * The crate. Each record's id is also the id of the theme it switches on
