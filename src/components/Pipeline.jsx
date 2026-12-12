@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import usePipelineInk from '../hooks/usePipelineInk'
 import useScrollStage from '../hooks/useScrollStage'
 
 const KEY_STEPS = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
@@ -37,6 +38,9 @@ export default function Pipeline({ flow }) {
   const noteId = useId()
   const [pinned, setPinned] = useState(null)
   const scrolled = useScrollStage(listRef)
+  // On the full profile the rail under the marked stage follows the scroll
+  // (index.css reads it only while nothing is pinned).
+  usePipelineInk(listRef)
 
   // Nothing is pinned or measured on the server or in the first browser
   // render, so both mark stage 1.
@@ -107,7 +111,12 @@ export default function Pipeline({ flow }) {
           {` of ${steps.length}`}
         </span>
       </p>
-      <ol className="flow__steps" ref={listRef} onKeyDown={handleKeys}>
+      <ol
+        className="flow__steps"
+        ref={listRef}
+        onKeyDown={handleKeys}
+        data-pinned={pinned === null ? undefined : ''}
+      >
         {steps.map((step, index) => {
           const state = index === active ? 'is-active' : index < active ? 'is-done' : ''
 

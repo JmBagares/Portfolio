@@ -1,10 +1,24 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePlayer } from '../player/PlayerContext'
 import { RESUME_FILENAME, RESUME_URL } from '../data/links'
+import useDecorativeMotion from '../hooks/useDecorativeMotion'
 import useSectionSpy, { SPY_IDS } from '../hooks/useSectionSpy'
+import { hasFinePointer } from '../performance/motionTier'
 import { openSheet } from '../sheets/sheetStore'
 import { trackEvent } from '../utils/analytics'
 import TracklistSheet from './TracklistSheet'
+
+// The chip's letter morph and the pull on Resume are not part of the first
+// download. They load once the page runs on the full profile with reduced
+// motion off, the pull only for a mouse. Until then, and everywhere else,
+// the chip's words change at once and Resume stays put.
+const loadHeaderMotion = (withMagnet) => Promise.all([
+  import('../vendor/motion-primitives/TextMorph'),
+  withMagnet ? import('../vendor/motion-primitives/Magnetic') : null,
+]).then(([text, magnet]) => ({ TextMorph: text.TextMorph, Magnetic: magnet?.Magnetic ?? null }))
+
+// If the profile turns lite or reduced motion comes on later.
+const INSTANT = { duration: 0 }
 
 const NAV_LINKS = [
   { href: '#work', label: 'Work' },
@@ -40,10 +54,57 @@ export default function SiteHeader() {
   const { loadedRecord, isPlaying, isLoading, play, pause } = usePlayer()
   const activeId = useSectionSpy()
   const navRef = useRef(null)
+  const decorative = useDecorativeMotion()
+  const [headerMotion, setHeaderMotion] = useState(null)
+  const resumeRef = useRef(null)
+  const refocusResume = useRef(false)
 
   const chipLabel = loadedRecord
     ? `${isPlaying ? 'Playing' : 'On deck'}: ${loadedRecord.title}`
     : 'Pick a record'
+
+  useEffect(() => {
+    if (!decorative || headerMotion) {
+      return undefined
+    }
+
+    let current = true
+    loadHeaderMotion(hasFinePointer()).then((parts) => {
+      if (current) {
+        refocusResume.current = document.activeElement === resumeRef.current
+        setHeaderMotion(parts)
+      }
+    }).catch(() => {
+      // Not loaded (offline, or a redeploy): the plain chip and Resume stay.
+    })
+
+    return () => {
+      current = false
+    }
+  }, [decorative, headerMotion])
+
+  // Moving into Magnetic's wrapper draws Resume anew; a keyboard user who
+  // was already on it stays on it.
+  useLayoutEffect(() => {
+    if (refocusResume.current) {
+      refocusResume.current = false
+      resumeRef.current?.focus()
+    }
+  }, [headerMotion])
+
+  const ChipMorph = headerMotion?.TextMorph
+  const ResumeMagnet = headerMotion?.Magnetic
+  const resumeLink = (
+    <a
+      ref={resumeRef}
+      href={RESUME_URL}
+      download={RESUME_FILENAME}
+      className="btn btn--primary btn--small site-header__resume"
+      onClick={() => trackEvent('cv_download', { location: 'navbar' })}
+    >
+      Resume
+    </a>
+  )
 
   // The needle under the nav is one bar. It slides to the link of the section
   // being read and takes that link's width, or closes up when no link is
@@ -134,16 +195,17 @@ export default function SiteHeader() {
           ) : null}
           <a href="#records" className="record-chip mono" aria-label={chipLabel} onClick={handleChipClick}>
             <RecordDot record={loadedRecord} isPlaying={isPlaying} />
-            <span className="record-chip__label">{chipLabel}</span>
+            {ChipMorph ? (
+              <ChipMorph className="record-chip__label" transition={decorative ? undefined : INSTANT}>{chipLabel}</ChipMorph>
+            ) : (
+              <span className="record-chip__label">{chipLabel}</span>
+            )}
           </a>
-          <a
-            href={RESUME_URL}
-            download={RESUME_FILENAME}
-            className="btn btn--primary btn--small site-header__resume"
-            onClick={() => trackEvent('cv_download', { location: 'navbar' })}
-          >
-            Resume
-          </a>
+          {ResumeMagnet ? (
+            <ResumeMagnet className="site-header__magnet" intensity={0.25} range={70}>{resumeLink}</ResumeMagnet>
+          ) : (
+            resumeLink
+          )}
           <button
             type="button"
             className="menu-button"

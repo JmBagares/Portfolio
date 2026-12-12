@@ -2,22 +2,26 @@ import { useEffect } from 'react'
 import { useDrag, useDragLayer, useDrop } from 'react-dnd'
 import { getEmptyImage } from 'react-dnd-html5-backend'
 import { usePlayer } from '../player/PlayerContext'
+import usePlatterSpin from '../hooks/usePlatterSpin'
+import useTokenTransition from '../hooks/useTokenTransition'
+import useTonearm from '../hooks/useTonearm'
+import { TextMorph } from '../vendor/motion-primitives/TextMorph'
+import LevelTrace, { TapePercent } from './LevelTrace'
 
 const VINYL_ITEM = 'vinyl-record'
 
-function formatTime(totalSeconds) {
-  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) {
-    return '0:00'
-  }
-
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = Math.floor(totalSeconds % 60)
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
+// Deck labels change letter by letter: letters both words share slide over,
+// the others roll out upwards and in from below, like a counter turning.
+const LABEL_VARIANTS = {
+  initial: { opacity: 0, y: '0.5em' },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: '-0.5em' },
 }
 
-function VinylDisc({ record, showTitle = false, className = '' }) {
+function VinylDisc({ record, showTitle = false, className = '', ref }) {
   return (
     <div
+      ref={ref}
       className={`vinyl ${className}`}
       style={{ '--disc-label': record.label, '--disc-label-ink': record.labelInk }}
     >
@@ -73,6 +77,8 @@ function LoadedPlatterRecord({ record, isPlaying, isHidden, onPlay, onPause, onL
     previewRef(getEmptyImage(), { captureDraggingState: true })
   }, [previewRef])
 
+  // The record comes up to speed and coasts to a stop, as on a real deck.
+  const discRef = usePlatterSpin(isPlaying ? 'play' : 'stop')
   const togglePlayback = () => (isPlaying ? onPause() : onPlay())
 
   return (
@@ -98,6 +104,7 @@ function LoadedPlatterRecord({ record, isPlaying, isHidden, onPlay, onPause, onL
       }}
     >
       <VinylDisc
+        ref={discRef}
         record={record}
         showTitle
         className={`vinyl--platter ${isPlaying ? 'is-playing' : ''}`}
@@ -169,7 +176,6 @@ export default function VinylPlayer() {
     setVolume,
     progress,
     currentTime,
-    duration,
     playbackError,
     draggedFromPlatterId,
     beginPlatterDrag,
@@ -197,7 +203,6 @@ export default function VinylPlayer() {
   const isRecordLifted = Boolean(loadedRecord && draggedFromPlatterId === loadedRecord.id)
   const isArmDown = Boolean(loadedRecord) && !isRecordLifted
   const clampedProgress = Math.min(Math.max(progress, 0), 1)
-  const progressPercent = Math.round(clampedProgress * 100)
   const volumePercent = Math.round(volume * 100)
   const isPaused = isRecordLoaded && !isPlaying && !isLoading
   const playButtonLabel = !loadedRecord ? 'Start' : isLoading ? 'Cueing' : isPaused && currentTime > 0.2 ? 'Resume' : 'Play'
@@ -213,6 +218,8 @@ export default function VinylPlayer() {
 
   // The tonearm drops onto the record's edge and tracks inwards as it plays.
   const armAngle = isArmDown ? 15.5 + 10.5 * clampedProgress : 0
+  const armRef = useTonearm(armAngle, isArmDown ? loadedRecord.id : null)
+  const labelTransition = useTokenTransition()
 
   return (
     <div className="turntable">
@@ -268,7 +275,7 @@ export default function VinylPlayer() {
           )}
 
           <div className="deck__spindle" aria-hidden="true" />
-          <div className="tonearm" style={{ transform: `rotate(${armAngle.toFixed(2)}deg)` }} aria-hidden="true">
+          <div ref={armRef} className="tonearm" style={{ '--arm-angle': `${armAngle.toFixed(2)}deg` }} aria-hidden="true">
             <span className="tonearm__weight" />
             <span className="tonearm__tube" />
             <span className="tonearm__pivot" />
@@ -281,7 +288,13 @@ export default function VinylPlayer() {
             <span className="eyebrow mono">Music archive</span>
             <span className="pill mono" role="status">
               <span className={`pill__dot ${isPlaying ? 'is-live' : ''}`} aria-hidden="true" />
-              <span>{statusLine}</span>
+              <TextMorph
+                className={`console__status ${playbackError ? 'console__status--wide' : ''}`}
+                variants={LABEL_VARIANTS}
+                transition={labelTransition}
+              >
+                {statusLine}
+              </TextMorph>
             </span>
           </div>
 
@@ -296,20 +309,7 @@ export default function VinylPlayer() {
                 {loadedRecord ? loadedRecord.artist : 'Drag a record from the crate, or tap a sleeve.'}
               </p>
             </div>
-            <div
-              className="screen__progress"
-              role="progressbar"
-              aria-label="Playback progress"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={progressPercent}
-            >
-              <span style={{ width: `${(clampedProgress * 100).toFixed(2)}%` }} />
-            </div>
-            <div className="screen__times mono">
-              <span>{formatTime(currentTime)}</span>
-              <span>{formatTime(duration)}</span>
-            </div>
+            <LevelTrace />
           </div>
 
           {playbackError ? (
@@ -318,7 +318,7 @@ export default function VinylPlayer() {
 
           <div className="console__buttons">
             <button type="button" className="deck-btn deck-btn--primary" onClick={play} disabled={isLoading}>
-              {playButtonLabel}
+              <TextMorph variants={LABEL_VARIANTS} transition={labelTransition}>{playButtonLabel}</TextMorph>
             </button>
             <button type="button" className="deck-btn" onClick={pause} disabled={!loadedRecord || !isPlaying}>
               Pause
@@ -337,7 +337,9 @@ export default function VinylPlayer() {
                 }
               }}
             >
-              {loadedRecord ? 'Eject' : 'Cue first'}
+              <TextMorph variants={LABEL_VARIANTS} transition={labelTransition}>
+                {loadedRecord ? 'Eject' : 'Cue first'}
+              </TextMorph>
             </button>
           </div>
 
@@ -353,7 +355,7 @@ export default function VinylPlayer() {
               onChange={(event) => setVolume(Number(event.target.value))}
               aria-valuetext={`${volumePercent}%`}
             />
-            <span className="volume__value">{`${volumePercent}%`}</span>
+            <TapePercent className="volume__value" value={volumePercent} />
           </label>
         </div>
       </div>

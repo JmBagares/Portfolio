@@ -702,7 +702,10 @@ summary {
   border-color: var(--accent);
 }
 
+/* Positioned, so the letters of the old words that TextMorph lifts out while
+   they fade stay inside the label and its clip. */
 .record-chip__label {
+  position: relative;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -728,6 +731,11 @@ summary {
 }
 
 .site-header__resume {
+  flex: none;
+}
+
+/* Magnetic's wrapper round Resume (it sets its own inline-block display). */
+.site-header__magnet {
   flex: none;
 }
 
@@ -791,6 +799,12 @@ summary {
     height: 1px;
     clip-path: inset(50%);
   }
+
+  /* TextMorph's letters are not drawn while the label is hidden; its
+     visually hidden copy of the words stays. */
+  .record-chip__label > [aria-hidden='true'] {
+    display: none;
+  }
 }
 
 @media (max-width: 959.98px) {
@@ -829,6 +843,11 @@ summary {
     display: none;
   }
 
+  /* Empty once Resume is hidden: out of the flow, so it adds no gap. */
+  .site-header__magnet {
+    position: absolute;
+  }
+
   .site-header__actions {
     gap: 8px;
   }
@@ -846,6 +865,10 @@ summary {
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
+  }
+
+  .record-chip__label > [aria-hidden='true'] {
+    display: none;
   }
 
   .record-dot {
@@ -1018,9 +1041,18 @@ summary {
   line-height: 1.55;
 }
 
+/* The wrapper a hero button leans in, toward the mouse (Hero.jsx). */
+.hero__magnet {
+  display: inline-block;
+}
+
+/* The sleeve, and under it the button that turns the sleeve over. */
 .hero__visual {
   min-width: 0;
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
   justify-content: flex-start;
 }
 
@@ -1094,6 +1126,31 @@ summary {
   background: var(--bg);
 }
 
+/* The words round the label (SpinningText): each letter is turned to its
+   place on a circle just outside the label, so the ring turns with the
+   record. Sized from the record, in container units. */
+.sleeve-art__ring {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  color: var(--screen-muted);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.sleeve-art__ring > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 4.2cqi;
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(calc(var(--i) * 1turn / var(--letters))) translateY(-24.5cqi);
+}
+
+/* The portrait sleeve turns over (CardFlip.jsx): drag or flick it sideways,
+   tap it, or use the button under it. This box stays put; the spring turns
+   the card inside it. */
 .sleeve-art__card {
   position: absolute;
   z-index: 2;
@@ -1101,6 +1158,28 @@ summary {
   top: 0;
   bottom: 0;
   aspect-ratio: 1 / 1;
+  perspective: 1100px;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.sleeve-art__card[data-dragging] {
+  cursor: grabbing;
+}
+
+.sleeve-art__card .card-flip__shadow {
+  box-shadow: 0 24px 48px var(--shadow);
+}
+
+.sleeve-art__card .card-flip__edge {
+  background: color-mix(in srgb, var(--ink) 22%, var(--surface));
+}
+
+.sleeve-art__front,
+.sleeve-art__back {
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1108,10 +1187,9 @@ summary {
   padding: 14px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
-  box-shadow: 0 24px 48px var(--shadow);
 }
 
-.sleeve-art__card img {
+.sleeve-art__front img {
   flex: 1;
   width: 100%;
   min-height: 0;
@@ -1120,7 +1198,8 @@ summary {
   filter: var(--img-filter);
 }
 
-.sleeve-art__card figcaption {
+.sleeve-art__front figcaption,
+.sleeve-art__caption {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -1128,6 +1207,241 @@ summary {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
+}
+
+/* The back cover: a printed tracklist. Its type is sized from the card, in
+   container units, so all of it fits from a 320px phone to the desktop. */
+.sleeve-art__back {
+  container-type: size;
+}
+
+.sleeve-art__sides {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sleeve-art__side + .sleeve-art__side {
+  padding-top: 1.6cqh;
+  border-top: 1px solid var(--line);
+}
+
+.sleeve-art__eyebrow {
+  margin: 0 0 0.6cqh;
+  font-size: clamp(7px, 3cqi, 11px);
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sleeve-art__tracks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sleeve-art__track {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding-block: 0.35cqh;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sleeve-art__track:focus-visible {
+  outline-offset: -1px;
+}
+
+.sleeve-art__number {
+  flex: none;
+  width: 2.2em;
+  font-size: clamp(7px, 3cqi, 11px);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.sleeve-art__number svg {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.sleeve-art__title {
+  font-size: clamp(9px, 4.4cqi, 16px);
+  font-weight: var(--head-weight-sub);
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+
+.sleeve-art__caption {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* The sides are printed two ways (SleeveBack.jsx). On a touch screen and on
+   a smaller card, each side is one link at least 44px tall and its titles
+   are printed text. With a mouse, on a card with room for a row per title,
+   each title is a link to its track, at least 24px tall. */
+.sleeve-art__sides--tracks {
+  display: none;
+}
+
+.sleeve-art__sides--blocks > .sleeve-art__side {
+  flex: 1 0 auto;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sleeve-art__sides--blocks > .sleeve-art__side:focus-visible {
+  outline-offset: -3px;
+}
+
+.sleeve-art__sides--blocks .sleeve-art__eyebrow {
+  display: block;
+  margin-bottom: 0.3cqh;
+}
+
+.sleeve-art__sides--blocks .sleeve-art__eyebrow,
+.sleeve-art__sides--blocks .sleeve-art__number {
+  font-size: clamp(8px, 3.4cqi, 11px);
+}
+
+.sleeve-art__sides--blocks .sleeve-art__track {
+  padding-block: 0;
+  color: inherit;
+  line-height: 1.12;
+}
+
+.sleeve-art__sides--blocks .sleeve-art__title {
+  font-size: clamp(9.5px, 5cqi, 16px);
+}
+
+/* This record's display face is far wider than the others' and would break
+   the titles into more lines than a phone's card holds. */
+html[data-theme='hip-hop-mix'] .sleeve-art__sides--blocks .sleeve-art__title {
+  font-size: clamp(8px, 4.1cqi, 14px);
+}
+
+@media (hover: hover) {
+  .sleeve-art__back a:hover .sleeve-art__title {
+    color: var(--accent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @container (min-width: 300px) {
+    .sleeve-art__sides--tracks {
+      display: flex;
+    }
+
+    .sleeve-art__sides--blocks {
+      display: none;
+    }
+
+    .sleeve-art__sides--tracks .sleeve-art__track {
+      min-height: 24px;
+    }
+  }
+}
+
+/* Card Flip's own parts. The spring writes the inline transforms of
+   .card-flip__card, the shadow and the light. */
+.card-flip__shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.card-flip__tilt,
+.card-flip__card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.card-flip__edge,
+.card-flip__face {
+  position: absolute;
+  inset: 0;
+}
+
+.card-flip__face {
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.card-flip__light {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.card-flip__shade,
+.card-flip__band {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.card-flip__shade {
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.card-flip__band {
+  width: 34%;
+  height: 220%;
+  background: #fff;
+}
+
+/* Turns the sleeve over and back: the way for a keyboard, and a visible one
+   for everyone. Pressed while the back cover shows. First in the markup,
+   shown under the sleeve. */
+.sleeve-art__turn {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color var(--t-tap) ease, color var(--t-tap) ease;
+}
+
+.sleeve-art__turn:hover {
+  border-color: var(--accent);
+}
+
+.sleeve-art__turn[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.sleeve-art__turn svg {
+  flex: none;
+  transition: rotate var(--t-move) var(--ease);
+}
+
+.sleeve-art__turn[aria-pressed='true'] svg {
+  rotate: 180deg;
 }
 
 .sleeve-art__sticker {
@@ -1159,7 +1473,9 @@ summary {
 }
 
 /* Mouse only: the sleeve tilts toward the pointer, and the record slides
-   out and turns. --tilt-x and --tilt-y are set by usePointerTilt. */
+   out and turns. --tilt-x and --tilt-y are set by usePointerTilt. The tilt
+   is on the wrapper round the card that turns over, so the two add up; a
+   drag flattens it. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .sleeve-art {
     --tilt-x: 0;
@@ -1167,9 +1483,13 @@ summary {
     perspective: 1100px;
   }
 
-  .sleeve-art__card {
+  .sleeve-art__card .card-flip__tilt {
     transform: rotateY(calc(var(--tilt-x) * 6deg)) rotateX(calc(var(--tilt-y) * -6deg));
     transition: transform 0.3s ease-out;
+  }
+
+  .sleeve-art__card[data-dragging] .card-flip__tilt {
+    transform: none;
   }
 
   .sleeve-art__vinyl {
@@ -1201,6 +1521,15 @@ summary {
   html[data-performance='lite'] .sleeve-art .sleeve-art__vinyl:not(.is-spinning) {
     --vinyl-spin: none;
   }
+}
+
+/* Once anime.js turns the record (usePlatterSpin in Hero.jsx), it marks it
+   data-spin="js" and the CSS spin stands down, the slow turn under the mouse
+   included: a CSS animation would override the transform anime.js writes.
+   The slide out of the sleeve animates translate and rotate, not transform,
+   so it is left as it is. */
+.hero .sleeve-art .sleeve-art__vinyl[data-spin='js'] {
+  --vinyl-spin: none;
 }
 
 /* Pressed, the record comes a little way out. While the crate is open it
@@ -1276,13 +1605,21 @@ html:has(#sheet-crate[open]) .sleeve-art__vinyl {
   }
 
   /* The two buttons share one row and split it evenly. A label never breaks
-     in two: on a screen too narrow for both, the second button goes below. */
+     in two: on a screen too narrow for both, the second button goes below.
+     Each button sits in its magnet wrapper, which is the flex item. */
   .hero .button-row {
     align-self: stretch;
   }
 
-  .hero .btn--large {
+  .hero .button-row > .hero__magnet {
     flex: 1 1 148px;
+  }
+
+  .hero__magnet > .btn {
+    width: 100%;
+  }
+
+  .hero .btn--large {
     padding-inline: 8px;
     font-size: 15px;
     white-space: nowrap;
@@ -1292,12 +1629,22 @@ html:has(#sheet-crate[open]) .sleeve-art__vinyl {
     max-width: 320px;
   }
 
-  .sleeve-art__card {
+  .sleeve-art__front,
+  .sleeve-art__back {
     padding: 10px;
   }
 
-  .sleeve-art__card figcaption {
+  .sleeve-art__front figcaption,
+  .sleeve-art__caption {
     font-size: 9px;
+  }
+
+  .sleeve-art__back {
+    gap: 6px;
+  }
+
+  .sleeve-art__caption {
+    padding-top: 5px;
   }
 
   .sleeve-art__sticker {
@@ -1471,13 +1818,91 @@ h2:focus-visible {
   filter: var(--img-filter);
 }
 
+/* PetSOS: the three phone screens as a pile of prints to flick through
+   (ThrowDeck.jsx, from Kokonut UI), with Previous, the count and Next under
+   it. The script places each print with an inline transform and stacking
+   order. A print thrown off the pile is clipped by the media's edge on its
+   way out and back under. */
 .feature__media--phones {
   display: flex;
-  align-items: flex-start;
   justify-content: center;
-  gap: 20px;
-  padding: 40px 32px;
+  padding: 40px 32px 28px;
   background: var(--panel-a);
+}
+
+.throw-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+/* The prints share one grid cell, so the pile is as tall as a print. Those
+   beneath the top one sit up to 18px lower, inside the bottom padding. The
+   pile keeps its stacking order to itself, so the cover that wipes a track
+   open (motion section) still covers a print in flight. A vertical swipe
+   over the pile scrolls the page; a sideways drag throws. */
+.throw-deck__pile {
+  display: grid;
+  width: clamp(150px, 50%, 200px);
+  padding-bottom: 22px;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+}
+
+.feature__media--phones .throw-deck__card {
+  grid-area: 1 / 1;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px var(--shadow);
+  transform-origin: 50% 100%;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  will-change: transform;
+  transition: translate var(--t-tap) var(--ease);
+}
+
+.feature__media--phones .throw-deck__card:not([inert]) {
+  box-shadow: 0 10px 22px var(--shadow);
+  cursor: grab;
+}
+
+.feature__media--phones .throw-deck__card[data-state='drag'],
+.feature__media--phones .throw-deck__card[data-state='fly'] {
+  box-shadow: 0 24px 48px var(--shadow);
+}
+
+.feature__media--phones .throw-deck__card[data-state='drag'] {
+  cursor: grabbing;
+}
+
+/* The print moves as one piece: the picture keeps still inside it, whatever
+   the .shot rules below do for a loose screenshot. */
+.feature__media--phones .throw-deck__pile .shot.throw-deck__card img {
+  display: block;
+  border-radius: 1px;
+  translate: none;
+  scale: none;
+}
+
+.throw-deck__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.throw-deck__count {
+  min-width: 72px;
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--ink);
 }
 
 /* Every screenshot is a button that opens it in the viewer (Lightbox.jsx).
@@ -1494,20 +1919,6 @@ h2:focus-visible {
 .shot img {
   width: 100%;
   transition: translate var(--t-tap) var(--ease), scale var(--t-tap) var(--ease);
-}
-
-.feature__media--phones .shot {
-  width: 29%;
-  border-radius: 16px;
-}
-
-.feature__media--phones .shot:nth-child(odd) {
-  margin-top: 28px;
-}
-
-.feature__media--phones .shot img {
-  border: 5px solid var(--device);
-  border-radius: 16px;
 }
 
 .feature__media--cover {
@@ -1554,6 +1965,11 @@ h2:focus-visible {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html[data-performance='full'] .shot:hover img {
     translate: 0 -6px;
+  }
+
+  /* The top print of the PetSOS pile lifts as a whole instead. */
+  html[data-performance='full'] .feature__media--phones .throw-deck__card:not([inert]):hover {
+    translate: 0 -4px;
   }
 }
 
@@ -1603,21 +2019,11 @@ h2:focus-visible {
   }
 
   .feature__media--phones {
-    gap: 12px;
-    padding: 28px 16px;
+    padding: 28px 16px 20px;
   }
 
-  .feature__media--phones .shot:nth-child(odd) {
-    margin-top: 20px;
-  }
-
-  .feature__media--phones .shot,
-  .feature__media--phones .shot img {
-    border-radius: 12px;
-  }
-
-  .feature__media--phones .shot img {
-    border-width: 4px;
+  .feature__media--phones .throw-deck__card {
+    padding: 5px;
   }
 
   .feature__media--browsers {
@@ -2360,7 +2766,35 @@ h2:focus-visible {
   position: relative;
   white-space: nowrap;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
+}
+
+/* While a figure counts up (useFigureCount.js, full profile only) the real
+   figure stays in the text for screen readers and on paper, and the
+   counting copy beside it is aria-hidden and exactly as wide, so the line
+   never moves. Its digits grow from the right, where the figure ends. */
+.fig__count {
+  display: inline-block;
+  text-align: right;
+}
+
+@media screen {
+  .fig__real {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  .fig__count {
+    display: none;
+  }
 }
 
 .fig::after {
@@ -2621,74 +3055,77 @@ h2:focus-visible {
    default theme. The section grows with the screen (the deck is as wide as
    the plinth, a cover a third of the row) and gets shorter wherever a line
    un-wraps or a row is saved, so each rule below is one straight run of that
-   curve. Measure again after changing any text, size or spacing in Side B. */
+   curve. Measure again after changing any text, size or spacing in Side B.
+   The loudness trace on the screen (44px up to 600px, 56px above) is in these
+   numbers; from 966px it makes the console taller than the deck up to about
+   1096px, which is the max() line there. */
 .deferred-section--records {
-  min-height: calc(1130.9px + 128.25vw);
+  min-height: calc(1169.9px + 128.25vw);
 }
 
 @media (min-width: 338px) {
   .deferred-section--records {
-    min-height: calc(1057.7px + 128.25vw);
+    min-height: calc(1096.7px + 128.25vw);
   }
 }
 
 @media (min-width: 370.5px) {
   .deferred-section--records {
-    min-height: calc(1024.1px + 128.25vw);
+    min-height: calc(1063.1px + 128.25vw);
   }
 }
 
 @media (min-width: 422px) {
   .deferred-section--records {
-    min-height: calc(1001.3px + 128.25vw);
+    min-height: calc(1040.3px + 128.25vw);
   }
 }
 
 @media (min-width: 480px) {
   .deferred-section--records {
-    min-height: calc(1039.2px + 108.26vw);
+    min-height: calc(1078.2px + 108.26vw);
   }
 }
 
 @media (min-width: 528px) {
   .deferred-section--records {
-    min-height: calc(1387.3px + 30vw);
+    min-height: calc(1426.3px + 30vw);
   }
 }
 
 @media (min-width: 600.02px) {
   .deferred-section--records {
-    min-height: calc(1754px + 9.88vw);
+    min-height: calc(1805px + 9.88vw);
   }
 }
 
 @media (min-width: 749px) {
   .deferred-section--records {
-    min-height: calc(1253.3px + 22vw);
+    min-height: calc(1304.3px + 22vw);
   }
 }
 
 @media (min-width: 753px) {
   .deferred-section--records {
-    min-height: calc(1067.5px + 24.29vw);
+    min-height: calc(1118.5px + 24.29vw);
   }
 }
 
 @media (min-width: 939px) {
   .deferred-section--records {
-    min-height: calc(997.9px + 25.54vw);
+    min-height: calc(1048.9px + 25.54vw);
   }
 }
 
 @media (min-width: 966px) {
   .deferred-section--records {
-    min-height: min(470.6px + 69.45vw, 904.3px + 29.9vw);
+    min-height: max(966.6px + 24.46vw, min(473.4px + 69.45vw, 907.1px + 29.9vw));
   }
 }
 
 @media (min-width: 1134px) {
   .deferred-section--records {
-    min-height: min(808.2px + 23.56vw, 991.7px + 8.76vw, 1111.2px);
+    min-height: min(811px + 23.56vw, 994.5px + 8.76vw, 1114px);
   }
 }
 
@@ -2888,14 +3325,38 @@ h2:focus-visible {
 }
 
 .tonearm {
+  --lift: 0;
   position: absolute;
   left: 89.5%;
   top: 2%;
   width: 7%;
   height: 70%;
   pointer-events: none;
+  transform: rotate(var(--arm-angle, 0deg));
   transform-origin: 50% 11.5%;
   transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+/* useTonearm.js swings the arm with anime.js, which writes its transform on
+   every frame: a transition would smear each write. */
+.tonearm[data-arm='js'] {
+  transition: none;
+}
+
+/* The head's shadow on the record. As the arm lifts (--lift, 0 to 1) the
+   head grows and the shadow slides out from under it. */
+.tonearm::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  bottom: 0;
+  width: 84%;
+  height: 11%;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.5);
+  filter: blur(2px);
+  opacity: calc(var(--lift) * 0.9);
+  translate: calc(var(--lift) * 3px) calc(var(--lift) * 8px);
 }
 
 .tonearm__weight {
@@ -2938,6 +3399,7 @@ h2:focus-visible {
   height: 11%;
   border-radius: 3px;
   background: var(--deck-accent);
+  scale: calc(1 + var(--lift) * 0.2);
 }
 
 .vinyl {
@@ -2977,6 +3439,12 @@ h2:focus-visible {
   animation-play-state: running;
 }
 
+/* usePlatterSpin.js turns the record with anime.js (spin-up and coast) and
+   writes its transform inline; the CSS spin would override it. */
+.vinyl--platter[data-spin='js'] {
+  animation: none;
+}
+
 .is-spinning {
   animation: spin var(--spin) linear infinite;
 }
@@ -3014,6 +3482,22 @@ h2:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+}
+
+/* The status in the console's pill, as wide as the longest of the deck's
+   usual states ('Deck is idle', 'Now spinning'), so the dot stays put while
+   the letters change. A set width, not a minimum: TextMorph's letters are
+   boxes of their own and add up a few hundredths of a pixel wider than the
+   plain text did, enough to wrap the pill under 'Music archive' on a 331px
+   screen, where Side B's stand-in expects one line. Only 'Playback issue'
+   needs more. Shorter states ('Paused') sit in the middle of that width. */
+.console__status {
+  width: calc(12ch + 12 * 0.08em);
+  text-align: center;
+}
+
+.console__status--wide {
+  width: calc(14ch + 14 * 0.08em);
 }
 
 .screen {
@@ -3069,26 +3553,189 @@ h2:focus-visible {
   color: var(--screen-muted);
 }
 
+/* The loaded record's measured loudness, drawn as a trace (LevelTrace.jsx),
+   and the slider that seeks in it. The chart reads the --chart-* colours, set
+   here from the screen's own, so it follows all four themes. */
 .screen__progress {
-  height: 5px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.16);
+  --chart-line-primary: var(--screen-accent);
+  --chart-line-rest: var(--screen-muted);
+  --chart-crosshair: var(--screen-ink);
+  --chart-background: var(--screen-bg);
+  position: relative;
+  height: 56px;
+  border-radius: 2px;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  scroll-margin-top: calc(var(--now-bar-h) + var(--header-h) + 12px);
 }
 
-.screen__progress span {
+@media (max-width: 600px) {
+  .screen__progress {
+    height: 44px;
+  }
+}
+
+.screen__progress[aria-disabled='true'] {
+  cursor: default;
+}
+
+.screen__progress:focus-visible {
+  outline-color: var(--screen-accent);
+  outline-offset: 5px;
+}
+
+.sparkline,
+.sparkline__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.sparkline__layer {
   display: block;
-  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sparkline__layer--rest .sparkline__stop--top {
+  stop-color: var(--chart-line-rest);
+  stop-opacity: 0.2;
+}
+
+.sparkline__layer--rest .sparkline__stop--bottom {
+  stop-color: var(--chart-line-rest);
+  stop-opacity: 0.05;
+}
+
+.sparkline__layer--rest .sparkline__line {
+  stroke: var(--chart-line-rest);
+  stroke-opacity: 0.5;
+  stroke-width: 1.5px;
+}
+
+.sparkline__layer--played .sparkline__stop--top {
+  stop-color: var(--chart-line-primary);
+  stop-opacity: 0.55;
+}
+
+.sparkline__layer--played .sparkline__stop--bottom {
+  stop-color: var(--chart-line-primary);
+  stop-opacity: 0.1;
+}
+
+.sparkline__layer--played .sparkline__line {
+  stroke: var(--chart-line-primary);
+  stroke-width: 1.5px;
+}
+
+.sparkline__crosshair {
+  stroke: var(--chart-crosshair);
+  stroke-opacity: 0.75;
+}
+
+.sparkline__dot {
+  fill: var(--chart-line-primary);
+  stroke: var(--chart-background);
+}
+
+/* The needle: a line through the trace with its tip at the top. */
+.levels__head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--screen-ink);
+  pointer-events: none;
+}
+
+.levels__head::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--screen-ink);
+  box-shadow: 0 0 0 2px var(--screen-bg);
+}
+
+/* The time under the mouse, on the side of the crosshair away from the needle. */
+.levels__tag {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--screen-ink) 35%, transparent);
   border-radius: 3px;
-  background: var(--screen-accent);
-  transition: width 0.3s linear;
+  background: var(--screen-bg);
+  color: var(--screen-ink);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.levels__tag--left {
+  translate: calc(-100% - 12px) 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .levels__head {
+    transition: transform 0.25s linear;
+  }
+
+  .sparkline__layer--played {
+    transition: clip-path 0.25s linear;
+  }
+
+  .screen__progress.is-scrubbing .levels__head,
+  .screen__progress.is-scrubbing .sparkline__layer--played {
+    transition: none;
+  }
 }
 
 .screen__times {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--screen-muted);
+}
+
+/* Tape-counter digits (SlidingNumber.jsx): each column is one digit wide and
+   one line tall, and its faces roll past behind that window. */
+.tape__digits,
+.sliding-number {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sliding-number__column {
+  position: relative;
+  display: inline-block;
+  width: 1ch;
+  overflow-x: visible;
+  overflow-y: clip;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sliding-number__sizer {
+  visibility: hidden;
+}
+
+.sliding-number__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .console__error {
@@ -3101,6 +3748,7 @@ h2:focus-visible {
 }
 
 .console__buttons {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -3113,9 +3761,13 @@ h2:focus-visible {
   }
 }
 
+/* Relative: a label's letters that are on their way out (TextMorph) are
+   placed inside the button. */
 .deck-btn {
+  --deck-btn-pad: 22px;
+  position: relative;
   min-height: 48px;
-  padding: 0 22px;
+  padding: 0 var(--deck-btn-pad);
   border: 1.5px solid var(--plinth-ink);
   border-radius: 4px;
   background: transparent;
@@ -3130,7 +3782,11 @@ h2:focus-visible {
   background: color-mix(in srgb, var(--plinth-ink) 10%, transparent);
 }
 
+/* The two buttons whose label changes are as wide as their longest label
+   (Resume, 3.82em of text; Cue first, 4.08em) plus padding and borders, so
+   the buttons beside them stay put. */
 .deck-btn--primary {
+  min-width: calc(4.05em + 2 * var(--deck-btn-pad) + 3px);
   border-color: var(--deck-accent);
   background: var(--deck-accent);
   color: var(--deck-on-accent);
@@ -3141,7 +3797,19 @@ h2:focus-visible {
 }
 
 .deck-btn--quiet {
+  min-width: calc(4.25em + 2 * var(--deck-btn-pad) + 3px);
   border-color: var(--plinth-line);
+}
+
+/* Where the row is narrower than the four buttons at full padding (tablets,
+   and laptops around 1000px wide), the padding gives way instead: at 18.375px
+   the four take 390px, as much as they took before two of them got a fixed
+   width, so they wrap where they always did and Side B's stand-in still
+   fits. */
+@container (max-width: 419.98px) {
+  .deck-btn {
+    --deck-btn-pad: 18.375px;
+  }
 }
 
 .deck-btn:disabled {
@@ -3171,6 +3839,7 @@ h2:focus-visible {
 .volume__value {
   width: 40px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
   color: var(--plinth-ink);
 }
 
@@ -3437,9 +4106,31 @@ h2:focus-visible {
   gap: 12px;
 }
 
-/* Wide enough for 'Copied', so the button does not grow when it says so. */
+/* Wide enough for 'Copied', so the button does not grow when it says so.
+   Positioned for the letters on their way out and for the burst. */
 .contact__copy-button {
+  position: relative;
   min-width: 96px;
+}
+
+/* Copy -> Copied, letter by letter (CopyConfirmLabel.jsx). No animation
+   runs here: readLetterTiming reads the resolved tokens from these two. */
+.copy-confirm__letters {
+  display: inline-flex;
+  animation-duration: var(--t-move);
+  animation-timing-function: var(--ease);
+}
+
+.copy-confirm__letter {
+  display: inline-block;
+}
+
+/* The chips that fly off Copy when the address is copied (burst.js draws
+   them in this colour, on the full profile only). */
+.contact__burst {
+  position: absolute;
+  pointer-events: none;
+  color: var(--accent-fill);
 }
 
 /* On phones Copy takes its own row under the address. */
@@ -4321,6 +5012,15 @@ html[data-performance='lite'] {
      only on a number that replaced another one (Pipeline.jsx). */
   html[data-performance='full'] .flow__count > [data-roll] {
     animation: count-roll var(--t-move) var(--ease) backwards;
+  }
+
+  /* The line under the marked stage follows the scroll: usePipelineInk.js
+     writes --ink-fill (0 to 1) on each .flow__ink, and data-ink on the list.
+     While a stage is pinned the rail steps, as on the other profiles; done
+     stages stay inked by the .is-done rule. */
+  html[data-performance='full'] .flow__steps[data-ink='scroll']:not([data-pinned]) .flow__step.is-active .flow__ink {
+    scale: 1 var(--ink-fill, 0);
+    transition: none;
   }
 }
 

@@ -358,6 +358,28 @@ export default function useVinylPlayer() {
     }
   }, [handlePlaybackError, invalidatePlayback, loadRecord, loadedRecord, startProgressLoop, syncTimelineFromAudio, volume])
 
+  // Moves the needle: playing or paused, the record goes on from there, and
+  // the time and progress change at once instead of at the next update.
+  const seek = useCallback((seconds) => {
+    const audio = audioRef.current
+    const durationValue = Number.isFinite(audio?.duration) ? audio.duration : 0
+
+    if (!audio || durationValue <= 0 || !Number.isFinite(seconds)) {
+      return
+    }
+
+    const nextTime = Math.min(Math.max(seconds, 0), durationValue)
+
+    try {
+      audio.currentTime = nextTime
+    } catch {
+      return
+    }
+
+    setCurrentTime(nextTime)
+    setProgress(nextTime / durationValue)
+  }, [])
+
   useEffect(() => (
     () => {
       cleanupAudio()
@@ -406,5 +428,6 @@ export default function useVinylPlayer() {
     beginPlatterDrag,
     finishPlatterDrag,
     playLoadedRecord,
+    seek,
   }
 }

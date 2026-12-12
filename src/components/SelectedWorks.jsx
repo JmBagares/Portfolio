@@ -4,6 +4,7 @@ import { trackNumber } from '../data/trackNumber'
 import useReveal from '../hooks/useReveal'
 import { openSheet } from '../sheets/sheetStore'
 import { trackEvent } from '../utils/analytics'
+import ThrowDeck from '../vendor/kokonut/ThrowDeck'
 import Track from './Track'
 
 const SIGNSENSE_COVER = '/projects/signsense/cover.svg'
@@ -27,9 +28,6 @@ function FeaturedMedia({ project }) {
     )
   }
 
-  // Phone screenshots stand side by side; browser screenshots overlap.
-  const layout = media === 'phones' ? 'phones' : 'browsers'
-
   // Each screenshot opens in the viewer (Lightbox.jsx), which steps through
   // the rest of the project's screenshots from there.
   const enlarge = (event, index) => {
@@ -45,8 +43,30 @@ function FeaturedMedia({ project }) {
     openSheet('lightbox', { project: project.id, shots, index })
   }
 
+  // Phone screenshots lie in a pile of prints to flick through, the first
+  // one on top; the top print opens in the viewer.
+  if (media === 'phones') {
+    return (
+      <div className="feature__media feature__media--phones">
+        <ThrowDeck
+          cards={shots.map((shot) => ({
+            key: shot.src,
+            label: `Enlarge: ${shot.alt}`,
+            content: <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />,
+          }))}
+          cardClassName="shot"
+          cardProps={{ 'aria-haspopup': 'dialog' }}
+          previousLabel="Previous screenshot"
+          nextLabel="Next screenshot"
+          onOpen={(index, event) => enlarge(event, index)}
+        />
+      </div>
+    )
+  }
+
+  // Browser screenshots overlap.
   return (
-    <div className={`feature__media feature__media--${layout}`}>
+    <div className="feature__media feature__media--browsers">
       {shots.map((shot, index) => (
         <button
           key={shot.src}

@@ -5,11 +5,13 @@ A personal portfolio built with React and Vite for junior frontend and web devel
 ## Features
 
 - Responsive single-page layout with a record-sleeve ("liner notes") visual language
+- A portrait sleeve in the hero that turns over to a printed tracklist linking to the work
 - Four featured projects and three operations projects as tracks that open in place, one at a time, plus compact tracklists for the rest
-- Screenshots that enlarge in a full-screen viewer
+- Screenshots that enlarge in a full-screen viewer; the PetSOS phone screenshots are a pile of prints to flick through
 - Pipelines that print every stage note and follow the scroll, or stay on the stage you tap
+- Figures in the experience timeline that count up to their real values the first time they come into view
 - A crate sheet that opens from the hero record or the header, so a record can be picked from anywhere on the page
-- Interactive turntable with draggable records, tap-to-load sleeves and real audio playback
+- Interactive turntable with draggable records, tap-to-load sleeves and real audio playback. The record spins up and coasts to a stop, the tonearm lifts and swings into place, and the screen shows a loudness trace measured from each song that seeks when tapped or dragged
 - Theme engine that changes the palette, type and motion of the whole site to match the record on the deck; the new theme spreads from the point touched
 - Sticky header with the current section, a scroll progress line and a tracklist menu, and a now-playing bar on wide screens with pause, next and a way back to the default theme
 - Contact form backed by Formspree, with a copy button for the address
@@ -20,6 +22,8 @@ A personal portfolio built with React and Vite for junior frontend and web devel
 - Vite
 - Tailwind CSS (base layer) with hand-written CSS driven by custom properties
 - React DnD
+- Motion and anime.js for the scripted motion, both loaded lazily
+- Components adapted from Motion Primitives, Kokonut UI, Watermelon UI and Bklit UI, with d3-shape for the loudness trace (MIT; see `THIRD_PARTY_NOTICES.md`)
 - ESLint
 
 ## Getting Started
@@ -74,13 +78,15 @@ npm run lint
 src/
   assets/              Images, audio, resume PDFs and project previews
   components/          Page sections, the turntable, the sheets (crate, tracklist, lightbox), Track and Pipeline
-  data/                Projects (work.js), operations work (operations.js), records in the crate, profile links
-  hooks/               Audio playback, scroll reveal, section spy, pipeline stage by scroll, media query, pointer tilt
+  data/                Projects (work.js), operations work (operations.js), records in the crate and their measured loudness (levels.js), profile links
+  hooks/               Audio playback, scroll reveal, section spy, pipeline stage by scroll, media query, pointer tilt, and the scripted motion (platter spin, tonearm, pipeline ink, counting figures)
+  motion/              MotionProvider (Motion's settings, worn by each component that uses Motion) and Motion's lazily loaded features
   navigation/          goTo.js: in-page jumps that open the target, move focus there and mark the landing
-  performance/         The performance profile (profile.js) and its context
+  performance/         The performance profile (profile.js), its context, and motionTier.js (which scripted motion may run)
   player/              Player context shared by the deck, header, crate sheet and now-playing bar
   sheets/              Sheet.jsx (the native modal dialog every sheet uses) and sheetStore.js (which sheet is open)
   theme/               Theme configuration and theme context
+  vendor/              Components adapted from Motion Primitives, Kokonut UI, Watermelon UI and Bklit UI (licences in THIRD_PARTY_NOTICES.md)
   App.jsx              Main page composition
   Root.jsx             Providers and App, shared by the browser and the pre-render
   entry-server.js      Server entry used by the pre-render
@@ -91,23 +97,30 @@ src/
 ## Main Sections
 
 - `SiteHeader` and `NowPlayingBar` - sticky navigation with the current section, scroll progress, the record chip, resume download and playback controls. `TracklistSheet` is the menu on small screens
-- `Hero` - introduction, the portrait sleeve whose record opens `CrateSheet`, and the at-a-glance strip
-- `SelectedWorks` - four featured projects as `Track` rows that open in place, and the tracklist of the others (numbers follow their order in `src/data/work.js`). Screenshots open in `Lightbox`
+- `Hero` - introduction, the portrait sleeve (it turns over to `SleeveBack`, a tracklist) whose record opens `CrateSheet`, and the at-a-glance strip
+- `SelectedWorks` - four featured projects as `Track` rows that open in place, and the tracklist of the others (numbers follow their order in `src/data/work.js`). Screenshots open in `Lightbox`; the PetSOS phone screenshots are a `ThrowDeck` pile
 - `Operations` - operations and CRM automation work: three `Track` rows, each with a `Pipeline`, and a tracklist of the rest (numbers follow their order in `src/data/operations.js`)
 - `Experience` - roles and education as a dated timeline
 - `AboutMe` - short background, toolkit and working principles
-- `TurntableSection` / `VinylPlayer` - interactive vinyl player that switches themes
+- `TurntableSection` / `VinylPlayer` - interactive vinyl player that switches themes. `LevelTrace` draws the loaded record's loudness and seeks
 - `Contact` - contact details, a copy button for the address and the form
 
 ## Motion
 
-All motion is CSS. Its timing comes from tokens in `src/index.css` (`--t-tap`, `--t-move`, `--t-open`, `--t-wave`, `--stagger`) that derive from each theme's `--reveal-time` and `--ease`, so every record changes how the site moves. There are three tiers:
+Most motion is CSS. Its timing comes from tokens in `src/index.css` (`--t-tap`, `--t-move`, `--t-open`, `--t-wave`, `--stagger`) that derive from each theme's `--reveal-time` and `--ease`, so every record changes how the site moves. There are three tiers:
 
 - Decorative motion (entrances, scroll-driven lines, the theme wave) runs only under `html[data-performance='full']` with `prefers-reduced-motion: no-preference`.
 - Direct responses to a tap or click use the tokens on every profile.
 - Pointer effects sit behind `(hover: hover) and (pointer: fine)`.
 
 `src/performance/profile.js` picks the profile: `lite` for reduced motion, data saver, a 2G or 3G connection, 2 GB of memory or less, or 2 CPU cores or fewer, and `full` otherwise. `vite.config.js` puts the same function in the page head as an inline script, so the attribute is set before first paint. Under reduced motion every token is 0s.
+
+The scripted motion follows the same tiers and reads the same tokens:
+
+- anime.js spins the records up and lets them coast to a stop, swings the tonearm, draws the pipeline ink with the scroll, counts the experience figures up and leans the hero buttons towards the mouse. It loads with the parts that use it (through `import()`, or inside the lazily loaded turntable), so it is not in the page's first download.
+- Motion runs the labels that change letter by letter (`TextMorph`, `CopyConfirmLabel`), the header's Resume link that leans towards the mouse (`Magnetic`) and the turntable's tape counter. Those components load lazily and each one wraps itself in `MotionProvider`, so the main bundle has no Motion code either.
+- The hero sleeve turns on its own small spring (`src/vendor/kokonut/cardFlipTurner.js`, loaded after the page starts), and the ring of text around the hero record is CSS.
+- `src/performance/motionTier.js` and `useDecorativeMotion` give scripts the same answers as the CSS tiers: decorative scripted motion runs only on the full profile with reduced motion off, and under reduced motion labels swap and records stop at once.
 
 Text is never hidden in order to reveal it. `useReveal` only sets `--drawn` on a block, and the rules and rising children inside it read that value.
 
@@ -125,6 +138,8 @@ The current employer and its clients are anonymous on this site. When editing `H
 ## Changing a Record
 
 The crate is defined in `src/data/records.js`. Each record points at an audio file in `src/assets/songs` and a sleeve image in `src/assets/BG`. To change a sleeve, replace its image (square images work best) or import a new one there. Each record's theme colors and fonts live in `src/theme/themeConfig.js`; the default theme is the `:root` block in `src/index.css`.
+
+The loudness trace on the turntable's screen reads `src/data/levels.js`, measured from the audio files. After changing a record's audio, update the file list in `scripts/measure-levels.mjs`, run `node scripts/measure-levels.mjs . <outDir> <port>` (it uses Google Chrome, muted) and copy the `levels.generated.js` it writes over `src/data/levels.js`. A record missing from that file shows a flat trace.
 
 ## Resume
 

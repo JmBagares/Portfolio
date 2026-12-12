@@ -1,18 +1,63 @@
 import { useEffect, useRef, useState } from 'react'
 import { useForm, ValidationError } from '@formspree/react'
+import useDecorativeMotion from '../hooks/useDecorativeMotion'
 import useReveal from '../hooks/useReveal'
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, RESUME_FILENAME, RESUME_URL } from '../data/links'
 import { trackEvent } from '../utils/analytics'
 
 const FORMSPREE_FORM_ID = 'xqejrler'
 
+// The letter swap (Motion), its timing and the burst are not part of the
+// first download.
+const loadCopyEffects = () => import('../vendor/watermelon/copyConfirm')
+
+// The Copy label as CopyConfirmLabel draws it at rest. It stands in until the
+// letter swap has loaded, which only happens on the full profile with
+// reduced motion off; everywhere else the words swap as they are.
+function StillCopyLabel({ text }) {
+  return (
+    <span className="copy-confirm">
+      <span className="visually-hidden">{text}</span>
+      <span className="copy-confirm__letters" aria-hidden="true">
+        {text.split('').map((char, index) => (
+          <span key={char + index} className="copy-confirm__letter">{char}</span>
+        ))}
+      </span>
+    </span>
+  )
+}
+
 export default function Contact() {
   const ref = useReveal()
   const [state, handleSubmit] = useForm(FORMSPREE_FORM_ID)
   const [copied, setCopied] = useState(false)
+  const [letterTiming, setLetterTiming] = useState(null)
+  const decorative = useDecorativeMotion()
+  const [copyEffects, setCopyEffects] = useState(null)
   const emailRef = useRef(null)
   const doneRef = useRef(null)
   const copiedTimer = useRef(null)
+
+  useEffect(() => {
+    if (!decorative || copyEffects) {
+      return undefined
+    }
+
+    let current = true
+    loadCopyEffects().then((effects) => {
+      if (current) {
+        setCopyEffects(effects)
+      }
+    }).catch(() => {
+      // Not loaded (offline, or a redeploy): the plain label stays.
+    })
+
+    return () => {
+      current = false
+    }
+  }, [decorative, copyEffects])
+
+  const CopyLabel = copyEffects?.CopyConfirmLabel
 
   useEffect(() => {
     if (state.succeeded) {
@@ -24,7 +69,14 @@ export default function Contact() {
 
   useEffect(() => () => clearTimeout(copiedTimer.current), [])
 
-  const copyEmail = async () => {
+  const copyEmail = async (event) => {
+    const button = event.currentTarget
+    // A key press has no pointer position: the burst starts from the centre.
+    const pressX = event.detail === 0 ? null : event.clientX - button.getBoundingClientRect().left
+    // The letters move in the record's own time and easing; on the lite
+    // profile and under reduced motion the words swap at once.
+    const animate = Boolean(copyEffects) && decorative
+    setLetterTiming(animate ? copyEffects.readLetterTiming(button) : null)
     trackEvent('email_copy')
 
     try {
@@ -39,6 +91,10 @@ export default function Contact() {
     setCopied(true)
     clearTimeout(copiedTimer.current)
     copiedTimer.current = setTimeout(() => setCopied(false), 2000)
+
+    if (animate) {
+      copyEffects.burst(button, { originX: pressX, className: 'contact__burst' })
+    }
   }
 
   return (
@@ -53,7 +109,11 @@ export default function Contact() {
         <div className="contact__mail">
           <a ref={emailRef} href={`mailto:${EMAIL}`} className="contact__email display">{EMAIL}</a>
           <button type="button" className="btn btn--outline btn--small contact__copy-button" onClick={copyEmail}>
-            {copied ? 'Copied' : 'Copy'}
+            {CopyLabel ? (
+              <CopyLabel copied={copied} copyText="Copy" copiedText="Copied" timing={letterTiming} />
+            ) : (
+              <StillCopyLabel text={copied ? 'Copied' : 'Copy'} />
+            )}
           </button>
           <span role="status" className="visually-hidden">{copied ? 'Copied' : ''}</span>
         </div>

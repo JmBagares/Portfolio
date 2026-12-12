@@ -1,3 +1,4 @@
+import useFigureCount from '../hooks/useFigureCount'
 import useReveal from '../hooks/useReveal'
 
 // Each point lists its own figures, in the order they appear in its text.
@@ -105,6 +106,8 @@ function markFigures(text, figures) {
 export default function Experience() {
   const headerRef = useReveal()
   const rolesRef = useReveal()
+  // The figures count up as they come on screen (full profile only).
+  useFigureCount(rolesRef)
 
   return (
     <section id="experience" className="section shell" data-spy="experience" aria-labelledby="experience-title">
