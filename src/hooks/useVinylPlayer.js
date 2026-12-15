@@ -18,6 +18,8 @@ export default function useVinylPlayer() {
   const audioRef = useRef(null)
   const frameRef = useRef(null)
   const playbackTokenRef = useRef(0)
+  // The token of the play that last started; still current while the record is meant to be playing.
+  const playingTokenRef = useRef(0)
   const lastTimelineUpdateRef = useRef(0)
 
   const invalidatePlayback = useCallback(() => {
@@ -176,15 +178,17 @@ export default function useVinylPlayer() {
 
       setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
     }
+    // Pausing and playing again take new tokens, so these two do not test this load's token: an error on the
+    // record's own audio always counts, and its end loops it while it is meant to be playing.
     audio.onerror = () => {
-      if (audioRef.current !== audio || playbackTokenRef.current !== requestToken) {
+      if (audioRef.current !== audio) {
         return
       }
 
       handlePlaybackError(record, `Couldn't load "${record.title}". The audio file failed in the browser.`)
     }
     audio.onended = () => {
-      if (audioRef.current !== audio || playbackTokenRef.current !== requestToken) {
+      if (audioRef.current !== audio || playbackTokenRef.current !== playingTokenRef.current) {
         return
       }
 
@@ -202,6 +206,7 @@ export default function useVinylPlayer() {
         return
       }
 
+      playingTokenRef.current = requestToken
       setIsLoading(false)
       setIsPlaying(true)
       startProgressLoop()
@@ -342,6 +347,7 @@ export default function useVinylPlayer() {
         return
       }
 
+      playingTokenRef.current = requestToken
       syncTimelineFromAudio(audio)
       setIsLoading(false)
       setIsPlaying(true)
