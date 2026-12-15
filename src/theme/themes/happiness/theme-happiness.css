@@ -1,74 +1,398 @@
-/* See You Again: warm cream and tangerine (the look from before the theme folders).
-   Loaded with theme-happiness.js only when the record is picked. Every rule is scoped to html[data-theme='happiness'], so the
-   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+/* See You Again: the cover's golden hour. The page is its sky, marigold at the top of the window warming to
+   tangerine, with cream clouds and a soft sun glow; Side B is the field below it, olive hills against that sky
+   and sunflowers along the ground, with bees. Every colour is sampled from the cover
+   (src/assets/BG/SeeYouAgain.webp); the text colours are its darkest browns and olives, set to keep AA over the
+   deepest part of the sky. Loaded with theme-happiness.js only when the record is picked. Every rule is scoped to
+   html[data-theme='happiness'], so the file stays inert in the page after another theme takes over. See
+   src/theme/themes/README.md. */
+
+/* Arial Bold sized to Fraunces, so a late webfont barely moves the headings. Measured in Chrome at 100px against
+   the site's headings; Chrome scales the overrides by size-adjust, so they are the Fraunces metrics divided by it. */
+@font-face {
+  font-family: 'happiness-fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 700;
+  size-adjust: 103.2%;
+  ascent-override: 95%;
+  descent-override: 25.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'happiness-fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600;
+  size-adjust: 100.5%;
+  ascent-override: 97.5%;
+  descent-override: 25.9%;
+  line-gap-override: 0%;
+}
 
 html[data-theme='happiness'] {
   color-scheme: light;
 
-  --bg: #FFF8E7;
-  --surface: #FFFDF5;
-  --field: #FFFFFF;
-  --ink: #5F4432;
-  --text: #5F4432;
-  --muted: #7B563A;
-  --line: rgba(95, 68, 50, 0.2);
-  --line-strong: rgba(95, 68, 50, 0.4);
+  --bg: #FDB52C;
+  --surface: #FFF4D6;
+  --field: #FFFCF2;
+  --ink: #1A0D07;
+  --text: #2A1910;
+  --muted: #4E250A;
+  --line: rgba(26, 13, 7, 0.2);
+  --line-strong: rgba(26, 13, 7, 0.55);
 
-  --accent: #8A4A12;
-  --accent-fill: #F4A261;
-  --on-accent: #3B2414;
-  --btn-bg: #F4A261;
-  --btn-text: #3B2414;
-  --focus: #8A4A12;
-  --shadow: rgba(95, 68, 50, 0.18);
+  --accent: #28330A;
+  --accent-fill: #3E4F12;
+  --on-accent: #FFF4D6;
+  --btn-bg: #1A0D07;
+  --btn-text: #FDB52C;
+  --focus: #1A0D07;
+  --shadow: rgba(110, 40, 0, 0.26);
 
-  --head-font: 'Quicksand', 'Trebuchet MS', sans-serif;
+  --head-font: 'Fraunces', 'happiness-fallback', Georgia, serif;
   --head-weight: 700;
-  --head-weight-sub: 700;
-  --head-tracking: -0.02em;
+  --head-weight-sub: 600;
+  --head-tracking: -0.015em;
   --head-leading: 1.02;
 
-  --panel-a: #FBE6C6;
-  --panel-b: #3B2A1E;
-  --panel-c: #F3E3C3;
-  --thumb-bg: #F3E3C3;
-  --device: #3B2A1E;
+  --panel-a: #FCE8A5;
+  --panel-b: #35351C;
+  --panel-c: #EECF92;
+  --thumb-bg: #F6DA9A;
+  --device: #1A0D07;
   --img-filter: none;
 
-  --vinyl-a: #2A1D14;
-  --vinyl-b: #4A3526;
-  --label: #F09A54;
-  --label-ink: #2A1608;
+  --vinyl-a: #1A0D07;
+  --vinyl-b: #28200E;
+  --label: #F2BC35;
+  --label-ink: #1A0D07;
 
-  --band-bg: #FBE6C6;
-  --band-ink: #5F4432;
-  --band-muted: #7B563A;
-  --band-accent: #8A4A12;
-  --band-line: rgba(95, 68, 50, 0.32);
+  --band-bg: #35351C;
+  --band-ink: #FFF4D6;
+  --band-muted: #E9DAAE;
+  --band-accent: #F2BC35;
+  --band-line: rgba(255, 244, 214, 0.55);
 
-  --plinth: #FFF8E7;
-  --plinth-edge: rgba(95, 68, 50, 0.2);
-  --plinth-ink: #5F4432;
-  --plinth-muted: #7B563A;
-  --plinth-accent: #8A4A12;
-  --plinth-line: rgba(95, 68, 50, 0.32);
+  --plinth: #FFF4D6;
+  --plinth-edge: rgba(26, 13, 7, 0.16);
+  --plinth-ink: #1A0D07;
+  --plinth-muted: #5C3A14;
+  --plinth-accent: #3E4F12;
+  --plinth-line: rgba(26, 13, 7, 0.5);
 
-  --deck-accent: #F4A261;
-  --deck-on-accent: #3B2414;
-  --screen-bg: #3B2A1E;
-  --screen-ink: #FFF8E7;
-  --screen-muted: #E8CFAE;
-  --screen-accent: #F4A261;
+  --deck-accent: #C8301E;
+  --deck-on-accent: #FFF4D6;
+  --screen-bg: #1A0D07;
+  --screen-ink: #FFF4D6;
+  --screen-muted: #E6C18E;
+  --screen-accent: #FDB52C;
 
-  --spin: 2.2s;
-  --ease: cubic-bezier(0.34, 1.4, 0.5, 1);
-  --reveal-shift: 26px;
-  --reveal-time: 0.7s;
+  --spin: 2.4s;
+  --ease: cubic-bezier(0.34, 1.3, 0.5, 1);
+  --reveal-shift: 22px;
+  --reveal-time: 0.76s;
+
+  /* The cover's sky, top to bottom: the page never goes deeper than tangerine under text. */
+  --happiness-sky: linear-gradient(180deg, #FDB52C 0%, #FDA41E 38%, #FE971A 68%, #FD801D 100%);
+  /* Side B's top and bottom padding, where its hills and flowers stand (the same clamp as .band__inner). */
+  --happiness-pad: clamp(56px, 8vw, 96px);
 }
 
-/* The page background, as before: the theme's own --bg. */
+/* ── Site parts ───────────────────────────────────────────────── */
+
+/* Side B is the field under the page's sky: the strip above its heading stays clear, so the hills drawn in the
+   band layer stand against the real sky behind the page. Its text keeps the flat --band-bg below. */
+html[data-theme='happiness'] .band {
+  border-top-color: transparent;
+  background: linear-gradient(180deg, transparent calc(var(--happiness-pad) - 6px), var(--band-bg) 0);
+}
+
+/* On the dark field the page's brown focus ring would vanish; on the cream console it stays. */
+html[data-theme='happiness'] .band :focus-visible:not(.plinth *) {
+  outline-color: var(--band-accent);
+}
+
+/* The loudness trace: what has played is filled with the cover's sky, gold above, the red of the horizon below,
+   printed with a second, scarlet impression 2px off. */
+html[data-theme='happiness'] .sparkline__layer--played .sparkline__stop--top {
+  stop-color: #FDB52C;
+  stop-opacity: 0.95;
+}
+
+html[data-theme='happiness'] .sparkline__layer--played .sparkline__stop--bottom {
+  stop-color: #DB3A1A;
+  stop-opacity: 0.6;
+}
+
+html[data-theme='happiness'] .sparkline__layer--played .sparkline__line {
+  stroke: #FCE8A5;
+  stroke-width: 2px;
+}
+
+html[data-theme='happiness'] .sparkline__layer--played {
+  filter: drop-shadow(2px 2px 0 #DB3A1A);
+}
+
+html[data-theme='happiness'] .sparkline__layer--rest .sparkline__stop--top {
+  stop-opacity: 0.16;
+}
+
+html[data-theme='happiness'] .levels__head,
+html[data-theme='happiness'] .levels__head::before {
+  background: var(--screen-accent);
+}
+
+/* ── The page background ─────────────────────────────────────── */
+
 html[data-theme='happiness'] .happiness-backdrop {
   position: absolute;
   inset: 0;
-  background: var(--bg);
+  overflow: hidden;
+  background: var(--happiness-sky);
+}
+
+/* Holds the shared gradient and sunflower; draws nothing itself. */
+html[data-theme='happiness'] .happiness-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The sun's glow behind the clouds: Watermelon's CTA shapes. The wrapper is a layer that, while the record plays,
+   brightens with the music (an inline opacity). The blur sits between it and the clipped shape, so it softens the
+   shape's edges and is drawn into that layer once, never applied again. */
+html[data-theme='happiness'] .happiness-glow {
+  position: absolute;
+  width: 72vmax;
+  aspect-ratio: 577 / 310;
+  opacity: 0.55;
+  will-change: opacity;
+}
+
+html[data-theme='happiness'] .happiness-glow--sun {
+  top: -14vmax;
+  right: -22vmax;
+}
+
+html[data-theme='happiness'] .happiness-glow--haze {
+  bottom: -6vmax;
+  left: -30vmax;
+  width: 60vmax;
+  rotate: 168deg;
+}
+
+html[data-theme='happiness'] .happiness-glow__blur {
+  width: 100%;
+  height: 100%;
+  filter: blur(56px);
+}
+
+html[data-theme='happiness'] .happiness-glow__shape {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #FCE8A5, rgba(252, 232, 165, 0.6));
+}
+
+/* Each cloud drifts (a Web Animation of its transform) and, while the record plays, swells a little with it (an
+   inline scale). */
+html[data-theme='happiness'] .happiness-cloud {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+  will-change: transform;
+}
+
+html[data-theme='happiness'] .happiness-cloud--1 {
+  top: 15%;
+  left: -7%;
+  width: max(190px, 33vw);
+}
+
+html[data-theme='happiness'] .happiness-cloud--2 {
+  top: 7%;
+  right: -5%;
+  width: max(140px, 23vw);
+}
+
+html[data-theme='happiness'] .happiness-cloud--3 {
+  top: 49%;
+  right: 4%;
+  width: max(170px, 29vw);
+}
+
+html[data-theme='happiness'] .happiness-cloud--4 {
+  top: 72%;
+  left: 9%;
+  width: max(110px, 17vw);
+}
+
+/* The margins beside the page's column, where nothing is written: a hillock of sunflowers in each bottom corner,
+   with bees. Backdrop.jsx draws them only from 1360px up, where the margins are wide enough. */
+html[data-theme='happiness'] .happiness-gutter {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  width: min(420px, calc((100% - 1120px) / 2 - 14px));
+  height: 100%;
+  overflow: visible;
+}
+
+/* Every flower drawing is its own layer. The margins' flowers (.happiness-lean) and Side B's two rows sway with the
+   music as wholes: the level loop leans each from its bottom edge with an inline skew, so nothing inside is
+   restyled or redrawn. */
+html[data-theme='happiness'] .happiness-lean,
+html[data-theme='happiness'] .happiness-field--back,
+html[data-theme='happiness'] .happiness-field--front {
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+html[data-theme='happiness'] .happiness-gutter--left {
+  left: 0;
+}
+
+html[data-theme='happiness'] .happiness-gutter--right {
+  right: 0;
+}
+
+@media (min-width: 1360px) {
+  html[data-theme='happiness'] .happiness-gutter {
+    display: block;
+  }
+}
+
+/* ── Shared drawings ─────────────────────────────────────────── */
+
+html[data-theme='happiness'] .happiness-stem {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* Where the bees fly: over each flower drawing, a box with that drawing's proportions, fitted the way the drawing
+   is (container units: 'meet' in the margins, 'slice' along the field), so a bee placed in percents of it keeps to
+   the same flowers at any size. Each bee is a small layer of its own, moved by a Web Animation of its transform. */
+html[data-theme='happiness'] .happiness-hive {
+  container-type: size;
+}
+
+html[data-theme='happiness'] .happiness-air {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+
+html[data-theme='happiness'] .happiness-air--meadow {
+  width: min(100cqw, 31.25cqh);
+  aspect-ratio: 200 / 640;
+}
+
+html[data-theme='happiness'] .happiness-air--field {
+  width: max(100cqw, 2400cqh);
+  aspect-ratio: 2400 / 100;
+}
+
+html[data-theme='happiness'] .happiness-bee {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: auto;
+  overflow: visible;
+}
+
+/* ── Side B ──────────────────────────────────────────────────── */
+
+html[data-theme='happiness'] .happiness-band {
+  position: absolute;
+  inset: 0;
+}
+
+/* Side B's solid part, below the clear strip: while it fills the window the page background holds still. Draws
+   nothing. */
+html[data-theme='happiness'] .happiness-cover {
+  position: absolute;
+  top: var(--happiness-pad);
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+html[data-theme='happiness'] .happiness-hills {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--happiness-pad);
+}
+
+html[data-theme='happiness'] .happiness-hills__near {
+  fill: var(--band-bg);
+}
+
+/* The row of sunflowers along Side B's bottom edge, in its bottom padding (and a little above it, behind the
+   console's panel), a dim row behind a bright one; the bees fly above both. */
+html[data-theme='happiness'] .happiness-field {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--happiness-pad) + 14px);
+}
+
+html[data-theme='happiness'] .happiness-field--back {
+  opacity: 0.5;
+}
+
+html[data-theme='happiness'] .happiness-band-gutter {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  width: min(420px, calc((100% - 1120px) / 2 - 14px));
+  height: min(100%, 720px);
+  overflow: visible;
+}
+
+html[data-theme='happiness'] .happiness-band-gutter--left {
+  left: 0;
+}
+
+html[data-theme='happiness'] .happiness-band-gutter--right {
+  right: 0;
+}
+
+@media (min-width: 1360px) {
+  html[data-theme='happiness'] .happiness-band-gutter {
+    display: block;
+  }
+}
+
+/* ── The deck: petals thrown off the platter when the record starts ── */
+
+html[data-theme='happiness'] .happiness-deck {
+  position: absolute;
+  inset: 0;
+}
+
+html[data-theme='happiness'] .happiness-burst {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ── Motion on the full profile, reduced motion off, the wave over ── */
+
+/* The sunflowers are drawn when the wave is over (a lighter first frame); here they rise into place once. On lite
+   and under reduced motion they are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'][data-theme='happiness'][data-theme-phase='settled'] .happiness-gutter,
+  html[data-performance='full'][data-theme='happiness'][data-theme-phase='settled'] .happiness-band-gutter,
+  html[data-performance='full'][data-theme='happiness'][data-theme-phase='settled'] .happiness-field {
+    animation: happiness-rise 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+
+@keyframes happiness-rise {
+  from {
+    opacity: 0;
+    translate: 0 12%;
+  }
 }
