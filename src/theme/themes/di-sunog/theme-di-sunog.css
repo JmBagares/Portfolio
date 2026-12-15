@@ -1,75 +1,316 @@
-/* Placeholder theme from the scaffold: the default tokens with this record's accent, and a one-gradient
-   background. The theme's builder replaces it.
-   Loaded with theme-di-sunog.js only when the record is picked. Every rule is scoped to html[data-theme='di-sunog'], so the
-   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+/* Di Sunog, "Dry Brush": the cover is black ink on white paper, and so is the site. White paper with three big
+   black dry-brush strokes coming in from the edges, softened to grey under a sheet of torn vellum where the text
+   sits; Side B is the negative; a white brush ring round the platter. No hue anywhere: every colour has R = G = B.
+   Loaded with theme-di-sunog.js only when the record is picked. Every rule is scoped to
+   html[data-theme='di-sunog'], so the file stays inert in the page after another theme takes over. See
+   src/theme/themes/README.md. */
 
 html[data-theme='di-sunog'] {
   color-scheme: light;
 
-  --bg: #F4F1EA;
-  --surface: #FFFDF8;
+  --bg: #FFF;
+  --surface: #FFFFFF;
   --field: #FFFFFF;
-  --ink: #170C79;
-  --text: #2A2550;
-  --muted: #5F5A82;
-  --line: rgba(23, 12, 121, 0.18);
-  --line-strong: rgba(23, 12, 121, 0.35);
+  --ink: #000000;
+  --text: #1A1A1A;
+  --muted: #555555;
+  --line: #0000001F;
+  --line-strong: #0000008C;
 
-  --accent: #A63F0C;
-  --accent-fill: #A63F0C;
+  --accent: #000000;
+  --accent-fill: #000000;
   --on-accent: #FFFFFF;
-  --btn-bg: #A63F0C;
+  --btn-bg: #000000;
   --btn-text: #FFFFFF;
-  --focus: #A63F0C;
-  --shadow: rgba(23, 12, 121, 0.16);
+  --focus: #6B6B6B;
+  --shadow: #00000029;
 
-  --head-font: 'Bricolage Grotesque', 'Bricolage Fallback', 'Arial Narrow', Arial, sans-serif;
-  --head-weight: 800;
-  --head-weight-sub: 700;
-  --head-tracking: -0.035em;
-  --head-leading: 0.97;
+  --head-font: 'Archivo Black', 'di-sunog-fallback', 'Arial Black', Arial, sans-serif;
+  --head-weight: 400;
+  --head-weight-sub: 400;
+  --head-tracking: -0.01em;
+  --head-leading: 1.02;
 
-  --panel-a: #DDE2F6;
-  --panel-b: #0F1529;
-  --panel-c: #EADFC9;
-  --thumb-bg: #E7E3DA;
-  --device: #14122B;
-  --img-filter: none;
+  --panel-a: #E8E8E8;
+  --panel-b: #000000;
+  --panel-c: #DEDEDE;
+  --thumb-bg: #E4E4E4;
+  --device: #000000;
+  --img-filter: grayscale(1) contrast(1.06);
 
-  --vinyl-a: #14122B;
-  --vinyl-b: #25224C;
-  --label: #EBC15A;
-  --label-ink: #15100C;
+  --vinyl-a: #000000;
+  --vinyl-b: #292929;
+  --label: #FFFFFF;
+  --label-ink: #000000;
 
-  --band-bg: #15100C;
-  --band-ink: #F4F1EA;
-  --band-muted: #C9C3EA;
-  --band-accent: #FFB27A;
-  --band-line: rgba(244, 241, 234, 0.3);
+  --band-bg: #000000;
+  --band-ink: #FFFFFF;
+  --band-muted: #BDBDBD;
+  --band-accent: #FFFFFF;
+  --band-line: #FFFFFF73;
 
-  --plinth: #F4F1EA;
-  --plinth-edge: #F4F1EA;
-  --plinth-ink: #170C79;
-  --plinth-muted: #5F5A82;
-  --plinth-accent: #A63F0C;
-  --plinth-line: rgba(23, 12, 121, 0.28);
+  --plinth: #0D0D0D;
+  --plinth-edge: #FFFFFF4D;
+  --plinth-ink: #FFFFFF;
+  --plinth-muted: #BDBDBD;
+  --plinth-accent: #FFFFFF;
+  --plinth-line: #FFFFFF73;
 
-  --deck-accent: #A63F0C;
-  --deck-on-accent: #FFFFFF;
-  --screen-bg: #14122B;
-  --screen-ink: #F4F1EA;
-  --screen-muted: #B9B5D6;
-  --screen-accent: #FF9F5C;
+  --deck-accent: #FFFFFF;
+  --deck-on-accent: #000000;
+  --screen-bg: #FFFFFF;
+  --screen-ink: #000000;
+  --screen-muted: #555555;
+  --screen-accent: #000000;
 
   --spin: 1.8s;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --reveal-shift: 18px;
-  --reveal-time: 0.6s;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --reveal-shift: 10px;
+  --reveal-time: 0.68s;
+
+  /* Private art colours. --di-sunog-reach (the strokes' length while the record plays) and --di-sunog-paint
+     (the deck ring's paint-in) are written by the theme's code on its own elements. */
+  --di-sunog-ink: #000000;
+  --di-sunog-paper: #FFFFFF;
+  --di-sunog-vellum: #FFFFFFD1;
 }
 
-/* The page background: one static gradient from the page colour. */
+/* ── Heading font ───────────────────────────────────────────────── */
+
+/* Archivo Black, not the brief's Rubik Dirt: Rubik Dirt's speckled letters are thousands of tiny outlines each, and
+   drawing the page's headings in it froze the main thread for 3.3 s when the theme applied on a phone-sized screen
+   (17 s at the lite check's 4x throttle). Arial Bold scaled to Archivo Black: the same width for the hero's line at
+   100px (115.4%), and Archivo Black's ascent and descent (104% and 31% of the size; Chrome scales these overrides
+   by size-adjust, so they are divided by 1.154). */
+@font-face {
+  font-family: 'di-sunog-fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Arial');
+  font-weight: 400;
+  size-adjust: 115.4%;
+  ascent-override: 90.1%;
+  descent-override: 26.9%;
+  line-gap-override: 0%;
+}
+
+/* Archivo Black has one weight: no heading is ever drawn in a faked bold. */
+html[data-theme='di-sunog'] :is(h1, h2, h3, h4, .display) {
+  font-synthesis-weight: none;
+}
+
+/* ── Page: paper, three strokes, the vellum ─────────────────────── */
+
 html[data-theme='di-sunog'] .di-sunog-backdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(165deg, var(--bg) 15%, #F6E7D6 100%);
+  overflow: hidden;
+}
+
+/* Each stroke's box is its thickness / 0.52 tall: in the 1000 x 100 box the body is 52 units thick. Its head
+   bleeds 2% of its length off the edge of the screen, like ink run off the page. */
+html[data-theme='di-sunog'] .di-sunog-stroke {
+  position: absolute;
+  top: var(--di-sunog-top);
+  width: var(--di-sunog-len);
+  height: calc(var(--di-sunog-thick) / 0.52);
+  margin-top: calc(var(--di-sunog-thick) / -1.04);
+  overflow: visible;
+  fill: var(--di-sunog-ink);
+  transform: rotate(var(--di-sunog-tilt)) scaleX(var(--di-sunog-reach, 0.94));
+}
+
+html[data-theme='di-sunog'] .di-sunog-stroke--left {
+  left: calc(var(--di-sunog-len) * -0.02);
+  transform-origin: 0 50%;
+}
+
+html[data-theme='di-sunog'] .di-sunog-stroke--right {
+  right: calc(var(--di-sunog-len) * -0.02);
+  transform-origin: 100% 50%;
+}
+
+html[data-theme='di-sunog'] .di-sunog-stroke--1 {
+  --di-sunog-top: 20%;
+  --di-sunog-len: clamp(300px, 74vw, 1080px);
+  --di-sunog-thick: clamp(36px, 5vw, 84px);
+  --di-sunog-tilt: -1.2deg;
+}
+
+html[data-theme='di-sunog'] .di-sunog-stroke--2 {
+  --di-sunog-top: 58%;
+  --di-sunog-len: clamp(260px, 62vw, 900px);
+  --di-sunog-thick: clamp(30px, 4.2vw, 70px);
+  --di-sunog-tilt: 0.9deg;
+}
+
+html[data-theme='di-sunog'] .di-sunog-stroke--3 {
+  --di-sunog-top: 86%;
+  --di-sunog-len: clamp(220px, 40vw, 560px);
+  --di-sunog-thick: clamp(24px, 3.2vw, 54px);
+  --di-sunog-tilt: -0.4deg;
+}
+
+@media (max-width: 600px) {
+  html[data-theme='di-sunog'] .di-sunog-stroke--3 {
+    display: none;
+  }
+}
+
+/* White at 82% over the .shell text column plus 8px a side: under it a black stroke reads as #D1D1D1, the darkest
+   ground any page text has. Its torn sides (an inline clip-path) stay inside those 8px. */
+html[data-theme='di-sunog'] .di-sunog-vellum {
+  position: absolute;
+  inset: 0 calc(max(0px, (100% - 1200px) / 2) + var(--gutter) - 8px);
+  background: var(--di-sunog-vellum);
+}
+
+/* On a phone the gutters are too narrow for the black: it would show as notches at the screen's edges, so the vellum
+   runs past both edges and every stroke is grey. */
+@media (max-width: 600px) {
+  html[data-theme='di-sunog'] .di-sunog-vellum {
+    inset: 0 -16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'][data-theme='di-sunog'] .di-sunog-stroke,
+  html[data-performance='full'][data-theme='di-sunog'] .di-sunog-band__stroke {
+    will-change: transform;
+  }
+}
+
+/* The hero's two linked phrases: the line under each becomes a short dry stroke (the site's own keyframes still
+   draw it in). */
+html[data-theme='di-sunog'] .hero__door::after {
+  bottom: 0.1em;
+  height: 0.12em;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 30' preserveAspectRatio='none'%3E%3Cpath d='M8 2L23 1L38 1L53 1L68 1L83 2L86 2L86 8L83 7L68 7L53 7L38 7L23 7L8 7ZM86 2L101 2L116 2L131 3L146 3L161 2L176 3L183 4L183 9L176 9L161 8L146 8L131 8L116 8L101 8L86 7ZM183 5L191 6L191 8L183 8ZM5 7L20 6L22 6L22 11L20 11L5 12ZM22 7L37 7L52 7L67 7L82 7L85 7L85 10L82 10L67 10L52 10L37 10L22 10ZM85 7L100 8L115 8L129 8L129 11L115 11L100 11L85 10ZM129 7L144 7L159 7L174 7L187 8L187 13L174 13L159 13L144 13L129 12ZM187 9L201 10L201 13L187 13ZM201 10L212 11L212 14L201 13ZM2 11L17 10L32 10L47 10L62 10L65 10L65 16L62 16L47 16L32 16L17 16L2 15ZM65 11L80 12L95 12L110 12L113 12L113 15L110 15L95 15L80 15L65 15ZM113 11L128 11L143 11L157 11L157 17L143 16L128 16L113 16ZM157 11L172 12L187 12L202 12L207 12L207 17L202 17L187 17L172 17L157 17ZM207 13L222 13L230 13L230 16L222 16L207 16ZM230 13L235 14L235 16L230 16ZM5 14L20 15L26 15L26 20L20 20L5 19ZM26 16L41 16L56 16L71 16L71 16L71 19L71 19L56 19L41 19L26 19ZM71 16L86 16L94 16L94 19L86 19L71 19ZM94 16L109 16L124 16L138 17L138 19L124 19L109 19L94 19ZM138 15L151 16L151 21L138 20ZM151 16L166 16L181 16L196 16L211 17L216 16L216 20L211 20L196 21L181 21L166 21L151 21ZM216 17L230 16L230 19L216 20ZM5 19L20 20L35 20L50 21L60 21L60 24L50 24L35 24L20 23L5 22ZM60 19L75 19L82 19L82 25L75 25L60 25ZM82 19L97 19L112 19L127 19L135 19L135 25L127 24L112 24L97 24L82 25ZM135 19L150 20L165 20L180 20L195 19L204 19L204 23L195 24L180 25L165 26L150 25L135 24ZM10 23L25 23L38 24L38 30L25 29L10 28ZM41 23L56 24L71 24L74 23L74 30L71 30L56 30L41 30ZM77 24L92 23L107 23L120 23L120 28L107 29L92 29L77 30ZM120 23L135 24L150 24L165 24L180 24L181 24L181 29L180 30L165 30L150 29L135 29L120 28ZM181 25L196 24L199 24L199 26L196 27L181 28Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 30' preserveAspectRatio='none'%3E%3Cpath d='M8 2L23 1L38 1L53 1L68 1L83 2L86 2L86 8L83 7L68 7L53 7L38 7L23 7L8 7ZM86 2L101 2L116 2L131 3L146 3L161 2L176 3L183 4L183 9L176 9L161 8L146 8L131 8L116 8L101 8L86 7ZM183 5L191 6L191 8L183 8ZM5 7L20 6L22 6L22 11L20 11L5 12ZM22 7L37 7L52 7L67 7L82 7L85 7L85 10L82 10L67 10L52 10L37 10L22 10ZM85 7L100 8L115 8L129 8L129 11L115 11L100 11L85 10ZM129 7L144 7L159 7L174 7L187 8L187 13L174 13L159 13L144 13L129 12ZM187 9L201 10L201 13L187 13ZM201 10L212 11L212 14L201 13ZM2 11L17 10L32 10L47 10L62 10L65 10L65 16L62 16L47 16L32 16L17 16L2 15ZM65 11L80 12L95 12L110 12L113 12L113 15L110 15L95 15L80 15L65 15ZM113 11L128 11L143 11L157 11L157 17L143 16L128 16L113 16ZM157 11L172 12L187 12L202 12L207 12L207 17L202 17L187 17L172 17L157 17ZM207 13L222 13L230 13L230 16L222 16L207 16ZM230 13L235 14L235 16L230 16ZM5 14L20 15L26 15L26 20L20 20L5 19ZM26 16L41 16L56 16L71 16L71 16L71 19L71 19L56 19L41 19L26 19ZM71 16L86 16L94 16L94 19L86 19L71 19ZM94 16L109 16L124 16L138 17L138 19L124 19L109 19L94 19ZM138 15L151 16L151 21L138 20ZM151 16L166 16L181 16L196 16L211 17L216 16L216 20L211 20L196 21L181 21L166 21L151 21ZM216 17L230 16L230 19L216 20ZM5 19L20 20L35 20L50 21L60 21L60 24L50 24L35 24L20 23L5 22ZM60 19L75 19L82 19L82 25L75 25L60 25ZM82 19L97 19L112 19L127 19L135 19L135 25L127 24L112 24L97 24L82 25ZM135 19L150 20L165 20L180 20L195 19L204 19L204 23L195 24L180 25L165 26L150 25L135 24ZM10 23L25 23L38 24L38 30L25 29L10 28ZM41 23L56 24L71 24L74 23L74 30L71 30L56 30L41 30ZM77 24L92 23L107 23L120 23L120 28L107 29L92 29L77 30ZM120 23L135 24L150 24L165 24L180 24L181 24L181 29L180 30L165 30L150 29L135 29L120 28ZM181 25L196 24L199 24L199 26L196 27L181 28Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+/* The hero record's ring of words sits on black vinyl: the band's grey, not the screen's (11.18:1 on the vinyl). */
+html[data-theme='di-sunog'] .sleeve-art__ring {
+  color: var(--band-muted);
+}
+
+/* ── Side B: the negative, two white strokes in its padding ─────── */
+
+/* --di-sunog-pad is a copy of .band__inner's padding-block. */
+html[data-theme='di-sunog'] .di-sunog-band {
+  --di-sunog-pad: clamp(56px, 8vw, 96px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+html[data-theme='di-sunog'] .di-sunog-band__stroke {
+  position: absolute;
+  overflow: visible;
+  fill: var(--di-sunog-paper);
+  transform: scaleX(var(--di-sunog-reach, 0.94));
+}
+
+/* 0.46 x the padding thick, centred half the padding below the band's top edge. */
+html[data-theme='di-sunog'] .di-sunog-band__stroke--top {
+  top: calc(var(--di-sunog-pad) * 0.0577);
+  left: calc(clamp(280px, 82%, 1200px) * -0.02);
+  width: clamp(280px, 82%, 1200px);
+  height: calc(var(--di-sunog-pad) * 0.8846);
+  transform-origin: 0 50%;
+}
+
+/* 0.4 x the padding thick, centred half the padding above the bottom edge, its head at the right. */
+html[data-theme='di-sunog'] .di-sunog-band__stroke--bottom {
+  bottom: calc(var(--di-sunog-pad) * 0.1154);
+  right: calc(clamp(240px, 58%, 820px) * -0.02);
+  width: clamp(240px, 58%, 820px);
+  height: calc(var(--di-sunog-pad) * 0.7692);
+  transform-origin: 100% 50%;
+}
+
+/* ── Deck: the brushed ring round the platter ───────────────────── */
+
+html[data-theme='di-sunog'] .di-sunog-ring {
+  position: absolute;
+  inset: 0;
+  transform-origin: 45% 53%;
+}
+
+html[data-theme='di-sunog'] .di-sunog-ring__trace,
+html[data-theme='di-sunog'] .di-sunog-ring__ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-theme='di-sunog'] .di-sunog-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--di-sunog-paper);
+}
+
+html[data-theme='di-sunog'] .di-sunog-ring__trace {
+  opacity: 0.28;
+}
+
+/* Before the paint-in, on the full profile only: lite and reduced motion show the ring painted. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'][data-theme='di-sunog'] .di-sunog-ring:not(.di-sunog-painted) .di-sunog-ring__ink {
+    opacity: 0;
+  }
+}
+
+/* The sweep: a wedge from the platter's centre opening clockwise from 12 o'clock. Its octagon's inner radius is
+   59%, clear of the ring even at the breath's widest. */
+html[data-theme='di-sunog'] .di-sunog-ring.di-sunog-painting .di-sunog-ring__ink {
+  --di-sunog-sweep: calc(var(--di-sunog-paint, 1) * 360deg);
+  clip-path: polygon(
+    45% 53%,
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 0deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 0deg))),
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 45deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 45deg))),
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 90deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 90deg))),
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 135deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 135deg))),
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 180deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 180deg))),
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 225deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 225deg))),
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 270deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 270deg))),
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 315deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 315deg))),
+    calc(45% + 64% * sin(min(var(--di-sunog-sweep), 360deg))) calc(53% - 64% * cos(min(var(--di-sunog-sweep), 360deg)))
+  );
+}
+
+/* ── The loudness trace on the white screen slip ────────────────── */
+
+/* Played: wet ink, a bold black line over a grey wash. */
+html[data-theme='di-sunog'] .sparkline__layer--played .sparkline__stop--top {
+  stop-opacity: 0.55;
+}
+
+html[data-theme='di-sunog'] .sparkline__layer--played .sparkline__stop--bottom {
+  stop-opacity: 0.08;
+}
+
+html[data-theme='di-sunog'] .sparkline__layer--played .sparkline__line {
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Not yet played: a dry stroke that skips. At 0.8 the grey line reads as #777777 (4.48:1 on white). */
+html[data-theme='di-sunog'] .sparkline__layer--rest .sparkline__stop--top {
+  stop-opacity: 0.1;
+}
+
+html[data-theme='di-sunog'] .sparkline__layer--rest .sparkline__stop--bottom {
+  stop-opacity: 0.02;
+}
+
+html[data-theme='di-sunog'] .sparkline__layer--rest .sparkline__line {
+  stroke-opacity: 0.8;
+  stroke-dasharray: 9 3 3 2 14 3;
+}
+
+html[data-theme='di-sunog'] .sparkline__crosshair {
+  stroke-dasharray: 3 3;
 }
