@@ -1,0 +1,80 @@
+/* Write This Down: black and gold (the look from before the theme folders).
+   Loaded with theme-hip-hop-mix.js only when the record is picked. Every rule is scoped to html[data-theme='hip-hop-mix'], so the
+   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+
+html[data-theme='hip-hop-mix'] {
+  color-scheme: dark;
+
+  --bg: #0A0A0A;
+  --surface: #161616;
+  --field: #0F0F0F;
+  --ink: #F6F1E7;
+  --text: #E2DDD2;
+  --muted: #BDB8AE;
+  --line: rgba(246, 241, 231, 0.16);
+  --line-strong: rgba(246, 241, 231, 0.36);
+
+  --accent: #D4AF37;
+  --accent-fill: #D4AF37;
+  --on-accent: #0A0A0A;
+  --btn-bg: #D4AF37;
+  --btn-text: #0A0A0A;
+  --focus: #D4AF37;
+  --shadow: rgba(0, 0, 0, 0.5);
+
+  --head-font: 'Archivo Black', Impact, 'Arial Black', sans-serif;
+  --head-weight: 400;
+  --head-weight-sub: 400;
+  --head-tracking: -0.02em;
+  --head-leading: 1.02;
+
+  --panel-a: #1C1C1C;
+  --panel-b: #000000;
+  --panel-c: #1C1C1C;
+  --thumb-bg: #1C1C1C;
+  --device: #000000;
+  --img-filter: grayscale(1) contrast(1.06);
+
+  --vinyl-a: #050505;
+  --vinyl-b: #303030;
+  --label: #D4AF37;
+  --label-ink: #0A0A0A;
+
+  --band-bg: #050505;
+  --band-ink: #F6F1E7;
+  --band-muted: #BDB8AE;
+  --band-accent: #D4AF37;
+  --band-line: rgba(246, 241, 231, 0.28);
+
+  --plinth: #1A1A1A;
+  --plinth-edge: rgba(246, 241, 231, 0.16);
+  --plinth-ink: #F6F1E7;
+  --plinth-muted: #BDB8AE;
+  --plinth-accent: #D4AF37;
+  --plinth-line: rgba(246, 241, 231, 0.28);
+
+  --deck-accent: #D4AF37;
+  --deck-on-accent: #0A0A0A;
+  --screen-bg: #000000;
+  --screen-ink: #F6F1E7;
+  --screen-muted: #BDB8AE;
+  --screen-accent: #D4AF37;
+
+  --spin: 1.5s;
+  --ease: cubic-bezier(0.7, 0, 0.2, 1);
+  --reveal-shift: 10px;
+  --reveal-time: 0.35s;
+}
+
+/* The page background, as before: the theme's own --bg. */
+html[data-theme='hip-hop-mix'] .hip-hop-mix-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+/* This record's display face is far wider than the others' and would break
+   the titles into more lines than a phone's card holds. */
+html[data-theme='hip-hop-mix'] .sleeve-art__sides--blocks .sleeve-art__title {
+  font-size: clamp(8px, 4.1cqi, 14px);
+}

@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
 import useVinylPlayer from '../hooks/useVinylPlayer'
 import { RECORDS } from '../data/records'
-import { useTheme } from '../theme/ThemeContext'
+import { useThemeActions } from '../theme/ThemeContext'
 import { trackEvent } from '../utils/analytics'
+import { PlayerClockContext } from './playerClock'
 
 const PlayerContext = createContext(null)
 
@@ -24,7 +25,7 @@ export function usePlayer() {
 }
 
 export function PlayerProvider({ children }) {
-  const { setThemeSource } = useTheme()
+  const { setThemeSource } = useThemeActions()
   const player = useVinylPlayer()
   const {
     activeSong,
@@ -35,6 +36,8 @@ export function PlayerProvider({ children }) {
     unloadRecord,
     pausePlayback,
     playLoadedRecord,
+    readTime,
+    readDuration,
   } = player
 
   const cueRecord = useCallback((record) => {
@@ -67,11 +70,14 @@ export function PlayerProvider({ children }) {
     pausePlayback()
   }, [isPlaying, loadedRecord, pausePlayback])
 
+  // The record Next would load: the one after the record on the deck, or the
+  // first. Controls that load it mark it for theme prefetching.
+  const currentId = loadedRecord?.id ?? activeSong?.id ?? null
+  const nextRecord = RECORDS[(RECORDS.findIndex((record) => record.id === currentId) + 1) % RECORDS.length]
+
   const next = useCallback(() => {
-    const currentId = loadedRecord?.id ?? activeSong?.id ?? null
-    const currentIndex = RECORDS.findIndex((record) => record.id === currentId)
-    cueRecord(RECORDS[(currentIndex + 1) % RECORDS.length])
-  }, [activeSong, cueRecord, loadedRecord])
+    cueRecord(nextRecord)
+  }, [cueRecord, nextRecord])
 
   const eject = useCallback(() => {
     unloadRecord()
@@ -85,19 +91,35 @@ export function PlayerProvider({ children }) {
     })
   }, [activeSong, isPlaying, loadedRecord, setThemeSource])
 
+  /* Theme CSS can rest its art while the record is paused: html[data-playing]. */
+  useEffect(() => {
+    document.documentElement.dataset.playing = isPlaying ? 'true' : 'false'
+  }, [isPlaying])
+
+  const recordId = loadedRecord?.id ?? null
+  const clock = useMemo(() => ({
+    recordId,
+    isPlaying,
+    readTime,
+    readDuration,
+  }), [recordId, isPlaying, readTime, readDuration])
+
   const value = useMemo(() => ({
     ...player,
     records: RECORDS,
+    nextRecord,
     cueRecord,
     play,
     pause,
     next,
     eject,
-  }), [player, cueRecord, play, pause, next, eject])
+  }), [player, nextRecord, cueRecord, play, pause, next, eject])
 
   return (
-    <PlayerContext.Provider value={value}>
-      {children}
-    </PlayerContext.Provider>
+    <PlayerClockContext.Provider value={clock}>
+      <PlayerContext.Provider value={value}>
+        {children}
+      </PlayerContext.Provider>
+    </PlayerClockContext.Provider>
   )
 }

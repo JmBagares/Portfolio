@@ -17,6 +17,7 @@ function CrateRecord({ record, isLoaded, onCue }) {
             : `Load ${record.title} by ${record.artist}`
         }
         aria-pressed={isLoaded}
+        data-theme-prefetch={record.id}
         onClick={() => {
           if (!isLoaded) {
             onCue(record)
@@ -34,10 +35,19 @@ function CrateRecord({ record, isLoaded, onCue }) {
   )
 }
 
+/* The applied theme's name. Only the pill reads the theme, so a theme change,
+   which commits inside the theme wave, does not re-render the whole sheet. */
+function ThemePill() {
+  const { theme } = useTheme()
+
+  return <span className="pill mono">{`Theme / ${theme.name}`}</span>
+}
+
 /* Mounted the first time the sheet opens, so the player is read only then. */
 function CrateBody() {
   const {
     records,
+    nextRecord,
     loadedRecord,
     isPlaying,
     isLoading,
@@ -48,7 +58,6 @@ function CrateBody() {
     next,
     eject,
   } = usePlayer()
-  const { theme } = useTheme()
   const playButtonRef = useRef(null)
 
   return (
@@ -86,11 +95,20 @@ function CrateBody() {
           type="button"
           className="btn btn--primary"
           aria-disabled={!isPlaying && isLoading}
+          data-theme-prefetch={loadedRecord ? undefined : records[0].id}
           onClick={isPlaying ? pause : play}
         >
           {isPlaying ? 'Pause' : 'Play'}
         </button>
-        <button type="button" className="btn btn--outline" aria-label="Next record" onClick={next}>Next</button>
+        <button
+          type="button"
+          className="btn btn--outline"
+          aria-label="Next record"
+          data-theme-prefetch={nextRecord.id}
+          onClick={next}
+        >
+          Next
+        </button>
         {loadedRecord ? (
           <button
             type="button"
@@ -107,7 +125,7 @@ function CrateBody() {
       </div>
 
       <div className="crate-sheet__foot">
-        <span className="pill mono">{`Theme / ${theme.name}`}</span>
+        <ThemePill />
         <a
           href="#records"
           className="text-link"

@@ -1,9 +1,10 @@
 import { memo, useCallback, useId, useRef, useState } from 'react'
-import { AreaSparkline } from '../vendor/bklit/AreaSparkline'
+import { Sparkline } from '../vendor/bklit/Sparkline'
 import useSparklineWidth from '../vendor/bklit/useSparklineWidth'
 import { SlidingDigit, SlidingNumber } from '../vendor/motion-primitives/SlidingNumber'
 import { LEVELS } from '../data/levels'
 import { usePlayer } from '../player/PlayerContext'
+import { useThemeState } from '../theme/ThemeContext'
 import useDecorativeMotion from '../hooks/useDecorativeMotion'
 import { hasFinePointer, readTime } from '../performance/motionTier'
 
@@ -83,13 +84,16 @@ export function TapePercent({ value, className }) {
 }
 
 /**
- * The loaded record's measured loudness as an area trace, and the control
- * that seeks in it: press to drop the needle there, drag to scrub, or use
- * the arrow, Page and Home/End keys. The times under it are part of it, so
- * they can follow a scrub before the record is moved.
+ * The loaded record's measured loudness as a trace, and the control that
+ * seeks in it: press to drop the needle there, drag to scrub, or use the
+ * arrow, Page and Home/End keys. The times under it are part of it, so they
+ * can follow a scrub before the record is moved. The applied theme picks how
+ * the trace is drawn (its manifest's levels.variant); a new style replaces
+ * the old one under it while the old one fades out, timed by --t-open.
  */
 export default function LevelTrace() {
   const { loadedRecord, progress, currentTime, duration, seek } = usePlayer()
+  const { applied } = useThemeState()
   const plotRef = useRef(null)
   const gestureRef = useRef(null)
   const { width, height } = useSparklineWidth(plotRef)
@@ -97,6 +101,12 @@ export default function LevelTrace() {
   const idPrefix = useId()
   const [scrub, setScrub] = useState(null)
   const [hover, setHover] = useState(null)
+  const variant = applied.manifest.levels?.variant ?? 'area'
+  const [styles, setStyles] = useState({ variant, leaving: null, changes: 0 })
+
+  if (styles.variant !== variant) {
+    setStyles({ variant, leaving: styles.variant, changes: styles.changes + 1 })
+  }
 
   const hasDuration = Number.isFinite(duration) && duration > 0
   const enabled = Boolean(loadedRecord) && hasDuration
@@ -238,7 +248,9 @@ export default function LevelTrace() {
         }}
         onKeyDown={handleKeyDown}
       >
-        <AreaSparkline
+        <Sparkline
+          key={styles.variant}
+          variant={styles.variant}
           className="levels__trace"
           data={points}
           width={width}
@@ -249,8 +261,28 @@ export default function LevelTrace() {
           hoverX={hoverX}
           springHover={decorative}
           getTransition={morphTiming}
-          idPrefix={idPrefix}
+          idPrefix={`${idPrefix}-${styles.variant}`}
         />
+        {styles.leaving ? (
+          <Sparkline
+            key={`leaving-${styles.changes}`}
+            variant={styles.leaving}
+            className="levels__trace levels__trace--leaving"
+            data={points}
+            width={width}
+            height={height}
+            yDomain={Y_DOMAIN}
+            padding={PADDING}
+            played={enabled ? shownShare : 0}
+            getTransition={morphTiming}
+            idPrefix={`${idPrefix}-leaving-${styles.changes}`}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget) {
+                setStyles((current) => ({ ...current, leaving: null }))
+              }
+            }}
+          />
+        ) : null}
         {enabled ? (
           <span className="levels__head" style={{ transform: `translateX(${playX.toFixed(2)}px)` }} aria-hidden="true" />
         ) : null}

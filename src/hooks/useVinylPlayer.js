@@ -380,6 +380,18 @@ export default function useVinylPlayer() {
     setProgress(nextTime / durationValue)
   }, [])
 
+  // The audio's own time and length, read when called. Stable, so theme art
+  // can follow the music in its own animation frame without re-rendering.
+  const readTime = useCallback(() => {
+    const audio = audioRef.current
+    return audio && Number.isFinite(audio.currentTime) ? audio.currentTime : 0
+  }, [])
+
+  const readDuration = useCallback(() => {
+    const audio = audioRef.current
+    return audio && Number.isFinite(audio.duration) ? audio.duration : 0
+  }, [])
+
   useEffect(() => (
     () => {
       cleanupAudio()
@@ -429,5 +441,7 @@ export default function useVinylPlayer() {
     finishPlatterDrag,
     playLoadedRecord,
     seek,
+    readTime,
+    readDuration,
   }
 }

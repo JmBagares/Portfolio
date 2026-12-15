@@ -1,16 +1,26 @@
 import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import { useTheme } from '../theme/ThemeContext'
+import ThemeBandLayer from '../theme/ThemeBandLayer'
+import ThemeSlot from '../theme/ThemeSlot'
 import VinylPlayer from './VinylPlayer'
 
-export default function TurntableSection() {
+/* The applied theme's name. Only the pill reads the theme, so a theme change,
+   which commits inside the theme wave, does not re-render the turntable. */
+function ThemePill() {
   const { theme } = useTheme()
 
+  return <span className="pill mono">{`Theme / ${theme.name}`}</span>
+}
+
+export default function TurntableSection() {
   return (
     <section id="records" className="band" aria-labelledby="records-title">
+      <ThemeBandLayer />
       <div className="band__inner shell">
         <div className="band__header">
           <div className="section-title">
+            <ThemeSlot name="bandTitle" />
             <p className="eyebrow mono">Side B</p>
             <h2 id="records-title" className="display h2">Pick a record. Restyle the site.</h2>
           </div>
@@ -19,7 +29,7 @@ export default function TurntableSection() {
               Drag a record onto the platter, or tap a sleeve to load it. Each one changes the
               palette, type and motion.
             </p>
-            <span className="pill mono">{`Theme / ${theme.name}`}</span>
+            <ThemePill />
           </div>
         </div>
 

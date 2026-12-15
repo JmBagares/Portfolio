@@ -1,0 +1,75 @@
+/* Placeholder theme from the scaffold: the default tokens with this record's accent, and a one-gradient
+   background. The theme's builder replaces it.
+   Loaded with theme-corduroy-dreams.js only when the record is picked. Every rule is scoped to html[data-theme='corduroy-dreams'], so the
+   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+
+html[data-theme='corduroy-dreams'] {
+  color-scheme: light;
+
+  --bg: #F4F1EA;
+  --surface: #FFFDF8;
+  --field: #FFFFFF;
+  --ink: #170C79;
+  --text: #2A2550;
+  --muted: #5F5A82;
+  --line: rgba(23, 12, 121, 0.18);
+  --line-strong: rgba(23, 12, 121, 0.35);
+
+  --accent: #8F3D1C;
+  --accent-fill: #8F3D1C;
+  --on-accent: #FFFFFF;
+  --btn-bg: #8F3D1C;
+  --btn-text: #FFFFFF;
+  --focus: #8F3D1C;
+  --shadow: rgba(23, 12, 121, 0.16);
+
+  --head-font: 'Bricolage Grotesque', 'Bricolage Fallback', 'Arial Narrow', Arial, sans-serif;
+  --head-weight: 800;
+  --head-weight-sub: 700;
+  --head-tracking: -0.035em;
+  --head-leading: 0.97;
+
+  --panel-a: #DDE2F6;
+  --panel-b: #0F1529;
+  --panel-c: #EADFC9;
+  --thumb-bg: #E7E3DA;
+  --device: #14122B;
+  --img-filter: none;
+
+  --vinyl-a: #14122B;
+  --vinyl-b: #25224C;
+  --label: #E3A535;
+  --label-ink: #3A2418;
+
+  --band-bg: #3A2418;
+  --band-ink: #F4F1EA;
+  --band-muted: #C9C3EA;
+  --band-accent: #F2C25B;
+  --band-line: rgba(244, 241, 234, 0.3);
+
+  --plinth: #F4F1EA;
+  --plinth-edge: #F4F1EA;
+  --plinth-ink: #170C79;
+  --plinth-muted: #5F5A82;
+  --plinth-accent: #8F3D1C;
+  --plinth-line: rgba(23, 12, 121, 0.28);
+
+  --deck-accent: #8F3D1C;
+  --deck-on-accent: #FFFFFF;
+  --screen-bg: #14122B;
+  --screen-ink: #F4F1EA;
+  --screen-muted: #B9B5D6;
+  --screen-accent: #F2C25B;
+
+  --spin: 1.8s;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --reveal-shift: 18px;
+  --reveal-time: 0.6s;
+}
+
+/* The page background: one static gradient from the page colour. */
+html[data-theme='corduroy-dreams'] .corduroy-dreams-backdrop {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(165deg, var(--bg) 15%, #E9ECDA 100%);
+}

@@ -1,13 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import themes, { THEME_DEFAULT } from './themeConfig'
+import { flushSync } from 'react-dom'
+import themes, { THEME_DEFAULT } from './themeConfig.js'
+import { prefetchTheme, prepareTheme } from './loadTheme.js'
 
-const ThemeContext = createContext(null)
-
-const THEME_FONT_STYLESHEETS = {
-  happiness: 'https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap',
-  'missin-you-crazy': 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap',
-  'hip-hop-mix': 'https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap',
-}
+const ThemeStateContext = createContext(null)
+const ThemeActionsContext = createContext(null)
 
 // How long a press or drop still counts as what caused a theme change.
 const WAVE_POINT_MAX_AGE = 1000
@@ -16,182 +13,324 @@ const WAVE_POINT_MAX_AGE = 1000
 // bars, so the wave grows this much further than the window's corners.
 const WAVE_MARGIN = 64
 
+// A theme that took longer than this to arrive cross-fades in instead: by then
+// the visitor no longer links the change to their tap.
+const FADE_AFTER = 8000
+
+// A finger that moved further than this between down and up was scrolling.
+const TAP_SLOP = 10
+
+const DEFAULT_APPLIED = { id: THEME_DEFAULT, manifest: themes[THEME_DEFAULT], Backdrop: null, BandLayer: null, slots: null }
+
 /**
- * Where the theme wave starts and how far it grows, in px: from the point
- * just pressed or dropped on, else the middle of the control that has focus
- * (a sleeve chosen with the keyboard), else the middle of the window.
- *
+ * Where the theme wave will start, read when the theme is asked for: the
+ * point just pressed or dropped on, else the middle of the control that has
+ * focus (a sleeve chosen with the keyboard), else the middle of the window.
+ */
+function readWavePoint(lastPoint) {
+  if (lastPoint && performance.now() - lastPoint.time < WAVE_POINT_MAX_AGE) {
+    return { x: lastPoint.x, y: lastPoint.y }
+  }
+
+  const focused = document.activeElement
+
+  if (focused && focused !== document.body) {
+    const rect = focused.getBoundingClientRect()
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+  }
+
+  return { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+}
+
+/**
  * The point is kept inside the window and the radius ends at the farthest
  * corner, so the circle is still spreading across the window for the whole
  * of the wave. A fixed, larger radius would cover the window long before the
  * wave ends, and the page takes no input until it does.
  */
-function readWave(lastPoint) {
+function setWaveVars(root, point) {
   const width = window.innerWidth
   const height = window.innerHeight
-  const focused = document.activeElement
-  let point = { x: width / 2, y: height / 2 }
-
-  if (lastPoint && performance.now() - lastPoint.time < WAVE_POINT_MAX_AGE) {
-    point = lastPoint
-  } else if (focused && focused !== document.body) {
-    const rect = focused.getBoundingClientRect()
-    point = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-  }
-
   const x = Math.round(Math.min(Math.max(point.x, 0), width))
   const y = Math.round(Math.min(Math.max(point.y, 0), height))
-  const toFarthestCorner = Math.hypot(Math.max(x, width - x), Math.max(y, height - y))
+  const radius = Math.ceil(Math.hypot(Math.max(x, width - x), Math.max(y, height - y))) + WAVE_MARGIN
 
-  return { x, y, radius: Math.ceil(toFarthestCorner) + WAVE_MARGIN }
+  root.style.setProperty('--wave-x', `${x}px`)
+  root.style.setProperty('--wave-y', `${y}px`)
+  root.style.setProperty('--wave-r', `${radius}px`)
+}
+
+function canTransition() {
+  return typeof document.startViewTransition === 'function'
+    && !document.hidden
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/* Browsers without native scroll anchoring (Safari): the headings of the new
+   theme may be taller or shorter, so the content under the header is kept in
+   place by hand. */
+function readScrollAnchor() {
+  if (CSS.supports?.('overflow-anchor', 'auto')) {
+    return null
+  }
+
+  const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0
+  const element = document.elementFromPoint(window.innerWidth / 2, Math.min(headerBottom + 1, window.innerHeight - 1))
+  return element ? { element, top: element.getBoundingClientRect().top } : null
+}
+
+function restoreScrollAnchor(anchor) {
+  if (!anchor?.element.isConnected) {
+    return
+  }
+
+  const delta = anchor.element.getBoundingClientRect().top - anchor.top
+
+  if (Math.abs(delta) >= 1) {
+    // Instant: the page scrolls smoothly outside reduced motion.
+    window.scrollBy({ top: delta, behavior: 'instant' })
+  }
+}
+
+/**
+ * The applied theme and its phase: { applied: { id, manifest, Backdrop,
+ * BandLayer, slots }, phase: 'entering' | 'settled' }. `applied` is the
+ * default on the server and in the first browser render.
+ */
+// Contexts and provider intentionally share a module so consumers import one public theme API.
+// eslint-disable-next-line react-refresh/only-export-components
+export function useThemeState() {
+  const context = useContext(ThemeStateContext)
+  if (!context) throw new Error('useThemeState must be used inside <ThemeProvider>')
+  return context
+}
+
+/** { setThemeSource }, stable for the life of the page. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useThemeActions() {
+  const context = useContext(ThemeActionsContext)
+  if (!context) throw new Error('useThemeActions must be used inside <ThemeProvider>')
+  return context
 }
 
 /**
  * Read the current theme from context.
  * Returns { themeId, theme, setThemeSource }
- *   themeId        – string key in themeConfig (e.g. 'happiness')
- *   theme          – the full config object for the active theme
- *   setThemeSource – call with { songId } to trigger theme changes
+ *   themeId        – the applied theme's id (e.g. 'happiness')
+ *   theme          – the applied theme's manifest (src/theme/themeConfig.js)
+ *   setThemeSource – call with { songId } to ask for that record's theme
  */
-// Context and provider intentionally share a module so consumers import one public theme API.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
-  const ctx = useContext(ThemeContext)
-  if (!ctx) throw new Error('useTheme must be used inside <ThemeProvider>')
-  return ctx
+  const { applied } = useThemeState()
+  const { setThemeSource } = useThemeActions()
+  return { themeId: applied.id, theme: applied.manifest, setThemeSource }
 }
 
+/**
+ * Applies the theme of the record on the deck. A request first loads the
+ * theme (its code with its CSS, and its font up to a short wait); then the
+ * theme wave starts, and inside its callback data-theme flips and React
+ * commits the new pills, background and band art at once. The wave's old
+ * picture is entirely the old theme and its new picture entirely the new one.
+ */
 export function ThemeProvider({ children }) {
-  const [themeId, setThemeId] = useState(THEME_DEFAULT)
-  const prevBodyClass = useRef('')
-  const appliedKeys = useRef([])
-  const hasAppliedTheme = useRef(false)
+  const [applied, setApplied] = useState(DEFAULT_APPLIED)
+  const [phase, setPhase] = useState('settled')
+  // The theme most recently asked for, and a token that drops older requests.
+  const request = useRef({ id: THEME_DEFAULT, token: 0 })
+  // The theme of the latest commit (it may still be waiting for its wave).
+  const committedId = useRef(THEME_DEFAULT)
+  const commits = useRef(0)
   const lastPoint = useRef(null)
 
-  /* Derive the resolved theme object, always a valid object */
-  const theme = useMemo(() => themes[themeId] || themes[THEME_DEFAULT], [themeId])
+  const commitTheme = useCallback((loaded, wanted) => {
+    const root = document.documentElement
+    commits.current += 1
+    const commit = commits.current
+    committedId.current = loaded.id
 
-  /**
-   * Called by the player to signal a theme change.
-   * If songId maps to a known theme, activate it. Otherwise revert to default.
-   */
-  const setThemeSource = useCallback(({ songId }) => {
-    if (songId && themes[songId]) {
-      setThemeId(songId)
-    } else {
-      setThemeId(THEME_DEFAULT)
+    const run = () => {
+      const anchor = readScrollAnchor()
+      // Work React still has pending (the deck's clock ticks four times a
+      // second) commits first, under the old theme. Committed with the theme,
+      // after data-theme flips, a style read in it (the deck reads its tokens)
+      // would make the browser restyle the whole page inside this callback.
+      flushSync(() => {
+        setPhase('entering')
+      })
+      // Before React commits: a background that reads the tokens in a layout
+      // effect (a canvas, say) then sees the new theme's values.
+      root.dataset.theme = loaded.id
+      root.dataset.themePhase = 'entering'
+      // A newer pick may already be loading; its cue stays.
+      if (root.dataset.themePending === loaded.id) {
+        delete root.dataset.themePending
+      }
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', loaded.manifest.themeColor)
+      flushSync(() => {
+        setApplied(loaded)
+      })
+      restoreScrollAnchor(anchor)
     }
-  }, [])
 
-  /* Remember where the visitor last pressed or dropped something. Whatever
-     changes the theme (a sleeve, a console button, the now-playing bar, a
-     record dropped on the platter) then needs no code of its own for the
-     wave to start under the pointer. */
-  useEffect(() => {
-    const rememberPoint = (event) => {
-      lastPoint.current = { x: event.clientX, y: event.clientY, time: performance.now() }
-    }
-
-    document.addEventListener('pointerdown', rememberPoint, { capture: true, passive: true })
-    document.addEventListener('drop', rememberPoint, { capture: true })
-
-    return () => {
-      document.removeEventListener('pointerdown', rememberPoint, { capture: true })
-      document.removeEventListener('drop', rememberPoint, { capture: true })
-    }
-  }, [])
-
-  /* Apply the theme's CSS custom properties on <html>. */
-  useEffect(() => {
-    const documentRoot = document.documentElement
-
-    const applyTheme = () => {
-      for (const key of appliedKeys.current) {
-        documentRoot.style.removeProperty(key)
+    // A newer commit may have started meanwhile; only the newest one settles.
+    const settle = () => {
+      if (commit !== commits.current) {
+        return
       }
 
-      const entries = Object.entries(theme.css)
-      for (const [key, value] of entries) {
-        documentRoot.style.setProperty(key, value)
-      }
+      root.dataset.themePhase = 'settled'
+      delete root.dataset.themeTransition
+      root.style.removeProperty('--wave-x')
+      root.style.removeProperty('--wave-y')
+      root.style.removeProperty('--wave-r')
+      setPhase('settled')
+    }
 
-      appliedKeys.current = entries.map(([key]) => key)
-      documentRoot.dataset.theme = themeId
-
-      const themeColorMeta = document.querySelector('meta[name="theme-color"]')
-      if (themeColorMeta && theme.themeColor) {
-        themeColorMeta.setAttribute('content', theme.themeColor)
-      }
+    // Reduced motion, a hidden tab or no View Transitions: the theme switches at once.
+    if (!canTransition()) {
+      run()
+      settle()
+      return
     }
 
     // Where the browser can, the new theme spreads in a circle from the point
     // touched (a plain cross-fade on the lite profile; see "Theme wave" in
-    // index.css). Otherwise it switches at once.
-    const isFirstRun = !hasAppliedTheme.current
-    hasAppliedTheme.current = true
-    const canTransition = !isFirstRun
-      && typeof document.startViewTransition === 'function'
-      && !document.hidden
-      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // index.css).
+    setWaveVars(root, wanted.point)
+    root.dataset.themeTransition = performance.now() - wanted.requestedAt > FADE_AFTER ? 'fade' : 'wave'
 
-    if (!canTransition) {
-      applyTheme()
+    try {
+      const transition = document.startViewTransition(run)
+      transition.ready.catch(() => {})
+      transition.finished.then(settle, settle)
+    } catch {
+      run()
+      settle()
+    }
+  }, [])
+
+  /**
+   * Called by the player to signal a theme change. If songId maps to a known
+   * theme, that theme is loaded and applied. Otherwise the default returns.
+   */
+  const setThemeSource = useCallback(({ songId }) => {
+    const id = songId && songId !== THEME_DEFAULT && themes[songId] ? songId : THEME_DEFAULT
+
+    if (id === request.current.id) {
       return
     }
 
-    const wave = readWave(lastPoint.current)
-    documentRoot.style.setProperty('--wave-x', `${wave.x}px`)
-    documentRoot.style.setProperty('--wave-y', `${wave.y}px`)
-    documentRoot.style.setProperty('--wave-r', `${wave.radius}px`)
+    const root = document.documentElement
+    const token = request.current.token + 1
 
-    try {
-      const transition = document.startViewTransition(applyTheme)
-      transition.ready?.catch(() => {})
-      transition.finished?.catch(() => {})
-    } catch {
-      applyTheme()
+    // Back to the theme already applied while another was loading: that one is dropped.
+    if (id === committedId.current) {
+      request.current = { id, token }
+      delete root.dataset.themePending
+      return
     }
-  }, [theme, themeId])
 
-  /* Theme-only webfonts are fetched after a visitor chooses that theme. */
+    const wanted = { id, token, point: readWavePoint(lastPoint.current), requestedAt: performance.now() }
+    request.current = wanted
+
+    if (id === THEME_DEFAULT) {
+      delete root.dataset.themePending
+    } else {
+      root.dataset.themePending = id
+    }
+
+    prepareTheme(id, root.dataset.performance === 'lite' ? 'lite' : 'full').then(
+      (loaded) => {
+        if (request.current.token === token) {
+          commitTheme(loaded, wanted)
+        }
+      },
+      () => {
+        // Offline, or a deploy changed the files: the page stays as it is, and
+        // the next pick of the record tries again.
+        if (request.current.token === token) {
+          delete root.dataset.themePending
+          request.current = { id: committedId.current, token }
+        }
+      },
+    )
+  }, [commitTheme])
+
+  /* Remember where the visitor last pressed or dropped something, so whatever
+     changes the theme (a sleeve, a console button, the now-playing bar, a
+     record dropped on the platter) needs no code of its own for the wave to
+     start under the pointer. And start loading a theme as soon as the gesture
+     that may pick it begins: a press with a mouse or pen (a drag to the
+     platter then has the whole drag), a tap of a finger that did not scroll,
+     or Enter or Space on the control. */
   useEffect(() => {
-    const href = THEME_FONT_STYLESHEETS[themeId]
-    if (!href) return
+    let touch = null
 
-    const linkId = `theme-font-${themeId}`
-    if (document.getElementById(linkId)) return
+    const prefetchFrom = (target) => {
+      const control = target instanceof Element ? target.closest('[data-theme-prefetch]') : null
+      const id = control?.getAttribute('data-theme-prefetch')
 
-    const link = document.createElement('link')
-    link.id = linkId
-    link.rel = 'stylesheet'
-    link.href = href
-    document.head.appendChild(link)
-  }, [themeId])
-
-  /* Apply body class for per-theme global selectors. */
-  useEffect(() => {
-    const body = document.body
-
-    if (prevBodyClass.current) {
-      body.classList.remove(prevBodyClass.current)
+      if (id) {
+        prefetchTheme(id)
+      }
     }
 
-    if (theme.bodyClass) {
-      body.classList.add(theme.bodyClass)
+    const handlePointerDown = (event) => {
+      lastPoint.current = { x: event.clientX, y: event.clientY, time: performance.now() }
+
+      if (event.pointerType === 'touch') {
+        touch = { id: event.pointerId, x: event.clientX, y: event.clientY }
+      } else {
+        prefetchFrom(event.target)
+      }
     }
 
-    prevBodyClass.current = theme.bodyClass
-  }, [theme])
+    const handlePointerUp = (event) => {
+      if (!touch || touch.id !== event.pointerId) {
+        return
+      }
 
-  const value = useMemo(() => ({
-    themeId,
-    theme,
-    setThemeSource,
-  }), [themeId, theme, setThemeSource])
+      const moved = Math.hypot(event.clientX - touch.x, event.clientY - touch.y)
+      touch = null
+
+      if (moved < TAP_SLOP) {
+        prefetchFrom(event.target)
+      }
+    }
+
+    const handleDrop = (event) => {
+      lastPoint.current = { x: event.clientX, y: event.clientY, time: performance.now() }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        prefetchFrom(event.target)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown, { capture: true, passive: true })
+    document.addEventListener('pointerup', handlePointerUp, { capture: true, passive: true })
+    document.addEventListener('drop', handleDrop, { capture: true })
+    document.addEventListener('keydown', handleKeyDown, { capture: true })
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, { capture: true })
+      document.removeEventListener('pointerup', handlePointerUp, { capture: true })
+      document.removeEventListener('drop', handleDrop, { capture: true })
+      document.removeEventListener('keydown', handleKeyDown, { capture: true })
+    }
+  }, [])
+
+  const state = useMemo(() => ({ applied, phase }), [applied, phase])
+  const actions = useMemo(() => ({ setThemeSource }), [setThemeSource])
 
   return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeActionsContext.Provider value={actions}>
+      <ThemeStateContext.Provider value={state}>
+        {children}
+      </ThemeStateContext.Provider>
+    </ThemeActionsContext.Provider>
   )
 }

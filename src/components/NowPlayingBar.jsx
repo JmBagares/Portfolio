@@ -7,6 +7,7 @@ import { usePlayer } from '../player/PlayerContext'
 export default function NowPlayingBar() {
   const {
     loadedRecord,
+    nextRecord,
     isPlaying,
     isLoading,
     progress,
@@ -60,7 +61,7 @@ export default function NowPlayingBar() {
             </svg>
           </button>
         )}
-        <button type="button" className="icon-button" aria-label="Next record" onClick={next}>
+        <button type="button" className="icon-button" aria-label="Next record" data-theme-prefetch={nextRecord.id} onClick={next}>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 3.5l6 4.5-6 4.5zM12.5 3.5v9" />
           </svg>

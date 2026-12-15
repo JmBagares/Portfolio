@@ -13,6 +13,7 @@ import CrateSheet from './components/CrateSheet'
 import Lightbox from './components/Lightbox'
 import DeferredSection from './components/DeferredSection'
 import ErrorBoundary from './components/ErrorBoundary'
+import ThemeBackdrop from './theme/ThemeBackdrop'
 import { initJumps } from './navigation/goTo'
 import { initializeAnalytics, initScrollDepthTracking } from './utils/analytics'
 
@@ -33,33 +34,39 @@ export default function App() {
   }, [])
 
   return (
-    <div id="top" className="site">
-      <a className="skip-link" href="#main-content">Skip to main content</a>
-      <NowPlayingBar />
-      <SiteHeader />
+    <>
+      {/* Behind the page: the default theme's background layer (marked
+          data-base-layer, so record themes hide it) comes first, then the
+          applied record theme's background. */}
+      <ThemeBackdrop />
+      <div id="top" className="site">
+        <a className="skip-link" href="#main-content">Skip to main content</a>
+        <NowPlayingBar />
+        <SiteHeader />
 
-      <main id="main-content">
-        <Hero />
-        <SelectedWorks />
-        <Operations />
-        <Experience />
-        <AboutMe />
-        {/* The section spy watches this wrapper: the turntable takes the
-            place of its stand-in, so the section element itself changes. */}
-        <div data-spy="records">
-          <DeferredSection id="records" className="deferred-section--records" preloadDistance={900}>
-            <ErrorBoundary>
-              <TurntableSection />
-            </ErrorBoundary>
-          </DeferredSection>
-        </div>
-        <Contact />
-      </main>
+        <main id="main-content">
+          <Hero />
+          <SelectedWorks />
+          <Operations />
+          <Experience />
+          <AboutMe />
+          {/* The section spy watches this wrapper: the turntable takes the
+              place of its stand-in, so the section element itself changes. */}
+          <div data-spy="records">
+            <DeferredSection id="records" className="deferred-section--records" preloadDistance={900}>
+              <ErrorBoundary>
+                <TurntableSection />
+              </ErrorBoundary>
+            </DeferredSection>
+          </div>
+          <Contact />
+        </main>
 
-      <SiteFooter />
-      <CrateSheet />
-      <Lightbox />
-      <Analytics />
-    </div>
+        <SiteFooter />
+        <CrateSheet />
+        <Lightbox />
+        <Analytics />
+      </div>
+    </>
   )
 }

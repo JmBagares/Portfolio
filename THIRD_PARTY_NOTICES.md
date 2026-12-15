@@ -2,12 +2,12 @@
 
 Some components in `src/vendor/` are adapted from open-source component libraries. Each file names the component it comes from. Their licences are below.
 
-The npm packages the site depends on (among them `motion`, `animejs`, `d3-shape` and `react-use-measure`) carry their own licences in `node_modules`.
+The npm packages the site depends on (among them `motion`, `animejs` and `d3-shape`) carry their own licences in `node_modules`.
 
 ## Motion Primitives
 
 Source: https://github.com/ibelick/motion-primitives  
-Used in: `src/vendor/motion-primitives/`
+Used in: `src/vendor/motion-primitives/`, `src/theme/themes/*/vendor/`
 
 ```
 MIT License
@@ -36,7 +36,7 @@ SOFTWARE.
 ## Kokonut UI
 
 Source: https://github.com/kokonut-labs/kokonutui  
-Used in: `src/vendor/kokonut/`
+Used in: `src/vendor/kokonut/`, `src/theme/themes/*/vendor/`
 
 ```
 MIT License
@@ -65,7 +65,7 @@ SOFTWARE.
 ## Watermelon UI
 
 Source: https://github.com/WatermelonCorp/watermelon-platform  
-Used in: `src/vendor/watermelon/`
+Used in: `src/vendor/watermelon/`, `src/theme/themes/*/vendor/`
 
 ```
 MIT License
@@ -94,7 +94,7 @@ SOFTWARE.
 ## Bklit UI
 
 Source: https://github.com/bklit/bklit-ui  
-Used in: `src/vendor/bklit/`
+Used in: `src/vendor/bklit/`, `src/theme/themes/*/vendor/`
 
 ```
 MIT License

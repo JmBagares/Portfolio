@@ -1,0 +1,74 @@
+/* Nobody Knows: midnight navy and rose (the look from before the theme folders).
+   Loaded with theme-missin-you-crazy.js only when the record is picked. Every rule is scoped to html[data-theme='missin-you-crazy'], so the
+   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+
+html[data-theme='missin-you-crazy'] {
+  color-scheme: dark;
+
+  --bg: #1A1A2E;
+  --surface: #16213E;
+  --field: #0F1730;
+  --ink: #F3EDF9;
+  --text: #E4DEF2;
+  --muted: #B9B3D6;
+  --line: rgba(243, 237, 249, 0.16);
+  --line-strong: rgba(243, 237, 249, 0.36);
+
+  --accent: #F06292;
+  --accent-fill: #F06292;
+  --on-accent: #1A1A2E;
+  --btn-bg: #F06292;
+  --btn-text: #1A1A2E;
+  --focus: #F06292;
+  --shadow: rgba(0, 0, 0, 0.4);
+
+  --head-font: 'Playfair Display', Georgia, serif;
+  --head-weight: 800;
+  --head-weight-sub: 700;
+  --head-tracking: -0.02em;
+  --head-leading: 1.04;
+
+  --panel-a: #23294F;
+  --panel-b: #0D0D1A;
+  --panel-c: #2A2444;
+  --thumb-bg: #23294F;
+  --device: #050510;
+  --img-filter: none;
+
+  --vinyl-a: #050510;
+  --vinyl-b: #2B2B4A;
+  --label: #7A6EE6;
+  --label-ink: #0D0B1E;
+
+  --band-bg: #12122A;
+  --band-ink: #F3EDF9;
+  --band-muted: #B9B3D6;
+  --band-accent: #F06292;
+  --band-line: rgba(243, 237, 249, 0.28);
+
+  --plinth: #16213E;
+  --plinth-edge: rgba(243, 237, 249, 0.16);
+  --plinth-ink: #F3EDF9;
+  --plinth-muted: #B9B3D6;
+  --plinth-accent: #F06292;
+  --plinth-line: rgba(243, 237, 249, 0.28);
+
+  --deck-accent: #F06292;
+  --deck-on-accent: #1A1A2E;
+  --screen-bg: #0D0D1A;
+  --screen-ink: #F3EDF9;
+  --screen-muted: #B9B3D6;
+  --screen-accent: #F06292;
+
+  --spin: 3.2s;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-shift: 12px;
+  --reveal-time: 1s;
+}
+
+/* The page background, as before: the theme's own --bg. */
+html[data-theme='missin-you-crazy'] .missin-you-crazy-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}

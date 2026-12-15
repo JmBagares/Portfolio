@@ -1,0 +1,74 @@
+/* See You Again: warm cream and tangerine (the look from before the theme folders).
+   Loaded with theme-happiness.js only when the record is picked. Every rule is scoped to html[data-theme='happiness'], so the
+   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+
+html[data-theme='happiness'] {
+  color-scheme: light;
+
+  --bg: #FFF8E7;
+  --surface: #FFFDF5;
+  --field: #FFFFFF;
+  --ink: #5F4432;
+  --text: #5F4432;
+  --muted: #7B563A;
+  --line: rgba(95, 68, 50, 0.2);
+  --line-strong: rgba(95, 68, 50, 0.4);
+
+  --accent: #8A4A12;
+  --accent-fill: #F4A261;
+  --on-accent: #3B2414;
+  --btn-bg: #F4A261;
+  --btn-text: #3B2414;
+  --focus: #8A4A12;
+  --shadow: rgba(95, 68, 50, 0.18);
+
+  --head-font: 'Quicksand', 'Trebuchet MS', sans-serif;
+  --head-weight: 700;
+  --head-weight-sub: 700;
+  --head-tracking: -0.02em;
+  --head-leading: 1.02;
+
+  --panel-a: #FBE6C6;
+  --panel-b: #3B2A1E;
+  --panel-c: #F3E3C3;
+  --thumb-bg: #F3E3C3;
+  --device: #3B2A1E;
+  --img-filter: none;
+
+  --vinyl-a: #2A1D14;
+  --vinyl-b: #4A3526;
+  --label: #F09A54;
+  --label-ink: #2A1608;
+
+  --band-bg: #FBE6C6;
+  --band-ink: #5F4432;
+  --band-muted: #7B563A;
+  --band-accent: #8A4A12;
+  --band-line: rgba(95, 68, 50, 0.32);
+
+  --plinth: #FFF8E7;
+  --plinth-edge: rgba(95, 68, 50, 0.2);
+  --plinth-ink: #5F4432;
+  --plinth-muted: #7B563A;
+  --plinth-accent: #8A4A12;
+  --plinth-line: rgba(95, 68, 50, 0.32);
+
+  --deck-accent: #F4A261;
+  --deck-on-accent: #3B2414;
+  --screen-bg: #3B2A1E;
+  --screen-ink: #FFF8E7;
+  --screen-muted: #E8CFAE;
+  --screen-accent: #F4A261;
+
+  --spin: 2.2s;
+  --ease: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --reveal-shift: 26px;
+  --reveal-time: 0.7s;
+}
+
+/* The page background, as before: the theme's own --bg. */
+html[data-theme='happiness'] .happiness-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}

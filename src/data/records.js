@@ -1,48 +1,52 @@
-import seeYouAgainSong from '../assets/songs/SEE YOU AGAIN featuring Kali Uchis.mp3'
-import nobodyKnowsSong from '../assets/songs/Russ - Nobody Knows (Official Audio).mp3'
-import writeThisDownSong from '../assets/songs/write_this_down.mp3'
+import themes from '../theme/themeConfig.js'
+import seeYouAgainSong from '../assets/songs/see-you-again.mp3'
+import nobodyKnowsSong from '../assets/songs/nobody-knows.mp3'
+import writeThisDownSong from '../assets/songs/write-this-down.mp3'
+import doomsdaySong from '../assets/songs/doomsday.mp3'
+import diSunogSong from '../assets/songs/di-sunog.mp3'
+import corduroyDreamsSong from '../assets/songs/corduroy-dreams.mp3'
+import kapanganakanSong from '../assets/songs/kapanganakan.mp3'
+import madTechnologySong from '../assets/songs/mad-technology.mp3'
 import seeYouAgainCover from '../assets/BG/SeeYouAgain.webp'
 import nobodyKnowsCover from '../assets/BG/russ.jpg'
 import writeThisDownCover from '../assets/BG/WritethisDownBG.webp'
+import doomsdayCover from '../assets/BG/doomsday.webp'
+import diSunogCover from '../assets/BG/di-sunog.webp'
+import corduroyDreamsCover from '../assets/BG/corduroy-dreams.webp'
+import kapanganakanCover from '../assets/BG/kapanganakan.webp'
+import madTechnologyCover from '../assets/BG/mad-technology.webp'
 
 /**
- * The crate. Each record's id is also the id of the theme it switches on
- * (see src/theme/themeConfig.js).
- *
- * To change a sleeve, replace its image in src/assets/BG and keep the
- * filename, or point `cover` at a new import.
+ * The crate, in order. Each record's id is also the id of the theme it
+ * switches on, which lives in src/theme/themes/<id>/: the theme's manifest.js
+ * gives the record its theme name and its sleeve and label colours. Every
+ * record's sleeve image (its cover) is in src/assets/BG.
  */
+function record(id, title, artist, src, cover) {
+  const { name, sleeve } = themes[id]
+
+  return {
+    id,
+    title,
+    artist,
+    themeName: name,
+    src,
+    cover,
+    label: sleeve.label,
+    labelInk: sleeve.labelInk,
+    sleeve,
+  }
+}
+
 export const RECORDS = [
-  {
-    id: 'happiness',
-    title: 'See You Again',
-    artist: 'Tyler, The Creator feat. Kali Uchis',
-    themeName: 'Happiness',
-    src: seeYouAgainSong,
-    cover: seeYouAgainCover,
-    label: '#F09A54',
-    labelInk: '#2A1608',
-  },
-  {
-    id: 'missin-you-crazy',
-    title: 'Nobody Knows',
-    artist: 'Russ',
-    themeName: "Missin' you crazy",
-    src: nobodyKnowsSong,
-    cover: nobodyKnowsCover,
-    label: '#7A6EE6',
-    labelInk: '#0D0B1E',
-  },
-  {
-    id: 'hip-hop-mix',
-    title: 'Write This Down',
-    artist: '2Pac, Pop Smoke',
-    themeName: 'Hip-hop mix',
-    src: writeThisDownSong,
-    cover: writeThisDownCover,
-    label: '#8C8C8C',
-    labelInk: '#0A0A0A',
-  },
+  record('happiness', 'See You Again', 'Tyler, The Creator feat. Kali Uchis', seeYouAgainSong, seeYouAgainCover),
+  record('missin-you-crazy', 'Nobody Knows', 'Russ', nobodyKnowsSong, nobodyKnowsCover),
+  record('hip-hop-mix', 'Write This Down', '2Pac, Pop Smoke', writeThisDownSong, writeThisDownCover),
+  record('doomsday', 'Doomsday', 'MF DOOM feat. Pebbles The Invisible Girl', doomsdaySong, doomsdayCover),
+  record('di-sunog', 'Di Sunog', 'Illustrado', diSunogSong, diSunogCover),
+  record('corduroy-dreams', 'Corduroy Dreams', 'Rex Orange County', corduroyDreamsSong, corduroyDreamsCover),
+  record('kapanganakan', 'Kapanganakan', 'Emar Industriya', kapanganakanSong, kapanganakanCover),
+  record('mad-technology', 'Mad Technology', 'CZARFACE, Frankie Pulitzer & Method Man', madTechnologySong, madTechnologyCover),
 ]
 
 export function getRecord(id) {

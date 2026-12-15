@@ -1,11 +1,14 @@
 @import "tailwindcss";
+/* The record themes load their own CSS with their code; nothing in their
+   folders may add utility classes to this stylesheet. */
+@source not "./theme/themes";
 
 /* ─────────────────────────────────────────────────────────────────
    Tokens
 
    These are the default ("liner notes") theme. When a record is on
-   the turntable, ThemeContext overrides them from themeConfig.js and
-   the whole page restyles.
+   the turntable, its theme overrides them from
+   src/theme/themes/<id>/theme-<id>.css and the whole page restyles.
    ───────────────────────────────────────────────────────────────── */
 /* Stand-ins for the two web fonts while they load: Arial, scaled to the same
    width, so the hero keeps its lines and nothing below it moves when the real
@@ -95,11 +98,6 @@
   --section-gap: clamp(72px, 9vw, 104px);
   --header-h: calc(56px + env(safe-area-inset-top, 0px));
   --now-bar-h: 0px;
-}
-
-html[data-theme='missin-you-crazy'],
-html[data-theme='hip-hop-mix'] {
-  color-scheme: dark;
 }
 
 /* --header-h is the header as it is drawn, so measure it again after any
@@ -204,6 +202,45 @@ summary {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.45s;
+}
+
+/* Theme hosts. A record theme (src/theme/themes/<id>/) draws the page
+   background in .theme-backdrop (src/theme/ThemeBackdrop.jsx), art behind
+   Side B's content in .theme-band-layer, and decoration in .theme-slot
+   places. All three are decorative, take no pointer events and sit behind
+   the content. The backdrop is fixed at the size of the largest viewport, so
+   it does not resize when a phone's toolbars slide away. */
+.theme-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.theme-backdrop:empty,
+.theme-band-layer:empty {
+  display: none;
+}
+
+/* The default theme's own background layer and band decoration carry
+   data-base-layer. Under a record theme they are hidden; a theme brings them
+   back with html[data-theme='<id>'] [data-base-layer] { display: ... }. */
+:where(html[data-theme]:not([data-theme='default'])) [data-base-layer] {
+  display: none;
+}
+
+@media print, (forced-colors: active) {
+  .theme-backdrop,
+  .theme-band-layer,
+  .theme-slot {
+    display: none;
+  }
 }
 
 .shell {
@@ -1320,12 +1357,6 @@ summary {
 
 .sleeve-art__sides--blocks .sleeve-art__title {
   font-size: clamp(9.5px, 5cqi, 16px);
-}
-
-/* This record's display face is far wider than the others' and would break
-   the titles into more lines than a phone's card holds. */
-html[data-theme='hip-hop-mix'] .sleeve-art__sides--blocks .sleeve-art__title {
-  font-size: clamp(8px, 4.1cqi, 14px);
 }
 
 @media (hover: hover) {
@@ -3129,16 +3160,51 @@ h2:focus-visible {
   }
 }
 
+/* The band and its inner column are positioned, so the theme's band layer
+   (the band's first child) fills the band and the content paints over it.
+   Neither may become a stacking context (no z-index, isolation, transform or
+   filter): a record dragged from the crate (.drag-layer, z-index 100) must
+   still pass over the header and the now-playing bar. */
 .band {
+  position: relative;
   border-block: 1px solid var(--line);
   color: var(--band-ink);
 }
 
+.theme-band-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+
 .band__inner {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 40px;
   padding-block: clamp(56px, 8vw, 96px);
+}
+
+/* Theme slots (src/theme/ThemeSlot.jsx): decoration of the applied record
+   theme over a part of the turntable or beside the Side B title. The screen
+   and the title are stacking contexts, so their slots sit under their text. */
+.theme-slot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.band__header .section-title {
+  position: relative;
+  isolation: isolate;
+}
+
+.theme-slot--screen,
+.theme-slot--band-title {
+  z-index: -1;
 }
 
 .band .eyebrow {
@@ -3501,6 +3567,8 @@ h2:focus-visible {
 }
 
 .screen {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -3555,7 +3623,7 @@ h2:focus-visible {
 
 /* The loaded record's measured loudness, drawn as a trace (LevelTrace.jsx),
    and the slider that seeks in it. The chart reads the --chart-* colours, set
-   here from the screen's own, so it follows all four themes. */
+   here from the screen's own, so it follows every theme. */
 .screen__progress {
   --chart-line-primary: var(--screen-accent);
   --chart-line-rest: var(--screen-muted);
@@ -3628,6 +3696,39 @@ h2:focus-visible {
 .sparkline__layer--played .sparkline__line {
   stroke: var(--chart-line-primary);
   stroke-width: 1.5px;
+}
+
+/* The trace styles a theme picks (manifest levels.variant): "area" fills
+   under the line; "line" and "steps" draw the line alone (a theme may show
+   .sparkline__area again); "bars" draws one path of bars per layer. */
+.sparkline--line .sparkline__area,
+.sparkline--steps .sparkline__area {
+  display: none;
+}
+
+.sparkline--steps .sparkline__line {
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+.sparkline__layer--rest .sparkline__bars {
+  fill: var(--chart-line-rest);
+  fill-opacity: 0.5;
+}
+
+.sparkline__layer--played .sparkline__bars {
+  fill: var(--chart-line-primary);
+}
+
+/* A new style replaces the old one under it; the old one fades out on top. */
+.levels__trace--leaving {
+  animation: levels-style-out var(--t-open) ease both;
+}
+
+@keyframes levels-style-out {
+  to {
+    opacity: 0;
+  }
 }
 
 .sparkline__crosshair {
@@ -4411,7 +4512,14 @@ h2:focus-visible {
   gap: 16px;
 }
 
+/* The rows are more than the sheet holds, so the list scrolls on its own and
+   the transport under it stays in view. On the shortest screens the list
+   keeps two rows and the whole panel scrolls instead. */
 .crate-sheet__records {
+  flex: 1 1 auto;
+  min-height: 184px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -4530,7 +4638,7 @@ h2:focus-visible {
 }
 
 /* On tablets, and on phones held sideways, the sheet keeps to the middle:
-   at full width its three short rows would stretch from edge to edge. */
+   at full width its short rows would stretch from edge to edge. */
 @media (min-width: 600px) and (max-width: 959.98px) {
   .sheet--crate {
     width: 560px;
@@ -4947,13 +5055,14 @@ html[data-performance='lite'] {
   /* The theme wave. The old palette stays still and the new one grows over
      it in a circle. ThemeContext sets --wave-x and --wave-y to the point
      touched and --wave-r to the distance from there to the farthest corner
-     of the window. */
-  html[data-performance='full']::view-transition-old(root) {
+     of the window. A theme that took very long to load cross-fades instead
+     (data-theme-transition='fade'). */
+  html[data-performance='full'][data-theme-transition='wave']::view-transition-old(root) {
     animation: none;
     mix-blend-mode: normal;
   }
 
-  html[data-performance='full']::view-transition-new(root) {
+  html[data-performance='full'][data-theme-transition='wave']::view-transition-new(root) {
     animation: theme-wave var(--t-wave) var(--ease) both;
     mix-blend-mode: normal;
   }

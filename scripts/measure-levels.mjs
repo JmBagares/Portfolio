@@ -33,9 +33,14 @@ mkdirSync(outDir, { recursive: true })
 
 // The record ids and files, in the order of src/data/records.js.
 const FILES = {
-  'happiness': 'SEE YOU AGAIN featuring Kali Uchis.mp3',
-  'missin-you-crazy': 'Russ - Nobody Knows (Official Audio).mp3',
-  'hip-hop-mix': 'write_this_down.mp3',
+  'happiness': 'see-you-again.mp3',
+  'missin-you-crazy': 'nobody-knows.mp3',
+  'hip-hop-mix': 'write-this-down.mp3',
+  'doomsday': 'doomsday.mp3',
+  'di-sunog': 'di-sunog.mp3',
+  'corduroy-dreams': 'corduroy-dreams.mp3',
+  'kapanganakan': 'kapanganakan.mp3',
+  'mad-technology': 'mad-technology.mp3',
 }
 const SLICES = 160
 
@@ -137,7 +142,7 @@ const measured = res.result.result.value
 
 const loudest = Math.max(...Object.values(measured).flatMap((record) => record.rms))
 note(`Measured ${new Date().toISOString()} in headless Chrome (muted) with OfflineAudioContext.decodeAudioData at 44.1 kHz.`)
-note(`Loudest slice of the three (raw RMS, full scale 1): ${loudest.toFixed(5)}`)
+note(`Loudest slice of all the records (raw RMS, full scale 1): ${loudest.toFixed(5)}`)
 
 const levels = {}
 for (const [recordId, record] of Object.entries(measured)) {
@@ -152,7 +157,7 @@ const lines = [
   '// Loudness of each record over its length: the RMS of 160 equal slices of the decoded audio,',
   '// measured from the files in src/assets/songs with a one-off script (headless Chrome, muted:',
   '// OfflineAudioContext.decodeAudioData at 44.1 kHz, channels mixed to mono), normalised to the',
-  '// loudest slice of the three. Durations are the decoded lengths in seconds.',
+  '// loudest slice of all the records. Durations are the decoded lengths in seconds.',
   'export const LEVELS = {',
 ]
 for (const [recordId, record] of Object.entries(levels)) {

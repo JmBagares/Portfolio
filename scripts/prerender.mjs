@@ -4,8 +4,9 @@
 //
 // Runs as the last step of `npm run build`, after the normal Vite build
 // (dist/) and the server build of src/entry-server.js (dist-server/).
-import { readFile, rm, writeFile } from 'node:fs/promises'
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { THEME_IDS } from '../src/theme/themeConfig.js'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const pagePath = `${root}dist/index.html`
@@ -40,6 +41,26 @@ try {
 
   if (missing.length > 0) {
     throw new Error(`Pre-rendered homepage is missing: ${missing.join(', ')}`)
+  }
+
+  // The record themes load only when a record is picked: the page holds their
+  // empty background host and nothing of theirs is linked, preloaded or in
+  // the main stylesheet.
+  if (!appHtml.includes('class="theme-backdrop"')) {
+    throw new Error('Pre-rendered homepage has no theme backdrop host (class="theme-backdrop")')
+  }
+
+  if (page.includes('assets/theme-')) {
+    throw new Error('dist/index.html links or preloads a record theme file (assets/theme-...)')
+  }
+
+  const themeSelector = new RegExp(`data-theme=["']?(${THEME_IDS.join('|')})["']?\\]`)
+  for (const file of (await readdir(`${root}dist/assets`)).filter((name) => /^index-.*\.css$/.test(name))) {
+    const match = themeSelector.exec(await readFile(`${root}dist/assets/${file}`, 'utf8'))
+
+    if (match) {
+      throw new Error(`dist/assets/${file} has rules for the record theme "${match[1]}": they belong in its theme-${match[1]}.css`)
+    }
   }
 
   await writeFile(pagePath, page.replace(marker, () => `<div id="root">${appHtml}</div>`))

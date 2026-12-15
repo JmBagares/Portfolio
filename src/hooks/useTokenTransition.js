@@ -3,12 +3,18 @@ import { readTime } from '../performance/motionTier'
 
 function subscribe(onChange) {
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  // ThemeContext writes a record's tokens on <html>, PerformanceProvider its
-  // data-performance.
-  const observer = new MutationObserver(onChange)
+  // A record's tokens come with its data-theme, which flips inside the theme
+  // wave; they are read once the wave has settled (data-theme-phase), so the
+  // labels do not re-render while the page is held for the wave.
+  // PerformanceProvider writes data-performance.
+  const observer = new MutationObserver(() => {
+    if (document.documentElement.dataset.themePhase !== 'entering') {
+      onChange()
+    }
+  })
 
   motionQuery.addEventListener('change', onChange)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-performance'] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme-phase', 'data-performance'] })
 
   return () => {
     motionQuery.removeEventListener('change', onChange)

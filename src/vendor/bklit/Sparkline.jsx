@@ -1,34 +1,49 @@
-// Adapted from Bklit UI "Sparkline", the area variant (https://github.com/bklit/bklit-ui).
+// Adapted from Bklit UI "Sparkline", the area, line and bar variants (https://github.com/bklit/bklit-ui).
 // MIT License, Copyright (c) 2026 uixmat; see THIRD_PARTY_NOTICES.md.
 //
 // Changes: plain JS; no motion elements and no LazyMotion of its own; no
 // cn(), Tailwind classes or role=img (the caller owns the semantics: here the
-// trace is the inside of a slider); the monotone curve only. The caller sizes
-// the box and passes its measured width and height (useSparklineWidth). The series is drawn twice, a "rest" layer
-// and a "played" layer clipped to `played` (0 to 1), so one trace can show
-// how far a record has got. The crosshair is controlled by the caller in
-// pixels and can sit between data points (a seek control must not snap to
-// them); it follows on Bklit's spring only when the caller allows it, and
-// snaps otherwise. The data-change morph reads its duration and easing from
-// the caller when it starts (the site's motion tokens), and snaps under
-// reduced motion. No enter animation, no series dimming or highlight band.
-// Colours are CSS variables (--chart-line-primary, --chart-line-rest,
-// --chart-crosshair, --chart-background) set by the site's stylesheet.
+// trace is the inside of a slider). One component draws the four styles a
+// theme can pick (`variant`): "area" (monotone line over a gradient area),
+// "line" and "steps" (natural and step-after lines; their area is drawn but
+// hidden unless a theme shows it) and "bars" (all bars in one path, Bklit's
+// bar sparkline, with the levels merged to about one bar per 4px). The caller
+// sizes the box and passes its measured width and height (useSparklineWidth).
+// The series is drawn twice, a "rest" layer and a "played" layer clipped to
+// `played` (0 to 1), so one trace can show how far a record has got. The
+// crosshair is controlled by the caller in pixels and can sit between data
+// points (a seek control must not snap to them); it follows on Bklit's spring
+// only when the caller allows it, and snaps otherwise. The data-change morph
+// reads its duration and easing from the caller when it starts (the site's
+// motion tokens), and snaps under reduced motion. No enter animation, no
+// series dimming or highlight band. Colours are CSS variables
+// (--chart-line-primary, --chart-line-rest, --chart-crosshair,
+// --chart-background) set by the site's stylesheet.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { animate, useSpring } from 'motion/react'
 import { prefersReducedMotion } from '../../performance/motionTier'
 import {
+  SPARKLINE_CURVES,
+  barYAtX,
   buildSparklineAreaPath,
+  buildSparklineBarsPath,
   buildSparklineLinePath,
   computeSparklineDomain,
   computeSparklineLayout,
   interpolateSparklineLayout,
+  mergeLevels,
   resolveSparklinePadding,
+  stepYAtX,
   yAtX,
 } from './sparklineGeometry'
 
 const DATA_TRANSITION_EASE = [0.85, 0, 0.15, 1]
 const HOVER_SPRING = { stiffness: 300, damping: 30 }
+// Bars: one per this many pixels, at least this many, Bklit's gap and corner,
+// and a 1px stub where the record is silent (or nothing is loaded).
+const BAR_PITCH = 4
+const MIN_BARS = 16
+const BAR_SHAPE = { gap: 1.5, radius: 1, minHeight: 1 }
 
 /** True when two layouts draw the same shape (e.g. a re-created `data` array). */
 function sameShape(a, b) {
@@ -67,9 +82,12 @@ function useDataTransition(layout, width, getTransition, draw) {
     const resized = prevWidth.current !== width
     prevWidth.current = width
     displayed.current = layout
-    const { duration, ease } = transitionRef.current()
+    const snaps = !from || sameShape(from, layout) || resized
+    // The timing is read from computed styles, so only when a morph may run: a trace of another style mounts
+    // inside the theme wave's callback, where a read would force a style recalculation of the whole page.
+    const { duration, ease } = snaps ? { duration: 0 } : transitionRef.current()
 
-    if (!from || sameShape(from, layout) || resized || duration <= 0 || prefersReducedMotion()) {
+    if (snaps || duration <= 0 || prefersReducedMotion()) {
       // An interrupted tween may have left the DOM mid-frame.
       if (running.current) {
         running.current = false
@@ -152,27 +170,56 @@ function SpringCrosshair({ x, y, ...rest }) {
   return <CrosshairView x={start.x} y={start.y} lineRef={lineRef} dotRef={dotRef} {...rest} />
 }
 
-function Layer({ className, areaPath, linePath, areaRef, lineRef, gradientId, width, height, style }) {
+function Layer({ className, paths, areaRef, lineRef, barsRef, gradientId, width, height, style }) {
   return (
     <svg className={`sparkline__layer ${className}`} width={width} height={height} style={style} aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-          <stop className="sparkline__stop sparkline__stop--top" offset="0" />
-          <stop className="sparkline__stop sparkline__stop--bottom" offset="1" />
-        </linearGradient>
-      </defs>
-      <path ref={areaRef} className="sparkline__area" d={areaPath} fill={`url(#${gradientId})`} />
-      <path ref={lineRef} className="sparkline__line" d={linePath} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {paths.bars !== undefined ? (
+        <path ref={barsRef} className="sparkline__bars" d={paths.bars} />
+      ) : (
+        <>
+          <defs>
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+              <stop className="sparkline__stop sparkline__stop--top" offset="0" />
+              <stop className="sparkline__stop sparkline__stop--bottom" offset="1" />
+            </linearGradient>
+          </defs>
+          <path ref={areaRef} className="sparkline__area" d={paths.area} fill={`url(#${gradientId})`} />
+          <path ref={lineRef} className="sparkline__line" d={paths.line} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
     </svg>
   )
 }
 
+function drawPaths(layout, variant) {
+  if (variant === 'bars') {
+    return { bars: buildSparklineBarsPath(layout, BAR_SHAPE) }
+  }
+
+  const curve = SPARKLINE_CURVES[variant] ?? SPARKLINE_CURVES.area
+  return {
+    line: buildSparklineLinePath(layout.points, curve),
+    area: buildSparklineAreaPath(layout.points, layout.baselineY, curve),
+  }
+}
+
+function heightAt(layout, variant, x) {
+  if (variant === 'bars') {
+    return barYAtX(layout, x)
+  }
+
+  return variant === 'steps' ? stepYAtX(layout, x) : yAtX(layout, x)
+}
+
 /**
- * Area trace with a played part, an optional crosshair, and a morph when the
- * data changes. Draws nothing until the size is known. `getTransition`
- * returns the morph's { duration (ms), ease (cubic-bezier numbers, optional) }.
+ * The trace with a played part, an optional crosshair, and a morph when the
+ * data changes. Draws nothing until the size is known. `variant` is "area",
+ * "line", "steps" or "bars" and is fixed for the life of the component: the
+ * caller swaps components to change it. `getTransition` returns the morph's
+ * { duration (ms), ease (cubic-bezier numbers, optional) }.
  */
-export function AreaSparkline({
+export function Sparkline({
+  variant = 'area',
   data,
   width,
   height,
@@ -184,66 +231,78 @@ export function AreaSparkline({
   getTransition,
   idPrefix,
   className,
+  onAnimationEnd,
 }) {
   const { top, right, bottom, left } = resolveSparklinePadding(paddingProp, 4)
   const padding = useMemo(() => ({ top, right, bottom, left }), [top, right, bottom, left])
   const yMin = yDomain?.[0]
   const yMax = yDomain?.[1]
+  const isBars = variant === 'bars'
+  const barCount = Math.max(MIN_BARS, Math.floor(Math.max(0, width - left - right) / BAR_PITCH))
 
-  const layout = useMemo(
-    () => computeSparklineLayout(data, {
+  const layout = useMemo(() => {
+    const values = isBars ? mergeLevels(data, barCount) : data
+    return computeSparklineLayout(values, {
       width,
       height,
       padding,
-      domain: computeSparklineDomain(data, { yDomain: [yMin, yMax] }),
-    }),
-    [data, width, height, padding, yMin, yMax],
-  )
-  const linePath = useMemo(() => buildSparklineLinePath(layout.points), [layout])
-  const areaPath = useMemo(() => buildSparklineAreaPath(layout.points, layout.baselineY), [layout])
+      domain: computeSparklineDomain(values, { yDomain: [yMin, yMax] }),
+      kind: isBars ? 'band' : 'point',
+    })
+  }, [data, isBars, barCount, width, height, padding, yMin, yMax])
+  const paths = useMemo(() => drawPaths(layout, variant), [layout, variant])
 
   const restArea = useRef(null)
   const restLine = useRef(null)
+  const restBars = useRef(null)
   const playedArea = useRef(null)
   const playedLine = useRef(null)
+  const playedBars = useRef(null)
 
   useDataTransition(layout, width, getTransition, (frame) => {
-    const line = buildSparklineLinePath(frame.points)
-    const area = buildSparklineAreaPath(frame.points, frame.baselineY)
-    restLine.current?.setAttribute('d', line)
-    playedLine.current?.setAttribute('d', line)
-    restArea.current?.setAttribute('d', area)
-    playedArea.current?.setAttribute('d', area)
+    const next = drawPaths(frame, variant)
+
+    if (next.bars !== undefined) {
+      restBars.current?.setAttribute('d', next.bars)
+      playedBars.current?.setAttribute('d', next.bars)
+      return
+    }
+
+    restLine.current?.setAttribute('d', next.line)
+    playedLine.current?.setAttribute('d', next.line)
+    restArea.current?.setAttribute('d', next.area)
+    playedArea.current?.setAttribute('d', next.area)
   })
 
   const share = Math.min(Math.max(played, 0), 1)
-  const crosshair = hoverX === null || width <= 0 ? null : {
-    x: Math.min(Math.max(hoverX, 0), width),
-    y: yAtX(layout, Math.min(Math.max(hoverX, 0), width)),
+  const crosshairX = hoverX === null || width <= 0 ? null : Math.min(Math.max(hoverX, 0), width)
+  const crosshair = crosshairX === null ? null : {
+    x: crosshairX,
+    y: heightAt(layout, variant, crosshairX),
     height,
     padding,
   }
 
   return (
-    <div className={`sparkline ${className ?? ''}`}>
+    <div className={`sparkline sparkline--${variant} ${className ?? ''}`} onAnimationEnd={onAnimationEnd}>
       {width > 0 && height > 0 ? (
         <>
           <Layer
             className="sparkline__layer--rest"
-            areaPath={areaPath}
-            linePath={linePath}
+            paths={paths}
             areaRef={restArea}
             lineRef={restLine}
+            barsRef={restBars}
             gradientId={`${idPrefix}-rest`}
             width={width}
             height={height}
           />
           <Layer
             className="sparkline__layer--played"
-            areaPath={areaPath}
-            linePath={linePath}
+            paths={paths}
             areaRef={playedArea}
             lineRef={playedLine}
+            barsRef={playedBars}
             gradientId={`${idPrefix}-played`}
             width={width}
             height={height}

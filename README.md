@@ -12,7 +12,7 @@ A personal portfolio built with React and Vite for junior frontend and web devel
 - Figures in the experience timeline that count up to their real values the first time they come into view
 - A crate sheet that opens from the hero record or the header, so a record can be picked from anywhere on the page
 - Interactive turntable with draggable records, tap-to-load sleeves and real audio playback. The record spins up and coasts to a stop, the tonearm lifts and swings into place, and the screen shows a loudness trace measured from each song that seeks when tapped or dragged
-- Theme engine that changes the palette, type and motion of the whole site to match the record on the deck; the new theme spreads from the point touched
+- Theme engine that changes the palette, type and motion of the whole site to match the record on the deck; each record also brings its own page background, loaded when it is picked, and the new theme spreads from the point touched
 - Sticky header with the current section, a scroll progress line and a tracklist menu, and a now-playing bar on wide screens with pause, next and a way back to the default theme
 - Contact form backed by Formspree, with a copy button for the address
 
@@ -23,7 +23,7 @@ A personal portfolio built with React and Vite for junior frontend and web devel
 - Tailwind CSS (base layer) with hand-written CSS driven by custom properties
 - React DnD
 - Motion and anime.js for the scripted motion, both loaded lazily
-- Components adapted from Motion Primitives, Kokonut UI, Watermelon UI and Bklit UI, with d3-shape for the loudness trace (MIT; see `THIRD_PARTY_NOTICES.md`)
+- Components adapted from Motion Primitives, Kokonut UI, Watermelon UI and Bklit UI, with d3-shape for the loudness trace (MIT; see `THIRD_PARTY_NOTICES.md`). The record themes use all five libraries: these four and anime.js
 - ESLint
 
 ## Getting Started
@@ -85,7 +85,7 @@ src/
   performance/         The performance profile (profile.js), its context, and motionTier.js (which scripted motion may run)
   player/              Player context shared by the deck, header, crate sheet and now-playing bar
   sheets/              Sheet.jsx (the native modal dialog every sheet uses) and sheetStore.js (which sheet is open)
-  theme/               Theme configuration and theme context
+  theme/               Theme manifests (themeConfig.js), the lazy theme loader (loadTheme.js, registry.js), the theme context, the hosts for a theme's background and decorations, the hooks themes use, and one folder per record theme (themes/<id>/, rules in themes/README.md)
   vendor/              Components adapted from Motion Primitives, Kokonut UI, Watermelon UI and Bklit UI (licences in THIRD_PARTY_NOTICES.md)
   App.jsx              Main page composition
   Root.jsx             Providers and App, shared by the browser and the pre-render
@@ -102,14 +102,14 @@ src/
 - `Operations` - operations and CRM automation work: three `Track` rows, each with a `Pipeline`, and a tracklist of the rest (numbers follow their order in `src/data/operations.js`)
 - `Experience` - roles and education as a dated timeline
 - `AboutMe` - short background, toolkit and working principles
-- `TurntableSection` / `VinylPlayer` - interactive vinyl player that switches themes. `LevelTrace` draws the loaded record's loudness and seeks
+- `TurntableSection` / `VinylPlayer` - interactive vinyl player that switches themes. The applied theme can draw behind the section (`ThemeBandLayer`) and in slots by the platter, the screen and the section title (`ThemeSlot`). `LevelTrace` draws the loaded record's loudness, in the trace style of the applied theme, and seeks
 - `Contact` - contact details, a copy button for the address and the form
 
 ## Motion
 
 Most motion is CSS. Its timing comes from tokens in `src/index.css` (`--t-tap`, `--t-move`, `--t-open`, `--t-wave`, `--stagger`) that derive from each theme's `--reveal-time` and `--ease`, so every record changes how the site moves. There are three tiers:
 
-- Decorative motion (entrances, scroll-driven lines, the theme wave) runs only under `html[data-performance='full']` with `prefers-reduced-motion: no-preference`.
+- Decorative motion (entrances, scroll-driven lines, the theme wave, and a record theme's background once its wave is over) runs only under `html[data-performance='full']` with `prefers-reduced-motion: no-preference`.
 - Direct responses to a tap or click use the tokens on every profile.
 - Pointer effects sit behind `(hover: hover) and (pointer: fine)`.
 
@@ -117,7 +117,7 @@ Most motion is CSS. Its timing comes from tokens in `src/index.css` (`--t-tap`, 
 
 The scripted motion follows the same tiers and reads the same tokens:
 
-- anime.js spins the records up and lets them coast to a stop, swings the tonearm, draws the pipeline ink with the scroll, counts the experience figures up and leans the hero buttons towards the mouse. It loads with the parts that use it (through `import()`, or inside the lazily loaded turntable), so it is not in the page's first download.
+- anime.js spins the records up and lets them coast to a stop, swings the tonearm, draws the pipeline ink with the scroll, counts the experience figures up and leans the hero buttons towards the mouse. It loads with the parts that use it (through `import()`, inside the lazily loaded turntable, or with a record theme's code, which loads only when that record is picked), so it is not in the page's first download.
 - Motion runs the labels that change letter by letter (`TextMorph`, `CopyConfirmLabel`), the header's Resume link that leans towards the mouse (`Magnetic`) and the turntable's tape counter. Those components load lazily and each one wraps itself in `MotionProvider`, so the main bundle has no Motion code either.
 - The hero sleeve turns on its own small spring (`src/vendor/kokonut/cardFlipTurner.js`, loaded after the page starts), and the ring of text around the hero record is CSS.
 - `src/performance/motionTier.js` and `useDecorativeMotion` give scripts the same answers as the CSS tiers: decorative scripted motion runs only on the full profile with reduced motion off, and under reduced motion labels swap and records stop at once.
@@ -137,9 +137,9 @@ The current employer and its clients are anonymous on this site. When editing `H
 
 ## Changing a Record
 
-The crate is defined in `src/data/records.js`. Each record points at an audio file in `src/assets/songs` and a sleeve image in `src/assets/BG`. To change a sleeve, replace its image (square images work best) or import a new one there. Each record's theme colors and fonts live in `src/theme/themeConfig.js`; the default theme is the `:root` block in `src/index.css`.
+The crate is defined in `src/data/records.js`. Each record points at an audio file in `src/assets/songs` and has a theme folder, `src/theme/themes/<id>/`: `manifest.js` (the theme's name, browser color, font, sleeve colors and trace style), `theme-<id>.css` (its colors and styles), `theme-<id>.js` and `Backdrop.jsx` (its page background). Every record's sleeve image (its cover) is in `src/assets/BG`. To add a record, add its entry to `records.js`, its folder, its line in `src/theme/registry.js` and its manifest in `src/theme/themeConfig.js`; `src/theme/themes/README.md` lists what a theme folder must hold. The default theme is the `:root` block in `src/index.css`.
 
-The loudness trace on the turntable's screen reads `src/data/levels.js`, measured from the audio files. After changing a record's audio, update the file list in `scripts/measure-levels.mjs`, run `node scripts/measure-levels.mjs . <outDir> <port>` (it uses Google Chrome, muted) and copy the `levels.generated.js` it writes over `src/data/levels.js`. A record missing from that file shows a flat trace.
+New audio is normalised first, so every record plays at the same loudness: add it to `TRACKS` in `scripts/normalize-audio.mjs`, run `node scripts/normalize-audio.mjs <inDir> <outDir>` (it needs ffmpeg) and copy the file it writes into `src/assets/songs`. The loudness trace on the turntable's screen reads `src/data/levels.js`, measured from the audio files. After changing a record's audio, update the file list in `scripts/measure-levels.mjs`, run `node scripts/measure-levels.mjs . <outDir> <port>` (it uses Google Chrome, muted) and copy the `levels.generated.js` it writes over `src/data/levels.js`. A record missing from that file shows a flat trace.
 
 ## Resume
 

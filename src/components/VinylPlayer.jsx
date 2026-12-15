@@ -6,6 +6,7 @@ import usePlatterSpin from '../hooks/usePlatterSpin'
 import useTokenTransition from '../hooks/useTokenTransition'
 import useTonearm from '../hooks/useTonearm'
 import { TextMorph } from '../vendor/motion-primitives/TextMorph'
+import ThemeSlot from '../theme/ThemeSlot'
 import LevelTrace, { TapePercent } from './LevelTrace'
 
 const VINYL_ITEM = 'vinyl-record'
@@ -132,7 +133,7 @@ function Sleeve({ record, isLoaded, onCue }) {
 
   return (
     <li className={`sleeve ${stateClass}`}>
-      <div ref={dragRef} className="sleeve__art">
+      <div ref={dragRef} className="sleeve__art" data-theme-prefetch={record.id}>
         <div className="sleeve__disc" aria-hidden="true">
           <VinylDisc record={record} />
         </div>
@@ -168,6 +169,7 @@ function Sleeve({ record, isLoaded, onCue }) {
 export default function VinylPlayer() {
   const {
     records,
+    nextRecord,
     loadedRecord,
     isRecordLoaded,
     isPlaying,
@@ -186,6 +188,8 @@ export default function VinylPlayer() {
     next,
     eject,
   } = usePlayer()
+  // With nothing on the deck, Start and Cue first load the first record.
+  const firstRecordId = loadedRecord ? undefined : records[0].id
 
   const [dropState, dropRef] = useDrop(() => ({
     accept: VINYL_ITEM,
@@ -229,7 +233,7 @@ export default function VinylPlayer() {
           <p className="crate__hint">
             {loadedRecord
               ? 'Drag the record off the platter, or press Eject, to return to the default theme.'
-              : 'Three records. Drag one onto the platter, or tap its sleeve.'}
+              : 'Drag one onto the platter, or tap its sleeve.'}
           </p>
         </div>
         <ul className="crate__grid">
@@ -251,6 +255,7 @@ export default function VinylPlayer() {
           role="group"
           aria-label="Turntable platter"
         >
+          <ThemeSlot name="deck" />
           <div className="deck__strobe" aria-hidden="true" />
           <div className="deck__mat" aria-hidden="true" />
 
@@ -299,6 +304,7 @@ export default function VinylPlayer() {
           </div>
 
           <div className="screen">
+            <ThemeSlot name="screen" />
             <div className="screen__header mono">
               <span>Now playing</span>
               <span className={`screen__dot ${isPlaying ? 'is-live' : ''}`} aria-hidden="true" />
@@ -317,18 +323,25 @@ export default function VinylPlayer() {
           ) : null}
 
           <div className="console__buttons">
-            <button type="button" className="deck-btn deck-btn--primary" onClick={play} disabled={isLoading}>
+            <button
+              type="button"
+              className="deck-btn deck-btn--primary"
+              onClick={play}
+              disabled={isLoading}
+              data-theme-prefetch={firstRecordId}
+            >
               <TextMorph variants={LABEL_VARIANTS} transition={labelTransition}>{playButtonLabel}</TextMorph>
             </button>
             <button type="button" className="deck-btn" onClick={pause} disabled={!loadedRecord || !isPlaying}>
               Pause
             </button>
-            <button type="button" className="deck-btn" onClick={next}>
+            <button type="button" className="deck-btn" onClick={next} data-theme-prefetch={nextRecord.id}>
               Next
             </button>
             <button
               type="button"
               className="deck-btn deck-btn--quiet"
+              data-theme-prefetch={firstRecordId}
               onClick={() => {
                 if (loadedRecord) {
                   eject()

@@ -102,7 +102,18 @@ export default function usePlatterSpin(mode) {
         // A scope rebuilt after a media query change starts in the right state.
         setMode(modeRef.current)
 
+        // The speed is read when the mode changes, and a record often starts
+        // before its theme has applied: once a theme settles, a turning
+        // record eases to that theme's --spin.
+        const themeObserver = new MutationObserver(() => {
+          if (document.documentElement.dataset.themePhase === 'settled' && modeRef.current !== 'stop') {
+            setMode(modeRef.current)
+          }
+        })
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme-phase'] })
+
         return () => {
+          themeObserver.disconnect()
           setModeRef.current = null
           change?.cancel()
           delete disc.dataset.spin
