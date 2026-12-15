@@ -3637,6 +3637,9 @@ h2:focus-visible {
 
 .vinyl__label {
   display: grid;
+  /* place-content centres the grid track too, so a word wider than the label
+     would spread past both sides evenly rather than run off the right one. */
+  place-content: center;
   place-items: center;
   width: 36%;
   aspect-ratio: 1 / 1;
