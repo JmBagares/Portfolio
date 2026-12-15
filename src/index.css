@@ -608,6 +608,7 @@ summary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 10px 0;
   border: 0;
   background: transparent;
@@ -695,10 +696,18 @@ summary {
 }
 
 .site-nav a {
+  position: relative;
   padding: 12px 0;
   text-decoration: none;
   background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 7px) / 0 2px;
   transition: color 0.15s ease, background-size 0.25s var(--ease);
+}
+
+/* A short word stays a 44px target for a finger without moving the links. */
+.site-nav a::before {
+  content: '';
+  position: absolute;
+  inset: 0 -6px;
 }
 
 /* The underline grows on hover. The section being read is marked by the
