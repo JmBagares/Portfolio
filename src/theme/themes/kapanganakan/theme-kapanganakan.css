@@ -1,75 +1,367 @@
-/* Placeholder theme from the scaffold: the default tokens with this record's accent, and a one-gradient
-   background. The theme's builder replaces it.
-   Loaded with theme-kapanganakan.js only when the record is picked. Every rule is scoped to html[data-theme='kapanganakan'], so the
-   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+/* Kapanganakan ("birth"): the cover's ground at night, with its scroll walls born at the page edges while the song
+   plays. Loaded with theme-kapanganakan.js only when the record is picked. Every rule is scoped to
+   html[data-theme='kapanganakan'], so the file stays inert in the page after another theme takes over. See
+   src/theme/themes/README.md. Colours are sampled from the owner's cover: night and earth for the page, sulphur for
+   the ink, oxblood for Side B, slate for the console. */
 
 html[data-theme='kapanganakan'] {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --bg: #F4F1EA;
-  --surface: #FFFDF8;
-  --field: #FFFFFF;
-  --ink: #170C79;
-  --text: #2A2550;
-  --muted: #5F5A82;
-  --line: rgba(23, 12, 121, 0.18);
-  --line-strong: rgba(23, 12, 121, 0.35);
+  --bg: #120F0B;
+  --surface: #1D1813;
+  --field: #0C0A08;
+  --ink: #E8C82A;
+  --text: #ECE2CA;
+  --muted: #C4B79B;
+  --line: #ECE2CA29;
+  --line-strong: #ECE2CA70;
 
-  --accent: #1D6B45;
-  --accent-fill: #1D6B45;
-  --on-accent: #FFFFFF;
-  --btn-bg: #1D6B45;
-  --btn-text: #FFFFFF;
-  --focus: #1D6B45;
-  --shadow: rgba(23, 12, 121, 0.16);
+  --accent: #F6E559;
+  --accent-fill: #E8C82A;
+  --on-accent: #120F0B;
+  --btn-bg: #E8C82A;
+  --btn-text: #120F0B;
+  --focus: #F6E559;
+  --shadow: #0000008C;
 
-  --head-font: 'Bricolage Grotesque', 'Bricolage Fallback', 'Arial Narrow', Arial, sans-serif;
+  --head-font: 'Grenze Gotisch', 'kapanganakan-fallback', Georgia, serif;
   --head-weight: 800;
-  --head-weight-sub: 700;
-  --head-tracking: -0.035em;
-  --head-leading: 0.97;
+  --head-weight-sub: 600;
+  --head-tracking: 0em;
+  --head-leading: 1.04;
 
-  --panel-a: #DDE2F6;
-  --panel-b: #0F1529;
-  --panel-c: #EADFC9;
-  --thumb-bg: #E7E3DA;
-  --device: #14122B;
+  --panel-a: #2A1714;
+  --panel-b: #080707;
+  --panel-c: #221C16;
+  --thumb-bg: #1D1813;
+  --device: #080707;
   --img-filter: none;
 
-  --vinyl-a: #14122B;
-  --vinyl-b: #25224C;
-  --label: #8FE0B4;
-  --label-ink: #0F2A1D;
+  --vinyl-a: #0B0908;
+  --vinyl-b: #3A332D;
+  --label: #E8C82A;
+  --label-ink: #120F0B;
 
-  --band-bg: #0F2A1D;
-  --band-ink: #F4F1EA;
-  --band-muted: #C9C3EA;
-  --band-accent: #8FE0B4;
-  --band-line: rgba(244, 241, 234, 0.3);
+  --band-bg: #3F1D1A;
+  --band-ink: #F2E7CF;
+  --band-muted: #DCC8AA;
+  --band-accent: #E8C82A;
+  --band-line: #F2E7CF6B;
 
-  --plinth: #F4F1EA;
-  --plinth-edge: #F4F1EA;
-  --plinth-ink: #170C79;
-  --plinth-muted: #5F5A82;
-  --plinth-accent: #1D6B45;
-  --plinth-line: rgba(23, 12, 121, 0.28);
+  --plinth: #2C2927;
+  --plinth-edge: #F2E7CF29;
+  --plinth-ink: #F2E7CF;
+  --plinth-muted: #CFC2A7;
+  --plinth-accent: #F6E559;
+  --plinth-line: #F2E7CF66;
 
-  --deck-accent: #1D6B45;
-  --deck-on-accent: #FFFFFF;
-  --screen-bg: #14122B;
-  --screen-ink: #F4F1EA;
-  --screen-muted: #B9B5D6;
-  --screen-accent: #8FE0B4;
+  --deck-accent: #E8C82A;
+  --deck-on-accent: #120F0B;
+  --screen-bg: #0A0807;
+  --screen-ink: #F2E7CF;
+  --screen-muted: #BFB195;
+  --screen-accent: #E8C82A;
 
+  /* An unfurl: things leave quickly and settle long and heavy. One beat of the song (85 BPM) is 0.705 s. */
   --spin: 1.8s;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --reveal-shift: 18px;
-  --reveal-time: 0.6s;
+  --ease: cubic-bezier(0.3, 0.7, 0.1, 1);
+  --reveal-shift: 14px;
+  --reveal-time: 0.705s;
+
+  /* The art's colours, from the cover. */
+  --kapanganakan-night: #080707;
+  --kapanganakan-earth: #2A2016;
+  --kapanganakan-slate: #343231;
+  --kapanganakan-khaki: #867645;
+  --kapanganakan-oxblood: #3F1D1A;
+  --kapanganakan-sulphur: #E8C82A;
+  --kapanganakan-lemon: #F6E559;
+  --kapanganakan-halo: #675730;
 }
 
-/* The page background: one static gradient from the page colour. */
+/* Arial Bold scaled to Grenze Gotisch 800, measured in Chrome at 100px: a sample string is 79.5% as wide, and the
+   face's ascent and descent are 1.10 and 0.38 em (the overrides are divided by the size-adjust, which scales them).
+   A late webfont then barely moves the headings. */
+@font-face {
+  font-family: 'kapanganakan-fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600 800;
+  size-adjust: 79.5%;
+  ascent-override: 138.4%;
+  descent-override: 47.8%;
+  line-gap-override: 0%;
+}
+
+/* ── The page: the cover's night ground ─────────────────────────────────── */
+
 html[data-theme='kapanganakan'] .kapanganakan-backdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(165deg, var(--bg) 15%, #F4E6DA 100%);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* Two gradients and two still texture tiles: nothing in the ground ever moves. */
+html[data-theme='kapanganakan'] .kapanganakan-ground {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(130% 60% at 50% 115%, #2A2016 0%, #2A201600 70%),
+    linear-gradient(#080707 0%, #080707 6%, #120F0B 42%, #17120D 100%);
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-ground::before,
+html[data-theme='kapanganakan'] .kapanganakan-ground::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The three textures are hand-written SVG tiles, base64-encoded so the filter reference inside them (url(#id)) does
+   not read as a link to a file. Each tile's source is in the comment above it. */
+
+/* Cracks: dark veins, darker than the ground, so they only add contrast.
+   <svg xmlns='http://www.w3.org/2000/svg' width='560' height='560'><filter id='c' x='0' y='0' width='100%'
+   height='100%' color-interpolation-filters='sRGB'><feTurbulence type='turbulence' baseFrequency='0.0107 0.0161'
+   numOctaves='3' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.02 0 0 0 0 0.016 0 0 0 0 0.012
+   0 0 0 -26 3.0'/></filter><rect width='560' height='560' filter='url(#c)'/></svg> */
+html[data-theme='kapanganakan'] .kapanganakan-ground::before {
+  opacity: 0.65;
+  background-size: 560px 560px;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc1NjAnIGhlaWdodD0nNTYwJz48ZmlsdGVyIGlkPSdjJyB4PScwJyB5PScwJyB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9J3NSR0InPjxmZVR1cmJ1bGVuY2UgdHlwZT0ndHVyYnVsZW5jZScgYmFzZUZyZXF1ZW5jeT0nMC4wMTA3IDAuMDE2MScgbnVtT2N0YXZlcz0nMycgc2VlZD0nMTEnIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9JzAgMCAwIDAgMC4wMiAwIDAgMCAwIDAuMDE2IDAgMCAwIDAgMC4wMTIgMCAwIDAgLTI2IDMuMCcvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSc1NjAnIGhlaWdodD0nNTYwJyBmaWx0ZXI9J3VybCgjYyknLz48L3N2Zz4=");
+}
+
+/* Dust: the cover's light specks; this layer's opacity (0.10) is their cap under text.
+   <svg xmlns='http://www.w3.org/2000/svg' width='383' height='383'><filter id='d' x='0' y='0' width='100%'
+   height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.75'
+   numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.435 0 0 0 0 0.373 0 0 0 0 0.27
+   0 0 0 9 -5.2'/></filter><rect width='383' height='383' filter='url(#d)'/></svg> */
+html[data-theme='kapanganakan'] .kapanganakan-ground::after {
+  opacity: 0.1;
+  background-size: 383px 383px;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSczODMnIGhlaWdodD0nMzgzJz48ZmlsdGVyIGlkPSdkJyB4PScwJyB5PScwJyB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9J3NSR0InPjxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjc1JyBudW1PY3RhdmVzPScyJyBzZWVkPSc3JyBzdGl0Y2hUaWxlcz0nc3RpdGNoJy8+PGZlQ29sb3JNYXRyaXggdmFsdWVzPScwIDAgMCAwIDAuNDM1IDAgMCAwIDAgMC4zNzMgMCAwIDAgMCAwLjI3IDAgMCAwIDkgLTUuMicvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSczODMnIGhlaWdodD0nMzgzJyBmaWx0ZXI9J3VybCgjZCknLz48L3N2Zz4=");
+}
+
+/* ── The walls at both sides ────────────────────────────────────────────── */
+
+/* Each side is 30% of the viewport height wide (at most 46vw). The mask keeps the art at full strength only outside
+   the 1200px shell; across the shell's gutter it fades to 0.18, the cap under the text column, and toward the side's
+   inner edge it fades out, so a narrow side (phones) never cuts a wall off in a straight line. Where the whole side
+   lies outside the shell (from about 1900px) the later stops fall beyond it and it stays at full strength. */
+html[data-theme='kapanganakan'] .kapanganakan-side {
+  --kapanganakan-full: max(0px, (100cqw - 1200px) / 2);
+  --kapanganakan-mask: #000 var(--kapanganakan-full), rgb(0 0 0 / 0.18) calc(var(--kapanganakan-full) + var(--gutter)),
+    rgb(0 0 0 / 0.18) 70%, rgb(0 0 0 / 0) 100%;
+  position: absolute;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 3 / 10;
+  max-width: 46vw;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-side--left {
+  left: 0;
+  mask-image: linear-gradient(to right, var(--kapanganakan-mask));
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-side--right {
+  right: 0;
+  mask-image: linear-gradient(to left, var(--kapanganakan-mask));
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-walls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* With pathLength="1", the dash shows exactly the grown share of a wall from its anchor, its tip rounded like a wall
+   end. All the strokes of a wall share it, so they grow together. */
+html[data-theme='kapanganakan'] .kapanganakan-wall path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--kapanganakan-g, 1) 2;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-wall__halo {
+  stroke: #675730;
+  stroke-width: 46;
+  stroke-opacity: 0.45;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-wall__side {
+  stroke: #343231;
+  stroke-width: 26;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-wall__edge {
+  stroke: #E8C82A;
+  stroke-width: 32;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-wall__top {
+  stroke: #867645;
+  stroke-width: 26;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-wall__core {
+  stroke: #3F1D1A;
+  stroke-width: 13;
+}
+
+/* The seeds. Still profiles (lite, reduced motion) see the finished maze; on the full profile a seed shows a stub
+   until its beat, then the theme's clock grows it (--kapanganakan-grow). */
+html[data-theme='kapanganakan'] .kapanganakan-wall--seed {
+  --kapanganakan-g: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'][data-theme='kapanganakan'] .kapanganakan-wall--seed {
+    --kapanganakan-g: var(--kapanganakan-grow, 0.045);
+  }
+}
+
+/* The sulphur light at the page edges (Motion Primitives GlowEffect, pulse mode): under the walls, so the column cap
+   holds it too. 0.10 at rest; the clock lifts it to 0.30 at most on a loud beat. */
+html[data-theme='kapanganakan'] .kapanganakan-glow {
+  position: absolute;
+  top: 15%;
+  left: -60%;
+  width: 120%;
+  height: 70%;
+  opacity: 0.1;
+  will-change: opacity, transform;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-side--right .kapanganakan-glow {
+  left: auto;
+  right: -60%;
+}
+
+/* ── Side B: the top of one long wall ───────────────────────────────────── */
+
+html[data-theme='kapanganakan'] .kapanganakan-band {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Stone grain: light specks on the oxblood; the layer's opacity (0.22) is their cap under the band's text.
+   <svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='s' x='0' y='0' width='100%'
+   height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.9'
+   numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.353 0 0 0 0 0.227 0 0 0 0 0.188
+   0 0 0 8 -4.4'/></filter><rect width='240' height='240' filter='url(#s)'/></svg> */
+html[data-theme='kapanganakan'] .kapanganakan-band__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNDAnIGhlaWdodD0nMjQwJz48ZmlsdGVyIGlkPSdzJyB4PScwJyB5PScwJyB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9J3NSR0InPjxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjknIG51bU9jdGF2ZXM9JzInIHNlZWQ9JzUnIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9JzAgMCAwIDAgMC4zNTMgMCAwIDAgMCAwLjIyNyAwIDAgMCAwIDAuMTg4IDAgMCAwIDggLTQuNCcvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPScyNDAnIGhlaWdodD0nMjQwJyBmaWx0ZXI9J3VybCgjcyknLz48L3N2Zz4=");
+}
+
+/* The khaki bevel along the top, and along the bottom khaki over the slate side face. */
+html[data-theme='kapanganakan'] .kapanganakan-band__top {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: #867645;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-band__bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background: linear-gradient(#867645 0 6px, #343231 6px);
+}
+
+/* The sulphur ink edges (Kokonut UI MarkerText): 12px tall, stretched only in length, so the line keeps its weight
+   at every width. */
+html[data-theme='kapanganakan'] .kapanganakan-band__ink {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  overflow: visible;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-band__ink--top {
+  top: -1px;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-band__ink--bottom {
+  bottom: 8px;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-band__halo {
+  fill: #675730;
+  stroke: #675730;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+html[data-theme='kapanganakan'] .kapanganakan-band__pen {
+  fill: #E8C82A;
+}
+
+/* On the full profile the ink starts undrawn, and the band layer wipes each edge in once as it comes into view. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'][data-theme='kapanganakan'] .kapanganakan-band__ink:not([data-kapanganakan-drawn]) {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* ── The record's label ─────────────────────────────────────────────────── */
+
+/* "Kapanganakan" is one 12-letter word, close to the width of the label's text box. The site centres the label's
+   grid track (src/index.css, .vinyl__label); tightening the tracking keeps the whole word on the sulphur label. */
+html[data-theme='kapanganakan'] .vinyl__label {
+  letter-spacing: 0.02em;
+}
+
+/* ── The loudness trace: a wall in profile ──────────────────────────────── */
+
+/* Played: a sulphur step line over an oxblood body, with the slate side face as a hard shadow under it. */
+html[data-theme='kapanganakan'] .sparkline--steps .sparkline__layer--played .sparkline__area {
+  display: inline;
+}
+
+html[data-theme='kapanganakan'] .sparkline__layer--played .sparkline__stop--top {
+  stop-color: #7A3A2E;
+  stop-opacity: 0.9;
+}
+
+html[data-theme='kapanganakan'] .sparkline__layer--played .sparkline__stop--bottom {
+  stop-color: #3F1D1A;
+  stop-opacity: 0.55;
+}
+
+html[data-theme='kapanganakan'] .sparkline__layer--played .sparkline__line {
+  stroke-width: 2.5px;
+  stroke-linecap: square;
+}
+
+html[data-theme='kapanganakan'] .sparkline__layer--played {
+  filter: drop-shadow(0 3px 0 #343231);
+}
+
+/* Rest: the line only, strong enough to keep 3:1 on the screen. */
+html[data-theme='kapanganakan'] .sparkline__layer--rest .sparkline__line {
+  stroke-opacity: 0.62;
+}
+
+html[data-theme='kapanganakan'] .sparkline__crosshair {
+  stroke: #F6E559;
+  stroke-opacity: 1;
+  stroke-dasharray: 3 3;
+}
+
+html[data-theme='kapanganakan'] .levels__head,
+html[data-theme='kapanganakan'] .levels__head::before {
+  background: #F6E559;
 }
