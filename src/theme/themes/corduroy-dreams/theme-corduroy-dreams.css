@@ -1,75 +1,264 @@
-/* Placeholder theme from the scaffold: the default tokens with this record's accent, and a one-gradient
-   background. The theme's builder replaces it.
-   Loaded with theme-corduroy-dreams.js only when the record is picked. Every rule is scoped to html[data-theme='corduroy-dreams'], so the
-   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+/* Corduroy Dreams, "Echo Room": the site becomes the mint room on the cover. The wall echoes into itself from the
+   top-left corner, Side B is dark green corduroy with the cover's stuttered bedspread along its hem, the record lies
+   on its own sleeve, and one burnt orange from the pillow stripe is the only warm colour.
+   Loaded with theme-corduroy-dreams.js only when the record is picked. Every rule is scoped to
+   html[data-theme='corduroy-dreams'], so the file stays inert in the page after another theme takes over.
+   See src/theme/themes/README.md. */
 
 html[data-theme='corduroy-dreams'] {
   color-scheme: light;
 
-  --bg: #F4F1EA;
-  --surface: #FFFDF8;
-  --field: #FFFFFF;
-  --ink: #170C79;
-  --text: #2A2550;
-  --muted: #5F5A82;
-  --line: rgba(23, 12, 121, 0.18);
-  --line-strong: rgba(23, 12, 121, 0.35);
+  --bg: #C4EDBC;
+  --surface: #E3F7DE;
+  --field: #F6FDF4;
+  --ink: #0B2713;
+  --text: #12301A;
+  --muted: #2A5131;
+  --line: #0B27132E;
+  --line-strong: #0B27139E;
 
-  --accent: #8F3D1C;
-  --accent-fill: #8F3D1C;
+  --accent: #8A4206;
+  --accent-fill: #A75508;
   --on-accent: #FFFFFF;
-  --btn-bg: #8F3D1C;
-  --btn-text: #FFFFFF;
-  --focus: #8F3D1C;
-  --shadow: rgba(23, 12, 121, 0.16);
+  --btn-bg: #0E3519;
+  --btn-text: #E3F7DE;
+  --focus: #B65B0E;
+  --shadow: #0B271333;
 
-  --head-font: 'Bricolage Grotesque', 'Bricolage Fallback', 'Arial Narrow', Arial, sans-serif;
-  --head-weight: 800;
-  --head-weight-sub: 700;
-  --head-tracking: -0.035em;
-  --head-leading: 0.97;
+  --head-font: 'Young Serif', 'corduroy-dreams-fallback', Georgia, serif;
+  --head-weight: 400;
+  --head-weight-sub: 400;
+  --head-tracking: -0.01em;
+  --head-leading: 1.06;
 
-  --panel-a: #DDE2F6;
-  --panel-b: #0F1529;
-  --panel-c: #EADFC9;
-  --thumb-bg: #E7E3DA;
-  --device: #14122B;
+  --panel-a: #A9DFA4;
+  --panel-b: #0A2412;
+  --panel-c: #D4F2CE;
+  --thumb-bg: #A9DFA4;
+  --device: #0A2412;
   --img-filter: none;
 
-  --vinyl-a: #14122B;
-  --vinyl-b: #25224C;
-  --label: #E3A535;
-  --label-ink: #3A2418;
+  --vinyl-a: #08170C;
+  --vinyl-b: #1E3D25;
+  --label: #8DD593;
+  --label-ink: #0B2713;
 
-  --band-bg: #3A2418;
-  --band-ink: #F4F1EA;
-  --band-muted: #C9C3EA;
-  --band-accent: #F2C25B;
-  --band-line: rgba(244, 241, 234, 0.3);
+  --band-bg: #0A2412;
+  --band-ink: #E3F7DE;
+  --band-muted: #A9D6A5;
+  --band-accent: #9EE6A2;
+  --band-line: #E3F7DE6B;
 
-  --plinth: #F4F1EA;
-  --plinth-edge: #F4F1EA;
-  --plinth-ink: #170C79;
-  --plinth-muted: #5F5A82;
-  --plinth-accent: #8F3D1C;
-  --plinth-line: rgba(23, 12, 121, 0.28);
+  --plinth: #DDF5D7;
+  --plinth-edge: #DDF5D7;
+  --plinth-ink: #0B2713;
+  --plinth-muted: #2A5131;
+  --plinth-accent: #8A4206;
+  --plinth-line: #0B27138F;
 
-  --deck-accent: #8F3D1C;
+  --deck-accent: #A75508;
   --deck-on-accent: #FFFFFF;
-  --screen-bg: #14122B;
-  --screen-ink: #F4F1EA;
-  --screen-muted: #B9B5D6;
-  --screen-accent: #F2C25B;
+  --screen-bg: #061C0C;
+  --screen-ink: #DAF8D3;
+  --screen-muted: #8FC492;
+  --screen-accent: #8EF0A0;
 
-  --spin: 1.8s;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --reveal-shift: 18px;
-  --reveal-time: 0.6s;
+  --spin: 2.8s;
+  --ease: cubic-bezier(0.37, 0, 0.63, 1);
+  --reveal-shift: 16px;
+  --reveal-time: 0.9s;
+
+  /* The art's own values. The corner shade is the darkest colour anywhere text can sit: keep it, the rib alphas and
+     --focus as they are (the focus ring over the shade is 3.12:1). */
+  --corduroy-dreams-step: clamp(20px, 5.8vw, 84px);
+  --corduroy-dreams-shade: #9EE49A;
+  --corduroy-dreams-wall-0: #A8E3A2;
+  --corduroy-dreams-wall-1: #B0E7AA;
+  --corduroy-dreams-wall-2: #BAEAB3;
+  --corduroy-dreams-echo-1: #A2DC9D;
+  --corduroy-dreams-echo-2: #B3E5AD;
+  --corduroy-dreams-band-echo-1: #1A4423;
+  --corduroy-dreams-band-echo-2: #133520;
+  --corduroy-dreams-trace-echo-1: #1C7547;
+  --corduroy-dreams-trace-echo-2: #0E4A2B;
 }
 
-/* The page background: one static gradient from the page colour. */
+/* Arial sized to Young Serif (measured in Chrome at 100px: width 111.66%, ascent 1.05em and descent 0.37em, the
+   overrides divided by the size-adjust that scales them), so a late font barely moves the headings. */
+@font-face {
+  font-family: 'corduroy-dreams-fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 111.66%;
+  ascent-override: 94.04%;
+  descent-override: 33.14%;
+  line-gap-override: 0%;
+}
+
+/* ── Headings: two copies stepping down and to the right, like the cover's frames. Static; forced colours drop it. */
+html[data-theme='corduroy-dreams'] .hero__title,
+html[data-theme='corduroy-dreams'] .h2 {
+  text-shadow: 0.03em 0.03em 0 var(--corduroy-dreams-echo-1), 0.06em 0.06em 0 var(--corduroy-dreams-echo-2);
+}
+
+html[data-theme='corduroy-dreams'] .band .h2 {
+  text-shadow: 0.03em 0.03em 0 var(--corduroy-dreams-band-echo-1), 0.06em 0.06em 0 var(--corduroy-dreams-band-echo-2);
+}
+
+/* ── The page: the mint wall, echoing into itself from the top-left corner of the window. Each panel is opaque, so an
+   inner panel covers all of the one outside it but an L-shaped strip: no lines or borders, as on the cover. */
 html[data-theme='corduroy-dreams'] .corduroy-dreams-backdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(165deg, var(--bg) 15%, #E9ECDA 100%);
+  background: var(--bg);
+}
+
+/* The echo starts where the sticky header (and the desktop now-playing bar) ends. */
+html[data-theme='corduroy-dreams'] .corduroy-dreams-echo {
+  position: absolute;
+  inset: calc(var(--now-bar-h, 0px) + var(--header-h, 56px)) 0 0 0;
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-panel {
+  position: absolute;
+  top: calc(var(--corduroy-dreams-k) * var(--corduroy-dreams-step));
+  left: calc(var(--corduroy-dreams-k) * var(--corduroy-dreams-step));
+  /* room for the breath and the lean */
+  right: -96px;
+  bottom: -96px;
+  background: radial-gradient(circle calc(var(--corduroy-dreams-step) * 1.5) at 0 0, var(--corduroy-dreams-shade), var(--corduroy-dreams-wall));
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-panel:nth-child(1) {
+  --corduroy-dreams-wall: var(--corduroy-dreams-wall-0);
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-panel:nth-child(2) {
+  --corduroy-dreams-wall: var(--corduroy-dreams-wall-1);
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-panel:nth-child(3) {
+  --corduroy-dreams-wall: var(--corduroy-dreams-wall-2);
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-panel:nth-child(4) {
+  --corduroy-dreams-wall: var(--bg);
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-backdrop--live .corduroy-dreams-panel {
+  will-change: transform;
+}
+
+/* Film grain: white specks only (at most 55%), so it can only lighten the wall. The SVG's quotes and brackets are
+   percent-encoded, so the whole data URI reads as one url(). */
+html[data-theme='corduroy-dreams'] .corduroy-dreams-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27corduroy-dreams-grain%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -1.15%27/%3E%3C/filter%3E%3Crect width=%27160%27 height=%27160%27 filter=%27url%28%23corduroy-dreams-grain%29%27/%3E%3C/svg%3E") 0 0 / 160px 160px;
+}
+
+/* ── Side B: dark green corduroy (BandLayer.jsx), with the cover's stuttered bedspread along the bottom edge. */
+html[data-theme='corduroy-dreams'] .corduroy-dreams-band {
+  position: absolute;
+  inset: 0;
+}
+
+/* In the band's bottom padding (56px or more), where no text sits. */
+html[data-theme='corduroy-dreams'] .corduroy-dreams-hem {
+  --corduroy-dreams-hem-h: 40px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  height: var(--corduroy-dreams-hem-h);
+  overflow: hidden;
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-hem__track {
+  display: flex;
+  width: 200%;
+  height: 100%;
+}
+
+/* One copy: the cover's column x 0-37, y 572-640 is the middle of a border image (the slices cut away the rest),
+   repeated in whole columns and stretched to the strip's height. The top slice is drawn above the strip, where the
+   hem's overflow clips it; it only sets the columns' scale (H / 68). */
+html[data-theme='corduroy-dreams'] .corduroy-dreams-hem__copy {
+  flex: 0 0 50%;
+  border: 0 solid transparent;
+  border-image-slice: 572 603 0 0 fill;
+  border-image-width: calc(var(--corduroy-dreams-hem-h) * 572 / 68) 0 0 0;
+  border-image-outset: calc(var(--corduroy-dreams-hem-h) * 572 / 68) 0 0 0;
+  border-image-repeat: round stretch;
+}
+
+@media (max-width: 600px) {
+  html[data-theme='corduroy-dreams'] .corduroy-dreams-hem {
+    --corduroy-dreams-hem-h: 32px;
+    bottom: 10px;
+  }
+}
+
+/* ── The turntable: the record lies on its sleeve (DeckSleeve.jsx), two fading copies stepping up and to the left. */
+html[data-theme='corduroy-dreams'] .corduroy-dreams-deck {
+  position: absolute;
+  inset: 0;
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-deck__sleeve {
+  position: absolute;
+  width: 76%;
+  height: auto;
+  aspect-ratio: 1;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  rotate: -3deg;
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-deck__sleeve--far {
+  left: 6%;
+  top: 0;
+  opacity: 0.22;
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-deck__sleeve--near {
+  left: 10%;
+  top: 3.5%;
+  opacity: 0.45;
+}
+
+html[data-theme='corduroy-dreams'] .corduroy-dreams-deck__sleeve--front {
+  left: 14%;
+  top: 7%;
+  border-radius: 2px;
+  box-shadow: 0 10px 24px #0B271340;
+}
+
+/* The record on the deck is green-black vinyl, like the cat. */
+html[data-theme='corduroy-dreams'] .deck .vinyl {
+  background: repeating-radial-gradient(circle at center, var(--vinyl-a) 0, var(--vinyl-a) 2px, var(--vinyl-b) 3px, var(--vinyl-a) 4px);
+}
+
+/* ── The loudness trace on the phosphor screen: the played line with two stepped echo copies (static; the clip that
+   reveals the played part clips them too), the rest in stitched dashes like a corduroy seam. */
+html[data-theme='corduroy-dreams'] .sparkline__layer--played {
+  filter: drop-shadow(2px 2px 0 var(--corduroy-dreams-trace-echo-1)) drop-shadow(2px 2px 0 var(--corduroy-dreams-trace-echo-2));
+}
+
+html[data-theme='corduroy-dreams'] .sparkline__layer--played .sparkline__line {
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html[data-theme='corduroy-dreams'] .sparkline__layer--rest .sparkline__line {
+  stroke-dasharray: 3 3;
+  stroke-linecap: butt;
+  stroke-width: 2px;
+  stroke-opacity: 0.7;
+}
+
+html[data-theme='corduroy-dreams'] .sparkline__crosshair {
+  stroke-dasharray: 3 3;
 }
