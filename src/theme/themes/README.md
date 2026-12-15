@@ -22,6 +22,9 @@ stay in `src/assets/BG`). The other five are scaffold placeholders: the default 
 and band colours, no webfont and a one-gradient Backdrop. Overwrite them. Their covers are in `src/assets/BG`
 (`doomsday.webp`, `di-sunog.webp`, `corduroy-dreams.webp`, `kapanganakan.webp`, `mad-technology.webp`).
 
+That was the starting point of the eight-theme round. All eight folders now hold finished themes, and every theme
+draws the trace in the "Trace to set" column; section 8 describes each one.
+
 Every theme animates its art with anime.js, draws its trace variant (Bklit), and visibly uses the two other libraries
 in the last column, in its Backdrop, BandLayer or slots. The check counts a library as used when the theme imports
 from `src/vendor/<library>/` (`kokonut`, `motion-primitives`, `watermelon`) or has an adapted file in its own
@@ -87,7 +90,9 @@ No top-level side effects: no `window` or `document` at module scope.
 ### theme-<id>.css
 
 1. **One token block**, `html[data-theme='<id>'] { color-scheme: light | dark; ... }`, that declares every token
-   below. Besides these, only private `--<id>-*` variables.
+   below. Besides these, only private `--<id>-*` variables, and the site's `--base-layer` switch if the theme brings
+   back the default print (see "Backdrop.jsx and BandLayer.jsx"). `color-scheme` matches the theme's own page: light
+   for a light page, dark for a dark one; no shared rule puts a record theme in a colour-scheme group.
    - `--bg --surface --field --ink --text --muted --line --line-strong`
    - `--accent --accent-fill --on-accent --btn-bg --btn-text --focus --shadow`
    - `--head-font --head-weight --head-weight-sub --head-tracking --head-leading`
@@ -134,14 +139,18 @@ No top-level side effects: no `window` or `document` at module scope.
     font-family: '<id>-fallback';
     src: local('Arial');
     size-adjust: X%;         /* width of a sample string in the webfont / in Arial, at 100px */
-    ascent-override: A%;     /* measureText() fontBoundingBoxAscent / size, in the webfont */
-    descent-override: D%;    /* fontBoundingBoxDescent / size */
+    ascent-override: A%;     /* (measureText() fontBoundingBoxAscent / size, in the webfont) / size-adjust */
+    descent-override: D%;    /* (fontBoundingBoxDescent / size, in the webfont) / size-adjust */
     line-gap-override: 0%;
   }
   ```
 
   with `--head-font: 'Family', '<id>-fallback', <generic>;`. The base `Bricolage Fallback` in `src/index.css` is
-  the same technique.
+  the same technique. Chrome multiplies `ascent-override`, `descent-override` and `line-gap-override` by
+  `size-adjust`, so each override is the webfont's measured value divided by the size, then divided by `size-adjust`.
+  For example, Instrument Serif measures an ascent of 0.99 and a descent of 0.31 of its size; at `size-adjust: 75%`
+  that gives `ascent-override: 132%` and `descent-override: 41.3%`. Without the division the fallback's line box is
+  off by the `size-adjust` factor (25% short at 75%).
 - Fit: the H1 must not overflow at 360 px and the header (wordmark and three buttons) must fit at 320 px.
 
 ### Backdrop.jsx and BandLayer.jsx
@@ -152,7 +161,10 @@ No top-level side effects: no `window` or `document` at module scope.
   no pointer events, clip their content and are hidden in print and forced colours.
 - **The first frame renders synchronously:** static SVG or CSS markup, or a 2D canvas drawn in `useLayoutEffect`. No
   `lazy`, no Suspense, no dynamic `import()`, no `fetch`, no images (`<img>`, `<picture>`, `<video>`, SVG `<image>`),
-  no WebGL or WebGPU. The component mounts inside the wave, so the wave reveals it.
+  no WebGL or WebGPU. The component mounts inside the wave, so the wave reveals it. The one picture a theme may show
+  is its own record's cover, imported from `src/assets/BG` and set as a CSS `background-image` on an element the theme
+  renders (doomsday, corduroy-dreams and mad-technology do); never as `<img>` or SVG `<image>`, which the check still
+  rejects. `src/theme/loadTheme.js` decodes the picked record's cover before the wave, within the font's wait.
 - Sizes come from CSS, or from a ResizeObserver on your own element. Never add a `scroll` or `resize` listener on
   `window`.
 - Nothing focusable (no `a`, `button`, `input`, `tabIndex`...), no new words or numbers, no `position: fixed`
@@ -169,6 +181,16 @@ No top-level side effects: no `window` or `document` at module scope.
 - The default theme's own background layer (marked `data-base-layer`; it arrives with the stack round) is hidden
   under every record theme by `src/index.css`. A theme that wants it back writes
   `html[data-theme='<id>'] [data-base-layer] { display: <its display value>; }`.
+  How the switch works: the default theme's background is design C's liner-note print. Its paper grain is the
+  element `.site__print` and Side B's marks are `.band__print`; both are marked `data-base-layer` and take
+  `display: var(--base-layer, block)`. The rest of the print (the crop and registration marks, the outlined catalogue
+  word over each section, and the halftone) is drawn by the sections' `::before` and `::after` (`.section`, `.hero`,
+  `.hero__visual`, `.sleeve-art` and `.band`), which take their display from `--base-layer` too. Under any record
+  theme `src/index.css` sets `--base-layer: none` on `html` (with zero specificity), which hides all of it; print and
+  forced colours hide it as well. So the opt-in rule above brings back only `.site__print` and `.band__print`. The
+  section marks, catalogue words and halftone come back only if the theme also sets `--base-layer: block` in its token
+  block on `html`, which brings back the whole print. `--base-layer` is the one unprefixed variable a theme may
+  declare: it is the site's switch, not a theme global. No theme opts in today.
 - Cost on the full profile: about 2 ms of main-thread work per frame on average at 4x CPU throttle; canvas
   devicePixelRatio at most 2 (1.5 on lite); about 20 independently animated elements at most (put a grid of dots in
   one path, or animate one CSS variable).
@@ -314,7 +336,8 @@ html[data-theme='doomsday'] .doomsday-deck-ring {
 Every record's sleeve is the owner's cover image in `src/assets/BG`; `records.js` imports it and the stack draws it.
 Your theme decides how its record is framed through the manifest's `sleeve` colours and its own CSS. Your art may
 also use your own record's cover image (import it from `src/assets/BG/<file>` in your lazy code, then crop, blur,
-duotone or mask it).
+duotone or mask it). Show it as a CSS `background-image` on an element your theme renders, never as `<img>` or SVG
+`<image>` (section 1, Backdrop.jsx and BandLayer.jsx).
 
 **Art you draw:** original only. No downloaded or copied images, logos or font files; never redraw a person, a
 character, a mask or a logo from a cover (no MF DOOM mask, no CZARFACE character).
@@ -426,3 +449,63 @@ the integrator.
    `theme-<id>-*.js` and `.css` in the network log only after the pick. Repeat with reduced motion emulated and on
    the lite profile (`navigator.hardwareConcurrency` 2 or less before the page loads). Eject returns to `default`
    with empty hosts.
+
+The check times the lite profile's view-transition callback on three fresh pages and judges the median of the three
+against its 50 ms budget, reporting all three readings.
+
+## 8. The eight themes
+
+Every theme animates its art with anime.js and draws its trace with Bklit UI's Sparkline (`src/vendor/bklit/`).
+Its two other libraries are adapted files in its own `vendor/` folder:
+
+| id | Record | Heading font | Trace | Adapted pieces in `vendor/` |
+|---|---|---|---|---|
+| `happiness` | See You Again | Fraunces 600, 700 | area | Watermelon UI "CTA 1" (`SunGlow.jsx`), Kokonut UI "Particle Button" (`petalBurst.js`) |
+| `missin-you-crazy` | Nobody Knows | Instrument Serif, roman and italic | line | Motion Primitives "Spotlight" (`WipedGlass.jsx`), Watermelon UI "Stats 3" (`HeadlightSweep.jsx`) |
+| `hip-hop-mix` | Write This Down | Permanent Marker | bars | Kokonut UI "Marker Text" (`markerStrokes.js`), Watermelon UI "Stats-4" (`HatchBox.jsx`) |
+| `doomsday` | Doomsday | Bangers | steps | Motion Primitives "Animated Group" (`PuffGroup.jsx`), Kokonut UI "Hold Button" (`litFill.js`) |
+| `di-sunog` | Di Sunog | Archivo Black | area | Motion Primitives "GlowEffect" (`BreatheRing.jsx`), Kokonut UI "Tear Button" (`brushStroke.js`) |
+| `corduroy-dreams` | Corduroy Dreams | Young Serif | line | Motion Primitives "Infinite Slider" (`StutterStrip.jsx`), Watermelon UI "Stats 1" (`pinstripe.js`) |
+| `kapanganakan` | Kapanganakan | Grenze Gotisch 600, 800 | steps | Motion Primitives "GlowEffect" (`beatGlow.js`), Kokonut UI "Marker Text" (`markerInk.js`) |
+| `mad-technology` | Mad Technology | Kanit italic 800, 900 | bars | Watermelon UI "Stats 1" and "Knob Slider" (`pinstripe.js`, `TickRing.js`), Kokonut UI "Particle Button" (`ShardBurst.js`) |
+
+- `happiness`: a marigold-to-tangerine sky with a soft sun glow and four drifting cream clouds; from 1360px wide, a
+  small hill of sunflowers with bees in each bottom corner. Side B is the field below the sky: brick and olive hills
+  above its heading and a row of sunflowers with bees along its bottom. While the song plays the flowers sway with
+  its loudness, the clouds swell and the glow brightens; Play after a pause throws gold petals off the platter (deck
+  slot).
+- `missin-you-crazy`: a dark window at three in the morning, in the rain. Blurred navy, periwinkle and amber city
+  lights glow behind the glass, thin rain falls, fog hangs at the top and drops slide down in small jerks; every 18 to
+  26 seconds a headlight sweeps faintly across. With a mouse, the pointer wipes a clear circle in the misted glass.
+  The lights follow the song's loudness, and its loud moments send extra drops down the page and Side B.
+- `hip-hop-mix`: a yellow legal pad with faint blue rules and a double red margin line, and headings in a marker
+  hand. Side B is a black marbled composition notebook with a cloth-tape spine. When the theme lands, and when play
+  starts after a pause, a red pen circles "record" and underlines "Restyle the site." in Side B's heading; a row of 14
+  boxes is hatched in, one for each minute of the mix, and the margin line thickens on its loudest stretches.
+- `doomsday`: the cover's comic-book city at dusk. A lavender sky, a faint skyline along the bottom of the screen
+  that fills with light as the song plays, and on wide screens buildings with lit windows and smoke in the bottom
+  corners. Gold lightning strikes on the song's loudest moments; the first strike briefly shows a dotted, duotoned
+  print of the cover. Side B is dark teal with red smoke from its top edge and bottom corners, and the trace is a red
+  roofline over a cream fill.
+- `di-sunog`: black ink on white paper, with no colour. Three dry-brush strokes sweep in from the edges and pass under
+  torn tracing paper where the text sits; photos turn black and white. Side B is the negative, black with white
+  strokes, and a white brushed ring round the turntable paints itself in once the record lands, then swells with the
+  loudness (deck slot).
+- `corduroy-dreams`: a mint-green room. Four green panels nested like rooms down a hallway drift apart and back with
+  the loudness and lean toward the mouse. Side B turns to dark green corduroy, the record lies on its own cover with
+  two fading copies behind it (deck slot), the trace leaves two echoes, and a strip cut from the cover's bedspread
+  slides along Side B's bottom edge while the song plays.
+- `kapanganakan`: the cover's maze at night. A dark earth ground with faint cracks, thick scroll-shaped walls in the
+  cover's colours down both sides, and headings in sulphur-yellow blackletter. While the song plays six more walls
+  grow on the beat, so the maze is complete by the end, and a low yellow light at the edges swells on every beat. Side
+  B is the top of one long wall, with hand-inked edges that draw themselves in as they scroll into view.
+- `mad-technology`: a page from a 1970s comic. A dusty pink ground with fine diagonal lines, black slanted headlines
+  with an offset red-orange copy, yellow buttons with hard shadows and a chrome-and-sky-blue console. On wide screens
+  flames burn up both margins and the cover sits tilted in a black frame in the top-left corner. Side B is jade green
+  with cross-hatching and a row of rocks with flames along its bottom. The ring round the turntable catches fire one
+  tick at a time as the song plays, and on its big hits jolts and throws small shards (deck slot).
+
+Three themes show their own cover inside their art, as a CSS background: `doomsday` (the dotted print),
+`corduroy-dreams` (the deck sleeves and the bedspread strip) and `mad-technology` (the framed corner). Their idle
+and music-reactive motion runs only as section 3 allows: on the full profile, with reduced motion off and the page
+visible. Otherwise each theme holds a still picture.

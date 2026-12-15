@@ -135,6 +135,21 @@ The current employer and its clients are anonymous on this site. When editing `H
 - Present the work as AI-assisted: an AI agent did the hands-on setup under direction.
 - Use the exact counts from the work logs. Do not round them up.
 
+## Record Themes
+
+Side B's crate holds eight records, each with its own theme. Picking one restyles the whole site: palette, heading font, motion, the loudness trace's style, a page background and art behind Side B. Each theme's code, CSS and font are fetched only when a visitor presses its record's sleeve or a control that loads it, never with the page, and Eject brings back the default theme and its liner-note print. In crate order:
+
+- See You Again (theme "Happiness"): a golden-hour sky with drifting clouds, and a sunflower field with bees along Side B
+- Nobody Knows (theme "Missin' you crazy"): a rainy window at night with blurred city lights, sliding drops and a passing headlight
+- Write This Down (theme "Hip-hop mix"): a yellow legal pad, and a composition notebook on Side B where a red pen marks the heading
+- Doomsday: a comic-book city at dusk, with a skyline that fills with light as the song plays and lightning on its loudest moments
+- Di Sunog: black dry-brush strokes on white paper, with a brushed ring that paints itself round the turntable
+- Corduroy Dreams: a mint-green room of nested panels, and green corduroy on Side B with a strip of the cover's bedspread
+- Kapanganakan: a maze at night whose walls grow on the beat while the song plays
+- Mad Technology: a 1970s comic page with flames in the margins and a turntable ring that catches fire as the song plays
+
+Every theme uses anime.js and Bklit UI's Sparkline, plus two of Motion Primitives, Kokonut UI and Watermelon UI, adapted into its own `vendor/` folder. `src/theme/themes/README.md` lists what each theme draws and which pieces it adapts.
+
 ## Changing a Record
 
 The crate is defined in `src/data/records.js`. Each record points at an audio file in `src/assets/songs` and has a theme folder, `src/theme/themes/<id>/`: `manifest.js` (the theme's name, browser color, font, sleeve colors and trace style), `theme-<id>.css` (its colors and styles), `theme-<id>.js` and `Backdrop.jsx` (its page background). Every record's sleeve image (its cover) is in `src/assets/BG`. To add a record, add its entry to `records.js`, its folder, its line in `src/theme/registry.js` and its manifest in `src/theme/themeConfig.js`; `src/theme/themes/README.md` lists what a theme folder must hold. The default theme is the `:root` block in `src/index.css`.

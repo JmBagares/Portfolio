@@ -233,7 +233,9 @@ summary {
    marked data-base-layer, the rest is drawn by the sections' ::before and
    ::after ("Liner-note print" below). This one switch hides all of it under
    a record theme. A theme brings the paper and Side B's marks back with
-   html[data-theme='<id>'] [data-base-layer] { display: block; }. */
+   html[data-theme='<id>'] [data-base-layer] { display: block; }; only
+   --base-layer: block in its token block brings back all of it, the
+   section marks, catalogue words and halftone too. */
 :where(html[data-theme]:not([data-theme='default'])) {
   --base-layer: none;
 }

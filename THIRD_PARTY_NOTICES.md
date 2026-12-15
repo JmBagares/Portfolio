@@ -2,6 +2,8 @@
 
 Some components in `src/vendor/` are adapted from open-source component libraries. Each file names the component it comes from. Their licences are below.
 
+The record themes adapt more pieces of the same libraries in their own folders, `src/theme/themes/<id>/vendor/`. Each of those files also names its source and licence in its header, and is covered by the entry below for the library it names.
+
 The npm packages the site depends on (among them `motion`, `animejs` and `d3-shape`) carry their own licences in `node_modules`.
 
 ## Motion Primitives
@@ -94,7 +96,7 @@ SOFTWARE.
 ## Bklit UI
 
 Source: https://github.com/bklit/bklit-ui  
-Used in: `src/vendor/bklit/`, `src/theme/themes/*/vendor/`
+Used in: `src/vendor/bklit/`
 
 ```
 MIT License
