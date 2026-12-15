@@ -1,75 +1,397 @@
-/* Placeholder theme from the scaffold: the default tokens with this record's accent, and a one-gradient
-   background. The theme's builder replaces it.
-   Loaded with theme-mad-technology.js only when the record is picked. Every rule is scoped to html[data-theme='mad-technology'], so the
-   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+/* Mad Technology, "Chrome & Flame": the site as the record cover's 1970s comic page. A dusty pink sky printed in
+   fine diagonal line tone, flat red-orange flames with brush-ink outlines in the side margins, the cover itself in a
+   corner box, a chrome console drawn in hard bands, Side B as the cover's jade rubble, heavy black Kanit italics.
+   Loaded with theme-mad-technology.js only when the record is picked. Every rule is scoped to
+   html[data-theme='mad-technology'], so the file stays inert after another theme takes over.
+   See src/theme/themes/README.md. */
 
 html[data-theme='mad-technology'] {
   color-scheme: light;
 
-  --bg: #F4F1EA;
-  --surface: #FFFDF8;
+  --bg: #D6A3B9;
+  --surface: #F3F8F9;
   --field: #FFFFFF;
-  --ink: #170C79;
-  --text: #2A2550;
-  --muted: #5F5A82;
-  --line: rgba(23, 12, 121, 0.18);
-  --line-strong: rgba(23, 12, 121, 0.35);
+  --ink: #0E090C;
+  --text: #24171E;
+  --muted: #47283A;
+  --line: #0E090C33;
+  --line-strong: #0E090CB3;
 
-  --accent: #0B6A7C;
-  --accent-fill: #0B6A7C;
-  --on-accent: #FFFFFF;
-  --btn-bg: #0B6A7C;
-  --btn-text: #FFFFFF;
-  --focus: #0B6A7C;
-  --shadow: rgba(23, 12, 121, 0.16);
+  --accent: #6A100C;
+  --accent-fill: #97190A;
+  --on-accent: #FADE1D;
+  --btn-bg: #FADE1D;
+  --btn-text: #0E090C;
+  --focus: #0E090C;
+  --shadow: #3A142633;
 
-  --head-font: 'Bricolage Grotesque', 'Bricolage Fallback', 'Arial Narrow', Arial, sans-serif;
-  --head-weight: 800;
-  --head-weight-sub: 700;
-  --head-tracking: -0.035em;
-  --head-leading: 0.97;
+  --head-font: 'Kanit', 'mad-technology-fallback', 'mad-technology-fallback-bold', sans-serif;
+  --head-weight: 900;
+  --head-weight-sub: 800;
+  --head-tracking: -0.012em;
+  --head-leading: 1.02;
 
-  --panel-a: #DDE2F6;
-  --panel-b: #0F1529;
-  --panel-c: #EADFC9;
-  --thumb-bg: #E7E3DA;
-  --device: #14122B;
+  --panel-a: #D1EBFB;
+  --panel-b: #0E090C;
+  --panel-c: #D8E5CE;
+  --thumb-bg: #E6CED8;
+  --device: #0E090C;
   --img-filter: none;
 
-  --vinyl-a: #14122B;
-  --vinyl-b: #25224C;
-  --label: #FFD400;
-  --label-ink: #0A0F14;
+  --vinyl-a: #0B0708;
+  --vinyl-b: #73120E;
+  --label: #FADE1D;
+  --label-ink: #0E090C;
 
-  --band-bg: #0A0F14;
-  --band-ink: #F4F1EA;
-  --band-muted: #C9C3EA;
-  --band-accent: #3FE0FF;
-  --band-line: rgba(244, 241, 234, 0.3);
+  --band-bg: #A8C593;
+  --band-ink: #0E090C;
+  --band-muted: #1B363D;
+  --band-accent: #6A100C;
+  --band-line: #0E090C99;
 
-  --plinth: #F4F1EA;
-  --plinth-edge: #F4F1EA;
-  --plinth-ink: #170C79;
-  --plinth-muted: #5F5A82;
-  --plinth-accent: #0B6A7C;
-  --plinth-line: rgba(23, 12, 121, 0.28);
+  --plinth: #EEF5F8;
+  --plinth-edge: #0E090C;
+  --plinth-ink: #0E090C;
+  --plinth-muted: #33424C;
+  --plinth-accent: #285474;
+  --plinth-line: #0E090C99;
 
-  --deck-accent: #0B6A7C;
-  --deck-on-accent: #FFFFFF;
-  --screen-bg: #14122B;
-  --screen-ink: #F4F1EA;
-  --screen-muted: #B9B5D6;
-  --screen-accent: #3FE0FF;
+  --deck-accent: #FC2F02;
+  --deck-on-accent: #0E090C;
+  --screen-bg: #0E090C;
+  --screen-ink: #F3F8F9;
+  --screen-muted: #A8C1D1;
+  --screen-accent: #FC2F02;
 
-  --spin: 1.8s;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --reveal-shift: 18px;
-  --reveal-time: 0.6s;
+  /* The panel slam: fast arrivals that overshoot a little and stop dead; a 45 rpm platter (two beats at 90 BPM). */
+  --spin: 1.333s;
+  --ease: cubic-bezier(0.25, 1.45, 0.45, 1);
+  --reveal-shift: 14px;
+  --reveal-time: 0.333s;
+
+  /* Private art colours, sampled from the cover. */
+  --mad-technology-ink: #0E090C;
+  --mad-technology-flame: #FC2F02;
+  --mad-technology-flame-hot: #FF5A1F;
+  --mad-technology-yellow: #FADE1D;
+  --mad-technology-chrome: #F3F8F9;
+  --mad-technology-sky: #59B6F2;
+  --mad-technology-sky-pale: #D8EDF9;
+  --mad-technology-steel: #386F94;
+  --mad-technology-rock-lit: #B5D09A;
+  --mad-technology-rock: #639477;
+  --mad-technology-rock-shadow: #234B56;
+  --mad-technology-strobe-light: #3A2E36;
+  --mad-technology-strobe-dark: #120C10;
 }
 
-/* The page background: one static gradient from the page colour. */
+/* Stand-ins for Kanit italic 900 while it loads, as wide as it at 100px (a sample of the site's headings) and with
+   its ascent and descent (Chrome scales the overrides by size-adjust, so they are divided by it). The heading asks
+   for italic, which the browser slants. Arial Black where it is installed (Windows, macOS), else Arial Bold. */
+@font-face {
+  font-family: 'mad-technology-fallback';
+  src: local('Arial Black'), local('Arial-Black');
+  font-weight: 100 900;
+  size-adjust: 86.77%;
+  ascent-override: 126.78%;
+  descent-override: 46.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'mad-technology-fallback-bold';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 100 900;
+  size-adjust: 100.62%;
+  ascent-override: 109.32%;
+  descent-override: 39.75%;
+  line-gap-override: 0%;
+}
+
+/* ── Site parts, paint only ──────────────────────────────────────── */
+
+/* Only italic faces are loaded: heavy black italics. */
+html[data-theme='mad-technology'] .display {
+  font-style: italic;
+}
+
+/* The headline gets a flame-red offset, like a comic title's colour plate printed off register. */
+html[data-theme='mad-technology'] .hero__title {
+  text-shadow: 0.045em 0.045em 0 var(--mad-technology-flame);
+}
+
+/* The header stays flat --bg, like a masthead strip, with an ink rule along its foot. The rule is drawn inside
+   the header, so it never lies over a line of text scrolling out from under it. */
+html[data-theme='mad-technology'] .site-header {
+  box-shadow: inset 0 -2px 0 var(--mad-technology-ink);
+}
+
+/* Main buttons: the caption box. The border the site already draws turns ink, with a hard comic shadow that a
+   press pushes the button into. */
+html[data-theme='mad-technology'] .btn--primary {
+  border-color: var(--mad-technology-ink);
+  box-shadow: 3px 3px 0 var(--mad-technology-ink);
+}
+
+html[data-theme='mad-technology'] .btn--primary:hover {
+  box-shadow: 5px 5px 0 var(--mad-technology-ink);
+}
+
+html[data-theme='mad-technology'] .btn--primary:active {
+  box-shadow: 1px 1px 0 var(--mad-technology-ink);
+}
+
+/* Chrome console: hard bands, a sky rim on top, steel at the bottom, an ink outline and a hard shadow. The rim
+   (10px) and the steel (6px) stay inside the plinth's padding (16px or more), away from its text. */
+html[data-theme='mad-technology'] .plinth {
+  background: linear-gradient(180deg, var(--mad-technology-chrome) 0 34%, var(--mad-technology-sky-pale) 34% 52%, var(--plinth) 52% 100%);
+  box-shadow: inset 0 10px 0 var(--mad-technology-sky), inset 0 -6px 0 var(--mad-technology-steel),
+    0 0 0 1.5px var(--mad-technology-ink), 6px 6px 0 1.5px var(--mad-technology-ink);
+}
+
+html[data-theme='mad-technology'] .deck-btn:not(:disabled) {
+  box-shadow: 3px 3px 0 var(--mad-technology-ink);
+}
+
+html[data-theme='mad-technology'] .deck-btn--primary {
+  border-color: var(--mad-technology-ink);
+}
+
+/* The site's mix would be #DB2A03, where the ink label is 4.09:1; this hotter flame keeps 6.33:1. */
+html[data-theme='mad-technology'] .deck-btn--primary:hover:not(:disabled) {
+  background: var(--mad-technology-flame-hot);
+}
+
+/* The strobe is drawn by the deck slot (DeckRing.jsx), under the mat and the record, with the burning ticks on
+   it: the slot paints before .deck__strobe, so the site's own strobe gives way and keeps only its shadows. */
+html[data-theme='mad-technology'] .deck__strobe {
+  background: transparent;
+}
+
+/* The loudness trace (Bklit bars): the part still to come is pencilled in hatching along the page's line-tone
+   angle, the part played is inked in flame; a yellow needle and crosshair. The mask is static. */
+html[data-theme='mad-technology'] .sparkline__layer--rest {
+  mask-image: repeating-linear-gradient(140deg, #000 0 2px, transparent 2px 3.5px);
+}
+
+html[data-theme='mad-technology'] .sparkline__layer--rest .sparkline__bars {
+  fill-opacity: 0.62;
+}
+
+html[data-theme='mad-technology'] .sparkline__crosshair {
+  stroke: var(--mad-technology-yellow);
+  stroke-opacity: 1;
+}
+
+html[data-theme='mad-technology'] .levels__head,
+html[data-theme='mad-technology'] .levels__head::before {
+  background: var(--mad-technology-yellow);
+}
+
+/* ── The page background (Backdrop.jsx) ─────────────────────────── */
+
 html[data-theme='mad-technology'] .mad-technology-backdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(165deg, var(--bg) 15%, #E3EEF0 100%);
+  overflow: hidden;
+  contain: strict;
+  container-type: size;
+  /* The side margin outside the text column (.shell is 1200px at most, with --gutter inside it). 100cqw is this
+     root's width: the page's width without the scrollbar. */
+  --mad-technology-side: calc(max(0px, (100cqw - 1200px) / 2) + var(--gutter));
+}
+
+html[data-theme='mad-technology'] .mad-technology-gutter,
+html[data-theme='mad-technology'] .mad-technology-flames,
+html[data-theme='mad-technology'] .mad-technology-corner {
+  display: none;
+  position: absolute;
+}
+
+html[data-theme='mad-technology'] .mad-technology-gutter {
+  top: 0;
+  bottom: 0;
+  width: var(--mad-technology-side);
+}
+
+html[data-theme='mad-technology'] .mad-technology-gutter--left {
+  left: 0;
+  mask-image: linear-gradient(to left, transparent, #000 8px);
+}
+
+html[data-theme='mad-technology'] .mad-technology-gutter--right {
+  right: 0;
+  mask-image: linear-gradient(to right, transparent, #000 8px);
+}
+
+/* A column ends 6px before the text column, and an SVG clips its own drawing, so no sway or flare crosses it. */
+html[data-theme='mad-technology'] .mad-technology-flames {
+  --mad-technology-col: min(360px, calc(var(--mad-technology-side) - 6px));
+  bottom: 0;
+  width: var(--mad-technology-col);
+  height: min(64lvh, calc(var(--mad-technology-col) * 3.4));
+  transform-origin: 50% 100%;
+}
+
+html[data-theme='mad-technology'] .mad-technology-flames--left {
+  left: 0;
+}
+
+html[data-theme='mad-technology'] .mad-technology-flames--right {
+  right: 0;
+}
+
+/* Flat flames, as on the cover: no cores, no gradients, no glow. */
+html[data-theme='mad-technology'] .mad-technology-flame {
+  fill: var(--mad-technology-flame);
+  stroke: var(--mad-technology-ink);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* The corner box: the cover, whole, tilted in a black frame with a hard shadow. Its rest pose uses `rotate`, so an
+   inline transform adds to it. The ground colour is the cover's sky, until the picture is in. The picture stays
+   inside the frame (no tiles under the border), so the frame's edges look the same however it was decoded. */
+html[data-theme='mad-technology'] .mad-technology-corner {
+  --mad-technology-box: min(176px, calc(var(--mad-technology-side) - 40px));
+  width: var(--mad-technology-box);
+  height: var(--mad-technology-box);
+  left: calc((var(--mad-technology-side) - var(--mad-technology-box)) / 2);
+  top: calc(var(--now-bar-h) + var(--header-h) + 32px);
+  border: 3px solid var(--mad-technology-ink);
+  background-color: #B87390;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-clip: padding-box;
+  box-shadow: 5px 5px 0 var(--mad-technology-ink);
+  rotate: -3deg;
+}
+
+@media (min-width: 960px) {
+  html[data-theme='mad-technology'] .mad-technology-gutter,
+  html[data-theme='mad-technology'] .mad-technology-flames {
+    display: block;
+  }
+}
+
+@media (max-width: 1279.98px) {
+  html[data-theme='mad-technology'] .mad-technology-flame {
+    stroke-width: 1.5px;
+  }
+}
+
+@media (min-width: 1360px) and (min-height: 760px) {
+  html[data-theme='mad-technology'] .mad-technology-corner {
+    display: block;
+  }
+}
+
+/* ── Side B (BandLayer.jsx): the cover's rubble ─────────────────── */
+
+html[data-theme='mad-technology'] .mad-technology-band {
+  position: absolute;
+  inset: 0;
+}
+
+/* Always inside .band__inner's bottom padding, clamp(56px, 8vw, 96px), with room to spare: no text over it. */
+html[data-theme='mad-technology'] .mad-technology-band__strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(44px, 7vw, 84px);
+}
+
+html[data-theme='mad-technology'] .mad-technology-band__flames {
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+}
+
+html[data-theme='mad-technology'] .mad-technology-rock__lit {
+  fill: var(--mad-technology-rock-lit);
+}
+
+html[data-theme='mad-technology'] .mad-technology-rock__mid {
+  fill: var(--mad-technology-rock);
+}
+
+html[data-theme='mad-technology'] .mad-technology-rock__shadow {
+  fill: var(--mad-technology-rock-shadow);
+}
+
+html[data-theme='mad-technology'] .mad-technology-rock__outline,
+html[data-theme='mad-technology'] .mad-technology-rock__lines {
+  fill: none;
+  stroke: var(--mad-technology-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+html[data-theme='mad-technology'] .mad-technology-rock__outline {
+  stroke-width: 2.5px;
+}
+
+html[data-theme='mad-technology'] .mad-technology-rock__lines {
+  stroke-width: 1.5px;
+}
+
+@media (max-width: 599.98px) {
+  html[data-theme='mad-technology'] .mad-technology-rock__outline,
+  html[data-theme='mad-technology'] .mad-technology-band .mad-technology-flame {
+    stroke-width: 1.5px;
+  }
+
+  html[data-theme='mad-technology'] .mad-technology-rock__lines {
+    stroke-width: 1px;
+  }
+}
+
+/* ── The deck slot (DeckRing.jsx): the strobe catches fire ──────── */
+
+html[data-theme='mad-technology'] .mad-technology-deck {
+  position: absolute;
+  inset: 0;
+}
+
+/* 72 strobe wedges (the site draws 90), so the burning ticks sit exactly on them. Placed as .deck__strobe. */
+html[data-theme='mad-technology'] .mad-technology-deck__strobe {
+  position: absolute;
+  left: 4%;
+  top: 12%;
+  width: 82%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--mad-technology-strobe-light) 0deg 1.6deg, var(--mad-technology-strobe-dark) 1.6deg 5deg);
+}
+
+html[data-theme='mad-technology'] .mad-technology-deck__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 45% 53%;
+}
+
+html[data-theme='mad-technology'] .mad-technology-deck__lit {
+  fill: none;
+  stroke: var(--mad-technology-flame);
+  stroke-width: 1.1;
+}
+
+html[data-theme='mad-technology'] .mad-technology-deck__head {
+  fill: none;
+  stroke: var(--mad-technology-yellow);
+  stroke-width: 1.5;
+}
+
+html[data-theme='mad-technology'] .mad-technology-shards {
+  position: absolute;
+  pointer-events: none;
 }
