@@ -4598,6 +4598,13 @@ h2:focus-visible {
     text-combine-upright: all;
   }
 
+  /* Chrome stops responding laying out a combined number in forced colours. */
+  @media (forced-colors: active) {
+    .sleeve__no {
+      text-combine-upright: none;
+    }
+  }
+
   .sleeve__obi-title {
     max-width: none;
     max-height: 64%;
