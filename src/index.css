@@ -228,14 +228,27 @@ summary {
   display: none;
 }
 
-/* The default theme's own background layer and band decoration carry
-   data-base-layer. Under a record theme they are hidden; a theme brings them
-   back with html[data-theme='<id>'] [data-base-layer] { display: ... }. */
-:where(html[data-theme]:not([data-theme='default'])) [data-base-layer] {
-  display: none;
+/* The default theme's own background, the liner-note print, takes its
+   display from --base-layer: its paper and Side B's marks are elements
+   marked data-base-layer, the rest is drawn by the sections' ::before and
+   ::after ("Liner-note print" below). This one switch hides all of it under
+   a record theme. A theme brings the paper and Side B's marks back with
+   html[data-theme='<id>'] [data-base-layer] { display: block; }. */
+:where(html[data-theme]:not([data-theme='default'])) {
+  --base-layer: none;
 }
 
+[data-base-layer] {
+  display: var(--base-layer, block);
+}
+
+/* On paper and in forced colours the print goes too: there its outlined
+   words would turn into solid text. */
 @media print, (forced-colors: active) {
+  :root {
+    --base-layer: none;
+  }
+
   .theme-backdrop,
   .theme-band-layer,
   .theme-slot {
@@ -3082,81 +3095,225 @@ h2:focus-visible {
 
 /* The stand-in for the lazy turntable is as tall as the mounted section, so
    the page below it does not move when the section mounts. The heights were
-   measured at every width from 320 to 1400px, with the deck idle and the
-   default theme. The section grows with the screen (the deck is as wide as
-   the plinth, a cover a third of the row) and gets shorter wherever a line
-   un-wraps or a row is saved, so each rule below is one straight run of that
-   curve. Measure again after changing any text, size or spacing in Side B.
-   The loudness trace on the screen (44px up to 600px, 56px above) is in these
-   numbers; from 966px it makes the console taller than the deck up to about
-   1096px, which is the max() line there. */
+   measured every 2px from 320 to 1440px, with the deck idle and the default
+   theme (build4 standin-probe). The section grows with the screen (the pile
+   and the deck scale with it) and gets shorter wherever a title or artist in
+   the crate's index un-wraps, so each rule below is one straight run of that
+   curve; the short runs between 965 and 1000px are index rows un-wrapping
+   one by one. From 1200px the index rows are 44px for touch and 34px with a
+   mouse, hence the last two rules. Measure again after changing any text,
+   size or spacing in Side B. */
 .deferred-section--records {
-  min-height: calc(1169.9px + 128.25vw);
+  min-height: calc(1810.3px + 158vw);
 }
 
-@media (min-width: 338px) {
+@media (min-width: 327px) {
   .deferred-section--records {
-    min-height: calc(1096.7px + 128.25vw);
+    min-height: calc(1801.4px + 155vw);
   }
 }
 
-@media (min-width: 370.5px) {
+@media (min-width: 331px) {
   .deferred-section--records {
-    min-height: calc(1063.1px + 128.25vw);
+    min-height: calc(4048.5px - 530vw);
   }
 }
 
-@media (min-width: 422px) {
+@media (min-width: 337px) {
   .deferred-section--records {
-    min-height: calc(1040.3px + 128.25vw);
+    min-height: calc(1709.5px + 158.04vw);
   }
 }
 
-@media (min-width: 480px) {
+@media (min-width: 351px) {
   .deferred-section--records {
-    min-height: calc(1078.2px + 108.26vw);
+    min-height: calc(1705.5px + 157.98vw);
   }
 }
 
-@media (min-width: 528px) {
+@media (min-width: 367px) {
   .deferred-section--records {
-    min-height: calc(1426.3px + 30vw);
+    min-height: calc(1701.3px + 150.54vw);
+  }
+}
+
+@media (min-width: 383px) {
+  .deferred-section--records {
+    min-height: calc(1879.9px + 100vw);
+  }
+}
+
+@media (min-width: 387px) {
+  .deferred-section--records {
+    min-height: calc(1866.2px + 100vw);
+  }
+}
+
+@media (min-width: 479px) {
+  .deferred-section--records {
+    min-height: calc(4088.2px - 375vw);
+  }
+}
+
+@media (min-width: 483px) {
+  .deferred-section--records {
+    min-height: calc(1821.9px + 95.25vw);
+  }
+}
+
+@media (min-width: 517px) {
+  .deferred-section--records {
+    min-height: 2312.7px;
+  }
+}
+
+@media (min-width: 527px) {
+  .deferred-section--records {
+    min-height: 2276.7px;
+  }
+}
+
+@media (min-width: 567px) {
+  .deferred-section--records {
+    min-height: 2267.2px;
+  }
+}
+
+@media (min-width: 577px) {
+  .deferred-section--records {
+    min-height: 2244.8px;
+  }
+}
+
+@media (min-width: 583px) {
+  .deferred-section--records {
+    min-height: 2235.3px;
   }
 }
 
 @media (min-width: 600.02px) {
   .deferred-section--records {
-    min-height: calc(1805px + 9.88vw);
+    min-height: calc(2218.6px + 4.71vw);
+  }
+}
+
+@media (min-width: 680px) {
+  .deferred-section--records {
+    min-height: calc(1984.6px + 5vw);
+  }
+}
+
+@media (min-width: 685px) {
+  .deferred-section--records {
+    min-height: calc(1863.1px + 18.91vw);
   }
 }
 
 @media (min-width: 749px) {
   .deferred-section--records {
-    min-height: calc(1304.3px + 22vw);
+    min-height: calc(1413.6px + 24.07vw);
   }
 }
 
-@media (min-width: 753px) {
+@media (min-width: 923px) {
   .deferred-section--records {
-    min-height: calc(1118.5px + 24.29vw);
+    min-height: calc(1397.3px + 25.89vw);
   }
 }
 
 @media (min-width: 939px) {
   .deferred-section--records {
-    min-height: calc(1048.9px + 25.54vw);
+    min-height: calc(1341.7px + 25.64vw);
   }
 }
 
-@media (min-width: 966px) {
+@media (min-width: 960px) {
   .deferred-section--records {
-    min-height: max(966.6px + 24.46vw, min(473.4px + 69.45vw, 907.1px + 29.9vw));
+    min-height: calc(1243.3px + 27.5vw);
   }
 }
 
-@media (min-width: 1134px) {
+@media (min-width: 965px) {
   .deferred-section--records {
-    min-height: min(811px + 23.56vw, 994.5px + 8.76vw, 1114px);
+    min-height: 1415.5px;
+  }
+}
+
+@media (min-width: 967px) {
+  .deferred-section--records {
+    min-height: calc(1203.8px + 20vw);
+  }
+}
+
+@media (min-width: 975px) {
+  .deferred-section--records {
+    min-height: 1380.5px;
+  }
+}
+
+@media (min-width: 977px) {
+  .deferred-section--records {
+    min-height: calc(1142.1px + 22.5vw);
+  }
+}
+
+@media (min-width: 985px) {
+  .deferred-section--records {
+    min-height: 1345.3px;
+  }
+}
+
+@media (min-width: 987px) {
+  .deferred-section--records {
+    min-height: calc(1079.5px + 25vw);
+  }
+}
+
+@media (min-width: 991px) {
+  .deferred-section--records {
+    min-height: calc(1113.3px + 20vw);
+  }
+}
+
+@media (min-width: 997px) {
+  .deferred-section--records {
+    min-height: calc(1044.8px + 25vw);
+  }
+}
+
+@media (min-width: 1001px) {
+  .deferred-section--records {
+    min-height: calc(1022.5px + 25.55vw);
+  }
+}
+
+@media (min-width: 1093px) {
+  .deferred-section--records {
+    min-height: calc(975.1px + 29.99vw);
+  }
+}
+
+@media (min-width: 1200px) {
+  .deferred-section--records {
+    min-height: calc(1204.7px + 8.9vw);
+  }
+}
+
+@media (min-width: 1385px) {
+  .deferred-section--records {
+    min-height: 1327px;
+  }
+}
+
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  .deferred-section--records {
+    min-height: calc(1124.7px + 8.9vw);
+  }
+}
+
+@media (min-width: 1385px) and (hover: hover) and (pointer: fine) {
+  .deferred-section--records {
+    min-height: calc(1222.1px + 1.8vw);
   }
 }
 
@@ -3488,7 +3645,10 @@ h2:focus-visible {
   background: var(--disc-label);
   color: var(--disc-label-ink);
   font-family: var(--font-body);
-  font-size: clamp(6px, 3.3cqw, 11px);
+  /* Inside its padding the label is 26cqw wide, and a letter here takes about
+     0.8em: a title's longest word (--label-word letters) is set small enough
+     to fit, so "Kapanganakan" does not run off the label onto the grooves. */
+  font-size: clamp(6px, min(3.3cqw, 31cqw / var(--label-word, 1)), 11px);
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.2;
@@ -3944,7 +4104,12 @@ h2:focus-visible {
   color: var(--plinth-ink);
 }
 
-/* Crate */
+/* Crate: a pile of sleeves dropped on a table, and beside it (under it on
+   phones) an index of the same records. Every sleeve lies in the same spot;
+   its place in the pile (--rank, 0 is the top) moves it back by one strip,
+   and --nudge-x, --nudge-y and --turn (fixed numbers from VinylPlayer.jsx)
+   leave the pile untidy. Under 960px the sleeves behind the top one show
+   their top edge; from 960px their left edge, like a hand of cards. */
 .crate {
   display: flex;
   flex-direction: column;
@@ -3969,54 +4134,83 @@ h2:focus-visible {
   color: var(--band-muted);
 }
 
-.crate__grid {
-  list-style: none;
+.crate__body {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
-  gap: 28px 32px;
-  margin: 0;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
 }
 
-.sleeve {
-  --sleeve: 140px;
+.crate__pile {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
 }
 
-.sleeve__art {
+.pile {
+  --S: min(220px, 58vw);
+  --strip: 50px;
+  --step-x: 0px;
+  --step-y: calc(var(--strip) * -1);
+  --jitter: 0.5;
   position: relative;
-  flex: none;
-  width: calc(var(--sleeve) * 1.3);
-  height: var(--sleeve);
+  isolation: isolate;
+  width: calc(var(--S) * 1.3);
+  height: calc(var(--S) + (var(--n, 8) - 1) * var(--strip));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sleeve {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--S);
+  height: var(--S);
+  translate:
+    calc(var(--rank) * var(--step-x) + var(--nudge-x) * var(--jitter) * 1px)
+    calc(var(--rank) * var(--step-y) + var(--nudge-y) * var(--jitter) * 1px);
+  rotate: calc(var(--turn) * var(--jitter) * 1deg);
+  transition: translate var(--t-move) var(--ease), rotate var(--t-move) var(--ease);
+}
+
+.sleeve__art {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.sleeve.is-top .sleeve__art {
   cursor: grab;
 }
 
-.sleeve.is-loaded .sleeve__art {
+.sleeve.is-top.is-loaded .sleeve__art {
   cursor: default;
 }
 
 .sleeve__disc {
   position: absolute;
-  left: calc(var(--sleeve) * 0.28);
-  top: calc(var(--sleeve) * 0.065);
-  width: calc(var(--sleeve) * 0.87);
-  height: calc(var(--sleeve) * 0.87);
+  left: 4%;
+  top: 4%;
+  width: 92%;
+  height: 92%;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
-  transition: transform 0.35s var(--ease), opacity 0.3s ease;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 8px 18px rgba(0, 0, 0, 0.3);
+  transition: translate var(--t-open) var(--ease), opacity var(--t-move) ease;
 }
 
-.sleeve:hover .sleeve__disc,
-.sleeve__art:focus-within .sleeve__disc {
-  transform: translateX(calc(var(--sleeve) * 0.23));
+/* The top record peeks out of its sleeve once the sleeve has settled. The
+   one on the platter has left its sleeve empty. */
+.sleeve.is-top .sleeve__disc {
+  translate: 30% 0;
+  transition-delay: calc(var(--t-move) * 0.6);
 }
 
-.sleeve.is-loaded .sleeve__disc {
-  opacity: 0.12;
-  transform: none;
+.sleeve.is-top.is-loaded .sleeve__disc {
+  translate: none;
+  opacity: 0;
 }
 
 .sleeve.is-dragging .sleeve__disc {
@@ -4025,26 +4219,25 @@ h2:focus-visible {
 
 .sleeve__cover {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--sleeve);
-  height: var(--sleeve);
+  inset: 0;
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  height: 100%;
   padding: 0;
   overflow: hidden;
   border: 0;
   border-radius: 3px;
-  background: #14122B;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  transition: transform 0.25s var(--ease);
+  background: var(--sleeve-paper, #14122B);
+  color: inherit;
+  text-align: left;
+  cursor: inherit;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 12px 26px rgba(0, 0, 0, 0.42);
 }
 
-.sleeve:not(.is-loaded) .sleeve__cover:hover {
-  transform: translateY(-3px);
-}
-
-.sleeve.is-loaded .sleeve__cover {
-  cursor: default;
+.sleeve__cover:focus-visible {
+  outline-color: var(--band-accent);
+  outline-offset: 4px;
 }
 
 .sleeve__cover img {
@@ -4053,88 +4246,475 @@ h2:focus-visible {
   object-fit: cover;
 }
 
-.sleeve__meta {
-  min-width: 0;
+/* The obi: a band round the sleeve's edge in the record's sleeve colours
+   (its theme's manifest: paper, ink, and the accent as a printed rule), with
+   its number, title and artist. It is what a sleeve under the top one
+   shows; the top one slips it off, so its whole cover shows. */
+.sleeve__obi {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
+  height: calc(var(--strip) - 8px);
+  padding-inline: 10px;
+  overflow: hidden;
+  background: var(--sleeve-paper);
+  color: var(--sleeve-ink);
+  box-shadow: inset 0 -3px 0 var(--sleeve-accent), 0 1px 0 rgba(0, 0, 0, 0.2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: translate var(--t-move) var(--ease), opacity var(--t-move) ease;
 }
 
-.sleeve__title {
+.sleeve.is-top .sleeve__obi {
+  translate: 0 -100%;
+  opacity: 0;
+}
+
+.sleeve__no {
+  flex: none;
+  font-weight: 700;
+}
+
+.sleeve__obi-title {
+  flex: none;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--head-font);
+  font-size: 15px;
+  font-weight: var(--head-weight-sub);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.sleeve__obi-artist {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The state of the top sleeve, as a sticker on its corner: 'Drag or tap'
+   or 'On deck'. */
+.sleeve__badge {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  padding: 5px 10px;
+  border-color: transparent;
+  background: var(--plinth);
+  color: var(--plinth-ink);
+  font-size: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.sleeve__badge.pill--on {
+  border-color: var(--deck-accent);
+  background: var(--deck-accent);
+  color: var(--deck-on-accent);
+}
+
+.sleeve:not(.is-top) .sleeve__badge {
+  visibility: hidden;
+}
+
+/* Under 680px the count heads the pile, so the top sleeve and the index
+   under it stay close to the platter. */
+.pile__count {
+  order: -1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
   margin: 0;
-  font-size: 22px;
-  line-height: 1.15;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--band-muted);
+  white-space: nowrap;
+}
+
+.pile__count > span:first-child {
+  color: var(--band-accent);
+}
+
+.pile__count-title {
+  overflow: hidden;
+  margin-left: 6px;
+  text-overflow: ellipsis;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The index: the same records, numbered. Each row is one button that brings
+   its record to the top of the pile; the number, artist and state are laid
+   over it and let the pointer through. */
+.crate__index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crate__row {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+}
+
+.crate__row > * {
+  grid-area: 1 / 1;
+}
+
+.crate__row .sleeve__title {
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.crate__pick {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 52px;
+  padding: 8px 10px 8px 36px;
+  overflow: hidden;
+  border: 1px solid var(--band-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--band-ink);
+  font-family: var(--head-font);
+  font-weight: var(--head-weight-sub);
   letter-spacing: -0.01em;
+  text-align: left;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  transition: background-color var(--t-tap) ease, border-color var(--t-tap) ease;
 }
 
-.sleeve__artist {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
+.crate__pick:focus-visible {
+  outline-color: var(--band-accent);
+  outline-offset: 2px;
+}
+
+.crate__row.is-top .crate__pick {
+  border-color: var(--band-accent);
+  background: color-mix(in srgb, var(--band-ink) 9%, transparent);
+}
+
+.crate__num,
+.crate__status {
+  pointer-events: none;
+}
+
+.crate__num {
+  align-self: center;
+  justify-self: start;
+  margin-left: 11px;
+  font-size: 12px;
   color: var(--band-muted);
 }
 
-.sleeve__badge {
-  margin-top: 6px;
+.crate__row.is-top .crate__num {
+  color: var(--band-accent);
 }
 
-/* Phones: the three sleeves sit side by side with the cover on top, so the
-   crate and the platter under it fit on one screen. */
-@media (max-width: 600px) {
-  .turntable {
-    gap: var(--gutter);
-  }
+.crate__name,
+.crate__artist {
+  display: block;
+}
 
-  .crate__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.crate__artist {
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+  color: var(--band-muted);
+}
+
+.crate__status {
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 7px 36px;
+  padding: 2px 8px;
+  font-size: 9.5px;
+}
+
+/* Phones: the record on the deck shows its state where the artist would
+   be. The artists are set a size smaller, so the longest credits take two
+   lines and the platter stays on the first screen after a pick. */
+@media (max-width: 679.98px) {
+  .crate__body {
     gap: 12px;
   }
 
-  .sleeve {
-    --sleeve: calc((100vw - 2 * var(--gutter) - 24px) / 3 / 1.18);
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+  .crate__index {
+    gap: 4px 8px;
   }
 
-  .sleeve__art {
-    width: calc(var(--sleeve) * 1.18);
+  .crate__pick {
+    padding: 6px 10px 6px 30px;
   }
 
-  /* The disc slides out less than on wide screens: it stays inside the gap
-     between two sleeves, and the last one does not widen the page. */
-  .sleeve:not(.is-loaded):hover .sleeve__disc,
-  .sleeve:not(.is-loaded) .sleeve__art:focus-within .sleeve__disc {
-    transform: translateX(calc(var(--sleeve) * 0.08));
+  .crate__num {
+    margin-left: 9px;
   }
 
-  /* Titles and artists wrap to different line counts. The artist line takes
-     up the slack, so the three pills sit on one line. */
-  .sleeve__meta,
-  .sleeve__artist {
-    flex-grow: 1;
+  .crate__artist {
+    font-size: 11px;
+    line-height: 1.25;
   }
 
-  .sleeve__title {
-    font-size: 15px;
+  .crate__status {
+    margin-left: 30px;
   }
 
-  .sleeve__artist {
-    font-size: 12px;
+  .crate__row.is-loaded .crate__artist {
+    display: none;
   }
 
-  .sleeve__badge {
-    padding: 4px 8px;
+  .crate__row.is-loaded .crate__pick {
+    padding-bottom: 25px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .crate__row:not(.is-top) .crate__pick:hover {
+    border-color: var(--band-muted);
+    background: color-mix(in srgb, var(--band-ink) 5%, transparent);
+  }
+}
+
+/* Pile and index side by side. */
+@media (min-width: 680px) {
+  .crate__body {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 36px;
+  }
+
+  .crate__index {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--band-line);
+  }
+
+  .crate__row .sleeve__title {
+    font-size: 16px;
+  }
+
+  .crate__pick {
+    min-height: 47px;
+    padding: 5px 136px 5px 46px;
+    border: 0;
+    border-bottom: 1px solid var(--band-line);
+    border-radius: 0;
+  }
+
+  .crate__row.is-top .crate__pick {
+    border-color: var(--band-line);
+    box-shadow: inset 3px 0 0 var(--band-accent);
+  }
+
+  .crate__num {
+    margin-left: 14px;
+  }
+
+  /* The state sits on the title's line, so the artist has the row's
+     whole width under it. */
+  .crate__artist {
+    margin: 0 -124px 0 0;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .pile__count {
+    order: 0;
+  }
+
+  .crate__status {
+    align-self: start;
+    justify-self: end;
+    margin: 6px 12px 0 0;
     font-size: 10px;
   }
 }
 
-/* The narrowest phones: "Drag or tap" still fits its column on one line. */
-@media (max-width: 342.98px) {
-  .sleeve__badge {
-    padding-inline: 6px;
-    letter-spacing: 0.04em;
+/* A hand of cards: the top sleeve on the right with its record peeking out,
+   the others fanned out to the left, each showing its obi. */
+@media (min-width: 960px) {
+  .crate__body {
+    gap: 48px;
+  }
+
+  .pile {
+    --S: clamp(220px, 21vw, 280px);
+    --strip: clamp(38px, 3.4vw, 48px);
+    --step-x: calc(var(--strip) * -1);
+    --step-y: -3px;
+    --jitter: 1;
+    width: calc(var(--S) * 1.3 + (var(--n, 8) - 1) * var(--strip));
+    height: calc(var(--S) + 44px);
+  }
+
+  .sleeve {
+    left: auto;
+    right: calc(var(--S) * 0.3);
+    bottom: 20px;
+  }
+
+  .sleeve__obi {
+    right: auto;
+    bottom: 0;
+    width: calc(var(--strip) - 6px);
+    height: auto;
+    justify-content: flex-start;
+    padding: 12px 0;
+    writing-mode: vertical-rl;
+    box-shadow: inset -3px 0 0 var(--sleeve-accent), 1px 0 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .sleeve.is-top .sleeve__obi {
+    translate: -100% 0;
+  }
+
+  .sleeve__no {
+    text-combine-upright: all;
+  }
+
+  .sleeve__obi-title {
+    max-width: none;
+    max-height: 64%;
+    font-size: clamp(13px, 1.1vw, 15px);
+  }
+
+  .crate__pile {
+    align-items: flex-start;
+  }
+}
+
+/* Wide screens: the index reads like the back of a sleeve, one line a
+   record, and the crate stays short enough that the pile and the platter
+   are on screen together for a drag. */
+@media (min-width: 1200px) {
+  .pile {
+    --S: clamp(220px, 17vw, 250px);
+    height: calc(var(--S) + 30px);
+  }
+
+  .pile__count {
+    display: none;
+  }
+
+  .crate__pick {
+    position: relative;
+    min-height: 44px;
+    padding: 0 calc(50% + 10px) 0 46px;
+    line-height: 43px;
+  }
+
+  /* A long artist takes two short lines in the row rather than being cut. */
+  .crate__artist {
+    position: absolute;
+    inset: 0 12px 0 calc(50% + 10px);
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+
+  .crate__status {
+    align-self: center;
+    justify-self: start;
+    margin: 0 0 0 calc(50% + 10px);
+  }
+
+  .crate__row.is-loaded .crate__artist {
+    display: none;
+  }
+}
+
+/* With a mouse the rows can be shorter, which keeps the pile and the
+   platter on one 900px-high screen for a drag. Touch keeps 44px rows. */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  .crate__pick {
+    min-height: 34px;
+    line-height: 33px;
+  }
+}
+
+/* Touch screens from 960px: each strip of the hand is at least 46px wide
+   and the pile is as tidy as on phones, so every sleeve under the top one
+   still shows a 44px target. The sleeves are set smaller by the same total,
+   so the pile, and the index beside it, keep their widths. */
+@media (min-width: 960px) and (pointer: coarse) {
+  .pile {
+    --jitter: 0.5;
+    --strip-fine: clamp(38px, 3.4vw, 48px);
+    --strip: clamp(46px, 3.4vw, 48px);
+    --S: calc(clamp(220px, 21vw, 280px) - (var(--n, 8) - 1) * (var(--strip) - var(--strip-fine)) / 1.3);
+  }
+}
+
+@media (min-width: 1200px) and (pointer: coarse) {
+  .pile {
+    --S: calc(clamp(220px, 17vw, 250px) - (var(--n, 8) - 1) * (var(--strip) - var(--strip-fine)) / 1.3);
+  }
+}
+
+/* Mouse, full profile: a sleeve under the top one lifts out a little. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'] .sleeve__art {
+    transition: translate var(--t-tap) var(--ease);
+  }
+
+  html[data-performance='full'] .sleeve:not(.is-top):hover .sleeve__art {
+    translate: 0 -10px;
+  }
+}
+
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'] .sleeve:not(.is-top):hover .sleeve__art {
+    translate: -14px -6px;
+  }
+}
+
+/* The sleeve brought to the top lifts out of the pile on its way. A direct
+   response, so on every profile; never under reduced motion. Two names, so
+   the animation starts again for every pick. */
+@media (prefers-reduced-motion: no-preference) {
+  .sleeve[data-pull='a'] .sleeve__art {
+    animation: pile-pull-a var(--t-move) var(--ease);
+  }
+
+  .sleeve[data-pull='b'] .sleeve__art {
+    animation: pile-pull-b var(--t-move) var(--ease);
+  }
+}
+
+@keyframes pile-pull-a {
+  45% {
+    transform: translateY(-14px) rotate(-2deg) scale(1.04);
+  }
+}
+
+@keyframes pile-pull-b {
+  45% {
+    transform: translateY(-14px) rotate(-2deg) scale(1.04);
   }
 }
 
@@ -4945,6 +5525,320 @@ html:has(dialog.sheet--lightbox[open]) {
 }
 
 /* ─────────────────────────────────────────────────────────────────
+   Liner-note print
+
+   The paper is printed like an inner sleeve: a fine grain over the whole
+   page; on each section a crop mark at its top corners, a registration
+   mark, and the section's side set very large in outline above its
+   heading; halftone fields that fade in from the page edges and into the
+   space above the heading. Everything is drawn in the theme's tokens and
+   sits behind the content: on the page at z-index -1 in the root stacking
+   context (above the page colour, under everything else), and in the band
+   before .band__inner in the markup. The halftone stops short of every
+   line of text, and the grain is the paper's own lighter colour, so no
+   text loses contrast. On the full profile the halftone moves a little
+   with the scroll (motion section).
+
+   It is the default theme's background. The paper (.site__print) and
+   Side B's marks (.band__print) are elements marked data-base-layer; the
+   rest hangs off the sections as ::before and ::after. All of it takes its
+   display from --base-layer, which the switch under "Theme hosts" sets to
+   none under a record theme.
+   ───────────────────────────────────────────────────────────────── */
+.section::before,
+.section::after,
+.hero::before,
+.hero::after,
+.hero__visual::before,
+.sleeve-art::before,
+.band::before {
+  display: var(--base-layer, block);
+}
+
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 -1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --dot: color-mix(in srgb, var(--accent-fill) 30%, transparent);
+  --mark: var(--line-strong);
+  --tick: 22px;
+  --tick-gap: 10px;
+  /* How far the text column is from the window's edge. */
+  --edge: max(var(--gutter), 50vw - 600px + var(--gutter));
+}
+
+@media (max-width: 600px) {
+  :root {
+    --tick: 12px;
+    --tick-gap: 5px;
+  }
+}
+
+.site {
+  position: relative;
+}
+
+/* The paper: the first child of .site, as tall as the page. */
+.site__print {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.site__print::before,
+.site__print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.site__print::before {
+  background: var(--field);
+  -webkit-mask: var(--grain) 0 0 / 180px 180px;
+  mask: var(--grain) 0 0 / 180px 180px;
+}
+
+/* A few darker fibres in the ink, far fainter, so the grain has tooth. At
+   more than 1% they take the accent eyebrows under 4.5:1 on the paper. */
+.site__print::after {
+  background: var(--ink);
+  opacity: 0.01;
+  -webkit-mask: var(--grain) 90px 60px / 240px 240px;
+  mask: var(--grain) 90px 60px / 240px 240px;
+}
+
+.section,
+.hero {
+  position: relative;
+}
+
+/* The marks and a catalogue word in the gap above the heading. The words are
+   the site's own, never the eyebrow right under them. --trim-x is where the
+   text column starts inside the box, --print-gap the gap above the heading
+   and --trim-y the line the marks stand on. */
+.section::before,
+.band__print::before {
+  --trim-y: calc(var(--print-gap) * 0.5);
+  --print-size: min(var(--print-gap) * 0.92, (100vw - 2 * var(--gutter)) / var(--print-chars, 8) / 0.6);
+  content: var(--print-word, '');
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  padding: calc(var(--print-gap) * 0.06) var(--trim-x) 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) left calc(var(--trim-x) - var(--tick-gap) - var(--tick)) top var(--trim-y) / var(--tick) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left var(--trim-x) top calc(var(--trim-y) - var(--tick-gap) - var(--tick)) / 1px var(--tick) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right calc(var(--trim-x) - var(--tick-gap) - var(--tick)) top var(--trim-y) / var(--tick) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right calc(var(--trim-x) - 1px) top calc(var(--trim-y) - var(--tick-gap) - var(--tick)) / 1px var(--tick) no-repeat,
+    radial-gradient(circle, transparent 0 6px, var(--mark) 6px 7px, transparent 7px) left calc(var(--trim-x) + 16px) top calc(var(--trim-y) - 30px) / 22px 22px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left calc(var(--trim-x) + 26.5px) top calc(var(--trim-y) - 34px) / 1px 30px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left calc(var(--trim-x) + 12px) top calc(var(--trim-y) - 19.5px) / 30px 1px no-repeat;
+  color: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--print-size);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-align: right;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-text-stroke: 1px var(--print-ink, color-mix(in srgb, var(--ink) 22%, transparent));
+}
+
+.section::before {
+  --trim-x: var(--gutter);
+  --print-gap: var(--section-gap);
+}
+
+/* Phones: the word is set smaller in the middle of the gap, clear of the
+   line above it and the eyebrow under it. */
+@media (max-width: 600px) {
+  .section::before,
+  .band__print::before {
+    --print-size: min(var(--print-gap) * 0.42, (100vw - 2 * var(--gutter)) / var(--print-chars, 8) / 0.6);
+    padding-top: calc((var(--print-gap) - var(--print-size)) / 2);
+  }
+}
+
+#work {
+  --print-word: 'Tracklist' / '';
+  --print-chars: 9;
+}
+
+#operations {
+  --print-word: 'Automated' / '';
+  --print-chars: 9;
+}
+
+#experience {
+  --print-word: 'Now' / '';
+  --print-chars: 3;
+}
+
+#about {
+  --print-word: 'How I work' / '';
+  --print-chars: 10;
+}
+
+#contact {
+  --print-word: 'Open to freelance' / '';
+  --print-chars: 17;
+}
+
+/* Halftone, the width of the window: a field at the left edge near the top,
+   one at the right edge lower down, and one above the heading. Each fades
+   out before it reaches the text column or the eyebrow. */
+.section::after,
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--dot) 0 1.25px, transparent 1.75px) 0 0 / 8px 8px;
+  -webkit-mask: var(--print-fields);
+  mask: var(--print-fields);
+}
+
+.section {
+  --print-fields:
+    radial-gradient(closest-side, #000 30%, transparent) left calc(-1 * var(--edge)) top 4% / calc(2 * var(--edge)) min(72%, 620px) no-repeat,
+    radial-gradient(closest-side, #000 30%, transparent) right calc(-1 * var(--edge)) bottom 6% / calc(2 * var(--edge)) min(64%, 540px) no-repeat,
+    radial-gradient(closest-side, #000 20%, transparent) left calc(var(--edge) + 4vw) top calc(var(--section-gap) * -0.25) / min(64vw, 760px) var(--section-gap) no-repeat;
+}
+
+/* The hero: a field at the right edge and a halftone disc behind the
+   sleeve, like the shadow of the record on a printed sleeve. */
+.hero {
+  --print-fields:
+    radial-gradient(closest-side, #000 30%, transparent) right calc(-1 * var(--edge)) top 18% / calc(2 * var(--edge)) 70% no-repeat,
+    radial-gradient(closest-side, #000 30%, transparent) left calc(-1 * var(--edge)) bottom 0 / calc(2 * var(--edge)) 46% no-repeat;
+}
+
+.hero__visual {
+  position: relative;
+}
+
+.hero__visual::before {
+  content: '';
+  position: absolute;
+  inset: -6% -10%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--dot) 0 1.6px, transparent 2.1px) 0 0 / 9px 9px;
+  -webkit-mask: radial-gradient(closest-side, #000 40%, transparent);
+  mask: radial-gradient(closest-side, #000 40%, transparent);
+}
+
+/* The hero sleeve as a proof on the press sheet: crop marks off its four
+   corners, a registration mark above it and a colour bar of the theme's
+   inks below it. The box is the card (73.1% of .sleeve-art) plus 30px. */
+.sleeve-art::before {
+  --t: 16px;
+  --ring: radial-gradient(circle, transparent 0 6px, var(--mark) 6px 7px, transparent 7px);
+  --bar: 11px;
+  content: '';
+  position: absolute;
+  top: -30px;
+  bottom: -30px;
+  left: -30px;
+  z-index: -1;
+  width: calc(73.1% + 60px);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) left 0 top 30px / var(--t) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 30px top 0 / 1px var(--t) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 0 top 30px / var(--t) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 30px top 0 / 1px var(--t) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 0 bottom 30px / var(--t) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 0 bottom 30px / var(--t) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 30px bottom 0 / 1px var(--t) no-repeat,
+    var(--ring) 50% 0 / 22px 22px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 50% 0 / 1px 26px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 50% 10.5px / 30px 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right calc(30px + 5 * var(--bar)) bottom 8px / var(--bar) var(--bar) no-repeat,
+    linear-gradient(var(--accent-fill), var(--accent-fill)) right calc(30px + 4 * var(--bar)) bottom 8px / var(--bar) var(--bar) no-repeat,
+    linear-gradient(var(--muted), var(--muted)) right calc(30px + 3 * var(--bar)) bottom 8px / var(--bar) var(--bar) no-repeat,
+    linear-gradient(var(--label), var(--label)) right calc(30px + 2 * var(--bar)) bottom 8px / var(--bar) var(--bar) no-repeat,
+    linear-gradient(var(--panel-a), var(--panel-a)) right calc(30px + var(--bar)) bottom 8px / var(--bar) var(--bar) no-repeat,
+    linear-gradient(var(--panel-c), var(--panel-c)) right 30px bottom 8px / var(--bar) var(--bar) no-repeat;
+}
+
+/* Under 960px the sleeve sits close under the headline: no marks above it. */
+@media (max-width: 959.98px) {
+  .sleeve-art::before {
+    top: 0;
+    background-size: var(--t) 1px, 0 0, var(--t) 1px, 0 0, var(--t) 1px, var(--t) 1px, 1px var(--t), 0 0, 0 0, 0 0, var(--bar) var(--bar), var(--bar) var(--bar), var(--bar) var(--bar), var(--bar) var(--bar), var(--bar) var(--bar), var(--bar) var(--bar);
+    background-position-y: 0, 0, 0, 0, bottom 30px, bottom 30px, bottom 0, 0, 0, 0, bottom 8px, bottom 8px, bottom 8px, bottom 8px, bottom 8px, bottom 8px;
+  }
+}
+
+/* From 960px the space under the sleeve takes the side's name. */
+@media (min-width: 960px) {
+  .hero::before {
+    content: 'Side A' / '';
+    position: absolute;
+    right: var(--gutter);
+    bottom: 10px;
+    z-index: -1;
+    pointer-events: none;
+    color: transparent;
+    font-family: var(--font-mono);
+    font-size: clamp(110px, 12vw, 168px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.8;
+    text-transform: uppercase;
+    white-space: nowrap;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+}
+
+/* Side B: the same print in the band's colours. */
+.band {
+  position: relative;
+}
+
+.band__inner {
+  position: relative;
+}
+
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--band-accent) 24%, transparent) 0 1.25px, transparent 1.75px) 0 0 / 8px 8px;
+  -webkit-mask: var(--band-fields);
+  mask: var(--band-fields);
+  --band-fields:
+    radial-gradient(closest-side, #000 30%, transparent) left calc(-1 * var(--edge)) top 10% / calc(2 * var(--edge)) 42% no-repeat,
+    radial-gradient(closest-side, #000 30%, transparent) right calc(-1 * var(--edge)) bottom 4% / calc(2 * var(--edge)) 50% no-repeat,
+    radial-gradient(closest-side, #000 20%, transparent) left calc(var(--edge) + 4vw) top calc(var(--section-gap) * -0.2) / min(64vw, 760px) calc(var(--section-gap) * 1.1) no-repeat;
+}
+
+.band__print {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.band__print::before {
+  --trim-x: var(--edge);
+  --print-gap: clamp(56px, 8vw, 96px);
+  --mark: var(--band-line);
+  --print-word: 'Records' / '';
+  --print-chars: 7;
+  --print-ink: color-mix(in srgb, var(--band-ink) 24%, transparent);
+  z-index: auto;
+}
+
+/* ─────────────────────────────────────────────────────────────────
    Motion
 
    Three tiers, for every rule that moves something:
@@ -5200,6 +6094,48 @@ html[data-performance='lite'] {
       animation-timeline: view();
       animation-range: entry 0% cover 35%;
     }
+  }
+}
+
+/* Liner-note print: the two big printed spreads, the hero and Side B, drift
+   a little against the page as it scrolls, each over the time it takes to
+   cross the window. The fields in the sections hold still, so a section
+   that has finished its entrance has nothing left running. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html[data-performance='full'] :is(.hero, .band) {
+      view-timeline: --print block;
+    }
+
+    html[data-performance='full'] .hero::after {
+      animation: print-drift linear both;
+      animation-timeline: --print;
+    }
+
+    html[data-performance='full'] .band::before {
+      animation: print-drift-band linear both;
+      animation-timeline: --print;
+    }
+  }
+}
+
+@keyframes print-drift {
+  from {
+    translate: -50% 28px;
+  }
+
+  to {
+    translate: -50% -28px;
+  }
+}
+
+@keyframes print-drift-band {
+  from {
+    translate: 0 28px;
+  }
+
+  to {
+    translate: 0 -28px;
   }
 }
 

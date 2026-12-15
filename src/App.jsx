@@ -35,11 +35,13 @@ export default function App() {
 
   return (
     <>
-      {/* Behind the page: the default theme's background layer (marked
-          data-base-layer, so record themes hide it) comes first, then the
-          applied record theme's background. */}
+      {/* Behind the page: the applied record theme's background, then the
+          default theme's liner-note print, which hangs off .site and its
+          sections (its paper is .site__print, marked data-base-layer).
+          Record themes hide the print (src/index.css, "Theme hosts"). */}
       <ThemeBackdrop />
       <div id="top" className="site">
+        <div className="site__print" aria-hidden="true" data-base-layer="" />
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <NowPlayingBar />
         <SiteHeader />

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDrag, useDragLayer, useDrop } from 'react-dnd'
 import { getEmptyImage } from 'react-dnd-html5-backend'
 import { usePlayer } from '../player/PlayerContext'
@@ -19,12 +19,20 @@ const LABEL_VARIANTS = {
   exit: { opacity: 0, y: '-0.5em' },
 }
 
+// The letters in the title's longest word: the label sets a long word smaller
+// so that it stays on the label.
+const longestWord = (title) => Math.max(...title.split(/\s+/).map((word) => word.length))
+
 function VinylDisc({ record, showTitle = false, className = '', ref }) {
   return (
     <div
       ref={ref}
       className={`vinyl ${className}`}
-      style={{ '--disc-label': record.label, '--disc-label-ink': record.labelInk }}
+      style={{
+        '--disc-label': record.label,
+        '--disc-label-ink': record.labelInk,
+        '--label-word': longestWord(record.title),
+      }}
     >
       <div className="vinyl__label">
         {showTitle ? <span>{record.title}</span> : null}
@@ -115,7 +123,29 @@ function LoadedPlatterRecord({ record, isPlaying, isHidden, onPlay, onPause, onL
   )
 }
 
-function Sleeve({ record, isLoaded, onCue }) {
+// The pile lies as if dropped on a table: each place in it (0 is the top)
+// has its own nudge in px and turn in degrees, and each record adds a lean of
+// its own. Fixed numbers, so the server and the browser draw the same pile.
+const PILE_PLACES = [
+  { x: 0, y: 0, turn: -1.4 },
+  { x: 3, y: -4, turn: 2.2 },
+  { x: -2, y: 3, turn: -2.4 },
+  { x: 4, y: -2, turn: 1.4 },
+  { x: -3, y: 4, turn: -2 },
+  { x: 2, y: -3, turn: 2.6 },
+  { x: -4, y: 2, turn: -1 },
+  { x: 1, y: -1, turn: 1.8 },
+]
+const LEANS = [0.4, -0.6, 0.7, -0.3, 0.5, -0.7, 0.3, -0.5]
+
+const catalogueNumber = (index) => String(index + 1).padStart(2, '0')
+
+/* One record in the pile. The whole sleeve is one button: on a record under
+   the top one it brings that record to the top, on the top one it loads it.
+   Only the top sleeve is a tab stop and is shown to screen readers; the
+   others are reached with the arrow keys or the index beside the pile. */
+function Sleeve({ record, index, total, rank, pull, isLoaded, onChoose, onKeyDown, buttonRef }) {
+  const isTop = rank === 0
   const [{ isDragging }, dragRef, previewRef] = useDrag(() => ({
     type: VINYL_ITEM,
     item: { record, origin: 'sleeve' },
@@ -129,40 +159,226 @@ function Sleeve({ record, isLoaded, onCue }) {
     previewRef(getEmptyImage(), { captureDraggingState: true })
   }, [previewRef])
 
-  const stateClass = isLoaded ? 'is-loaded' : isDragging ? 'is-dragging' : ''
+  const place = PILE_PLACES[rank % PILE_PLACES.length]
+  const number = catalogueNumber(index)
+  const name = `${record.title} by ${record.artist}`
+  const classes = [
+    'sleeve',
+    isTop && 'is-top',
+    isLoaded && 'is-loaded',
+    isDragging && 'is-dragging',
+  ].filter(Boolean).join(' ')
 
   return (
-    <li className={`sleeve ${stateClass}`}>
+    <li
+      className={classes}
+      data-id={record.id}
+      data-pull={isTop && pull ? (pull % 2 ? 'a' : 'b') : undefined}
+      aria-hidden={isTop ? undefined : 'true'}
+      style={{
+        '--rank': rank,
+        '--nudge-x': place.x,
+        '--nudge-y': place.y,
+        '--turn': place.turn + LEANS[index % LEANS.length],
+        '--sleeve-paper': record.sleeve.paper,
+        '--sleeve-ink': record.sleeve.ink,
+        '--sleeve-accent': record.sleeve.accent,
+        zIndex: total - rank,
+      }}
+    >
+      {/* A press on any strip may be the start of a drag onto the platter,
+          so it starts loading the record's theme. */}
       <div ref={dragRef} className="sleeve__art" data-theme-prefetch={record.id}>
         <div className="sleeve__disc" aria-hidden="true">
           <VinylDisc record={record} />
         </div>
         <button
+          ref={buttonRef}
           type="button"
           className="sleeve__cover"
-          aria-label={
-            isLoaded
-              ? `${record.title} by ${record.artist} is on the deck`
-              : `Load ${record.title} by ${record.artist}`
-          }
+          tabIndex={isTop ? 0 : -1}
+          aria-label={isLoaded ? `${name} is on the deck` : `Load ${name}`}
           aria-pressed={isLoaded}
-          onClick={() => {
-            if (!isLoaded) {
-              onCue(record)
-            }
-          }}
+          onClick={() => onChoose(record)}
+          onKeyDown={onKeyDown}
         >
           <img src={record.cover} alt="" draggable={false} loading="lazy" decoding="async" />
+          <span className="sleeve__obi">
+            <span className="sleeve__no mono">{number}</span>
+            <span className="sleeve__obi-title">{record.title}</span>
+            <span className="sleeve__obi-artist mono">{isLoaded ? 'On deck' : record.artist}</span>
+          </span>
+          <span className={`pill mono sleeve__badge ${isLoaded ? 'pill--on' : ''}`}>
+            {isLoaded ? 'On deck' : 'Drag or tap'}
+          </span>
         </button>
       </div>
-      <div className="sleeve__meta">
-        <h3 className="display sleeve__title">{record.title}</h3>
-        <p className="sleeve__artist">{record.artist}</p>
-        <span className={`pill mono sleeve__badge ${isLoaded ? 'pill--on' : ''}`}>
-          {isLoaded ? 'On deck' : 'Drag or tap'}
-        </span>
-      </div>
     </li>
+  )
+}
+
+/* The crate: the pile of sleeves and, beside it or under it, the same
+   records as a numbered index. */
+function Crate({ records: crate, loadedRecord, cueRecord }) {
+  const loadedId = loadedRecord?.id ?? null
+  const [topId, setTopId] = useState(crate[0].id)
+  const [pulls, setPulls] = useState(0)
+  const [seenLoadedId, setSeenLoadedId] = useState(loadedId)
+  const buttonsRef = useRef(new Map())
+  const pendingFocusRef = useRef(null)
+
+  // A record loaded from anywhere else (the console, the now-playing bar, the
+  // crate sheet) comes to the top of the pile.
+  if (loadedId !== seenLoadedId) {
+    setSeenLoadedId(loadedId)
+    if (loadedId && loadedId !== topId) {
+      setTopId(loadedId)
+      setPulls((count) => count + 1)
+    }
+  }
+
+  // Focus follows the record a key brought to the top, once that sleeve is
+  // a tab stop again.
+  useLayoutEffect(() => {
+    const id = pendingFocusRef.current
+    if (id) {
+      pendingFocusRef.current = null
+      buttonsRef.current.get(id)?.focus()
+    }
+  }, [topId])
+
+  // A record dragged off the platter takes the focus away with it: give the
+  // focus to its sleeve rather than leave it on the page.
+  const lastLoadedRef = useRef(loadedId)
+  useEffect(() => {
+    const previous = lastLoadedRef.current
+    lastLoadedRef.current = loadedId
+    if (previous && previous !== loadedId && document.activeElement === document.body) {
+      buttonsRef.current.get(previous)?.focus({ preventScroll: true })
+    }
+  }, [loadedId])
+
+  const topIndex = Math.max(0, crate.findIndex((record) => record.id === topId))
+  const rankOf = (index) => (index === topIndex ? 0 : index < topIndex ? index + 1 : index)
+
+  const bringToTop = (id, { focus = false } = {}) => {
+    if (id === topId) {
+      if (focus) {
+        buttonsRef.current.get(id)?.focus()
+      }
+      return
+    }
+
+    if (focus) {
+      pendingFocusRef.current = id
+    }
+
+    setTopId(id)
+    setPulls((count) => count + 1)
+  }
+
+  const chooseSleeve = (record) => {
+    if (record.id !== topId) {
+      bringToTop(record.id)
+    } else if (record.id !== loadedId) {
+      cueRecord(record)
+    }
+  }
+
+  const handlePileKey = (event) => {
+    const last = crate.length - 1
+    const targets = {
+      ArrowRight: topIndex + 1,
+      ArrowDown: topIndex + 1,
+      ArrowLeft: topIndex - 1,
+      ArrowUp: topIndex - 1,
+      Home: 0,
+      End: last,
+    }
+
+    if (!(event.key in targets)) {
+      return
+    }
+
+    event.preventDefault()
+    const target = crate[Math.min(Math.max(targets[event.key], 0), last)]
+    bringToTop(target.id, { focus: true })
+  }
+
+  const top = crate[topIndex]
+
+  return (
+    <div className="crate__body">
+      <div className="crate__pile">
+        <ul className="crate__grid pile" style={{ '--n': crate.length }}>
+          {crate.map((record, index) => (
+            <Sleeve
+              key={record.id}
+              record={record}
+              index={index}
+              total={crate.length}
+              rank={rankOf(index)}
+              pull={pulls}
+              isLoaded={record.id === loadedId}
+              onChoose={chooseSleeve}
+              onKeyDown={handlePileKey}
+              buttonRef={(element) => {
+                if (element) {
+                  buttonsRef.current.set(record.id, element)
+                } else {
+                  buttonsRef.current.delete(record.id)
+                }
+              }}
+            />
+          ))}
+        </ul>
+        <p className="pile__count mono" aria-hidden="true">
+          <span>{catalogueNumber(topIndex)}</span>
+          {` / ${catalogueNumber(crate.length - 1)}`}
+          <span className="pile__count-title">{top.title}</span>
+        </p>
+      </div>
+
+      <ol className="crate__index">
+        {crate.map((record, index) => {
+          const isTop = index === topIndex
+          const isLoaded = record.id === loadedId
+          const status = isLoaded ? 'On deck' : null
+          const rowClasses = [
+            'crate__row',
+            isTop && 'is-top',
+            isLoaded && 'is-loaded',
+          ].filter(Boolean).join(' ')
+
+          return (
+            <li key={record.id} className={rowClasses}>
+              <h3 className="sleeve__title">
+                <button
+                  type="button"
+                  className="crate__pick"
+                  aria-label={`${record.title} by ${record.artist}${status ? `, ${status.toLowerCase()}` : ''}`}
+                  aria-current={isTop ? 'true' : undefined}
+                  onClick={(event) => {
+                    // From the keyboard, focus goes on to the sleeve now on
+                    // top, so Enter loads it next.
+                    bringToTop(record.id, { focus: event.detail === 0 })
+                  }}
+                >
+                  {/* The artist is inside the button so a long name wraps
+                      in the row instead of being cut off. */}
+                  <span className="crate__name">{record.title}</span>
+                  <span className="crate__artist">{record.artist}</span>
+                </button>
+              </h3>
+              <span className="crate__num mono" aria-hidden="true">{catalogueNumber(index)}</span>
+              {status ? (
+                <span className={`pill mono crate__status ${isLoaded ? 'pill--on' : ''}`} aria-hidden="true">{status}</span>
+              ) : null}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
   )
 }
 
@@ -233,19 +449,10 @@ export default function VinylPlayer() {
           <p className="crate__hint">
             {loadedRecord
               ? 'Drag the record off the platter, or press Eject, to return to the default theme.'
-              : 'Drag one onto the platter, or tap its sleeve.'}
+              : 'Tap a sleeve to pull it to the top. Tap it again, or drag it onto the platter, to play it.'}
           </p>
         </div>
-        <ul className="crate__grid">
-          {records.map((record) => (
-            <Sleeve
-              key={record.id}
-              record={record}
-              isLoaded={loadedRecord?.id === record.id}
-              onCue={cueRecord}
-            />
-          ))}
-        </ul>
+        <Crate records={records} loadedRecord={loadedRecord} cueRecord={cueRecord} />
       </div>
 
       <div className="plinth">

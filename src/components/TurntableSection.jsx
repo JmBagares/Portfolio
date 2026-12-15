@@ -17,6 +17,7 @@ export default function TurntableSection() {
   return (
     <section id="records" className="band" aria-labelledby="records-title">
       <ThemeBandLayer />
+      <div className="band__print" aria-hidden="true" data-base-layer="" />
       <div className="band__inner shell">
         <div className="band__header">
           <div className="section-title">
