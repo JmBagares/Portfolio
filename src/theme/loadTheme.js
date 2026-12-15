@@ -1,8 +1,9 @@
 import themes, { THEME_DEFAULT } from './themeConfig.js'
 import { THEME_LOADERS } from './registry.js'
+import { getRecord } from '../data/records.js'
 
-// How long the wave waits for a theme's webfont once the theme's code is in. A later font still swaps in over the
-// theme's size-matched fallback face.
+// How long the wave waits for a theme's webfont and its record's cover once the theme's code is in. A later font
+// still swaps in over the theme's size-matched fallback face.
 const FONT_WAIT = { full: 700, lite: 1500 }
 // Characters that make the browser fetch the Latin subset of a face.
 const FONT_SAMPLE = 'AaBbGg09'
@@ -82,8 +83,26 @@ export function prefetchTheme(id) {
 }
 
 /**
+ * The record's cover, decoded. Some themes draw it as a CSS background, so a
+ * record picked with Next before its cover ever loaded would show it a moment
+ * after the wave. Resolves when it is ready, or at once on error; never rejects.
+ */
+function decodeCover(id) {
+  const cover = getRecord(id)?.cover
+
+  if (!cover) {
+    return Promise.resolve()
+  }
+
+  const image = new Image()
+  image.src = cover
+  return image.decode().then(() => {}, () => {})
+}
+
+/**
  * Everything the theme needs before the wave may start: its code and CSS, and
- * its font within a short wait. Resolves to what ThemeContext applies.
+ * its font and its record's cover within a short wait. Resolves to what
+ * ThemeContext applies.
  */
 export async function prepareTheme(id, profile) {
   if (id === THEME_DEFAULT || !THEME_LOADERS[id]) {
@@ -91,8 +110,12 @@ export async function prepareTheme(id, profile) {
   }
 
   const fontsReady = loadThemeFonts(id)
+  const coverReady = decodeCover(id)
   const module = await loadThemeModule(id)
-  await Promise.race([fontsReady, delay(profile === 'lite' ? FONT_WAIT.lite : FONT_WAIT.full)])
+  await Promise.race([
+    Promise.all([fontsReady, coverReady]),
+    delay(profile === 'lite' ? FONT_WAIT.lite : FONT_WAIT.full),
+  ])
 
   return {
     id,
