@@ -1,80 +1,220 @@
-/* Write This Down: black and gold (the look from before the theme folders).
-   Loaded with theme-hip-hop-mix.js only when the record is picked. Every rule is scoped to html[data-theme='hip-hop-mix'], so the
-   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+/* Write This Down: "Rhyme Book". The page is a yellow legal pad with blue rules and a red margin; Side B is a
+   marbled composition notebook that a red pen marks up; headings are in a marker. Loaded with theme-hip-hop-mix.js
+   only when the record is picked. Every rule is scoped to html[data-theme='hip-hop-mix'], so the file stays inert in
+   the page after another theme takes over. See src/theme/themes/README.md. */
 
-html[data-theme='hip-hop-mix'] {
-  color-scheme: dark;
-
-  --bg: #0A0A0A;
-  --surface: #161616;
-  --field: #0F0F0F;
-  --ink: #F6F1E7;
-  --text: #E2DDD2;
-  --muted: #BDB8AE;
-  --line: rgba(246, 241, 231, 0.16);
-  --line-strong: rgba(246, 241, 231, 0.36);
-
-  --accent: #D4AF37;
-  --accent-fill: #D4AF37;
-  --on-accent: #0A0A0A;
-  --btn-bg: #D4AF37;
-  --btn-text: #0A0A0A;
-  --focus: #D4AF37;
-  --shadow: rgba(0, 0, 0, 0.5);
-
-  --head-font: 'Archivo Black', Impact, 'Arial Black', sans-serif;
-  --head-weight: 400;
-  --head-weight-sub: 400;
-  --head-tracking: -0.02em;
-  --head-leading: 1.02;
-
-  --panel-a: #1C1C1C;
-  --panel-b: #000000;
-  --panel-c: #1C1C1C;
-  --thumb-bg: #1C1C1C;
-  --device: #000000;
-  --img-filter: grayscale(1) contrast(1.06);
-
-  --vinyl-a: #050505;
-  --vinyl-b: #303030;
-  --label: #D4AF37;
-  --label-ink: #0A0A0A;
-
-  --band-bg: #050505;
-  --band-ink: #F6F1E7;
-  --band-muted: #BDB8AE;
-  --band-accent: #D4AF37;
-  --band-line: rgba(246, 241, 231, 0.28);
-
-  --plinth: #1A1A1A;
-  --plinth-edge: rgba(246, 241, 231, 0.16);
-  --plinth-ink: #F6F1E7;
-  --plinth-muted: #BDB8AE;
-  --plinth-accent: #D4AF37;
-  --plinth-line: rgba(246, 241, 231, 0.28);
-
-  --deck-accent: #D4AF37;
-  --deck-on-accent: #0A0A0A;
-  --screen-bg: #000000;
-  --screen-ink: #F6F1E7;
-  --screen-muted: #BDB8AE;
-  --screen-accent: #D4AF37;
-
-  --spin: 1.5s;
-  --ease: cubic-bezier(0.7, 0, 0.2, 1);
-  --reveal-shift: 10px;
-  --reveal-time: 0.35s;
+/* Arial scaled to Permanent Marker's width and line metrics, so a late font barely moves the headings. Measured in
+   Chrome at 100px: the marker's ascent 111 and descent 32; Chrome scales the overrides by size-adjust, hence
+   111 / 1.107 and 32 / 1.107. */
+@font-face {
+  font-family: 'hip-hop-mix-fallback';
+  src: local('Arial');
+  size-adjust: 110.7%;
+  ascent-override: 100.3%;
+  descent-override: 28.9%;
+  line-gap-override: 0%;
 }
 
-/* The page background, as before: the theme's own --bg. */
+html[data-theme='hip-hop-mix'] {
+  color-scheme: light;
+  --bg: #FBF0AE;
+  --surface: #FFF9DC;
+  --field: #FFFDF2;
+  --ink: #141414;
+  --text: #1C1B17;
+  --muted: #4A4632;
+  --line: #1414142E;
+  --line-strong: #1414148F;
+  --accent: #A3121B;
+  --accent-fill: #B3141F;
+  --on-accent: #FFFFFF;
+  --btn-bg: #141414;
+  --btn-text: #FBF0AE;
+  --focus: #D42A2A;
+  --shadow: #14141433;
+  --head-font: 'Permanent Marker', 'hip-hop-mix-fallback', sans-serif;
+  --head-weight: 400;
+  --head-weight-sub: 400;
+  --head-tracking: 0.01em;
+  --head-leading: 1.1;
+  --panel-a: #F4E48F;
+  --panel-b: #141414;
+  --panel-c: #EEEADB;
+  --thumb-bg: #F4E48F;
+  --device: #141414;
+  --img-filter: none;
+  --vinyl-a: #0A0A0A;
+  --vinyl-b: #2E2E2E;
+  --label: #B3141F;
+  --label-ink: #FFFFFF;
+  --band-bg: #141414;
+  --band-ink: #F4F1EA;
+  --band-muted: #CFC9B0;
+  --band-accent: #FF6B6B;
+  --band-line: #F4F1EA5E;
+  --plinth: #FBF0AE;
+  --plinth-edge: #14141433;
+  --plinth-ink: #141414;
+  --plinth-muted: #4A4632;
+  --plinth-accent: #A3121B;
+  --plinth-line: #1414147B;
+  --deck-accent: #D42A2A;
+  --deck-on-accent: #FFFFFF;
+  --screen-bg: #141414;
+  --screen-ink: #F4F1EA;
+  --screen-muted: #B8B29C;
+  --screen-accent: #FBF0AE;
+  --spin: 1.6s;
+  --ease: cubic-bezier(0.7, 0, 0.2, 1);
+  --reveal-shift: 10px;
+  --reveal-time: 0.32s;
+  /* private art colours */
+  --hip-hop-mix-rule: #8DB0E680;
+  --hip-hop-mix-margin: #D42A2A;
+  --hip-hop-mix-pen: #D42A2AD9;
+  --hip-hop-mix-marble: #F4F1EA17;
+  --hip-hop-mix-paper: #F4F1EA;
+  --hip-hop-mix-needle: #FF6B6B;
+  --hip-hop-mix-spine: #0A0A0A;
+  --hip-hop-mix-sheen: #2E2E2E;
+}
+
+/* ── The page: a legal pad ─────────────────────────────────────────────────────────────────────────────────────── */
 html[data-theme='hip-hop-mix'] .hip-hop-mix-backdrop {
   position: absolute;
   inset: 0;
   background: var(--bg);
 }
 
-/* This record's display face is far wider than the others' and would break
-   the titles into more lines than a phone's card holds. */
-html[data-theme='hip-hop-mix'] .sleeve-art__sides--blocks .sleeve-art__title {
-  font-size: clamp(8px, 4.1cqi, 14px);
+/* Blue rules every 32px, starting under the header. */
+html[data-theme='hip-hop-mix'] .hip-hop-mix-rules {
+  position: absolute;
+  inset: 96px 0 0;
+  background: repeating-linear-gradient(180deg, transparent 0 31px, var(--hip-hop-mix-rule) 31px 32px);
+}
+
+/* The red double margin, in the empty gutter left of the 1200px column; 8px from the edge on phones, outside the
+   content's padding. */
+html[data-theme='hip-hop-mix'] .hip-hop-mix-margin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(8px, calc(50% - 628px));
+  width: 6px;
+}
+
+html[data-theme='hip-hop-mix'] .hip-hop-mix-margin__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--hip-hop-mix-margin);
+  opacity: 0.55;
+}
+
+html[data-theme='hip-hop-mix'] .hip-hop-mix-margin__line + .hip-hop-mix-margin__line {
+  left: 5px;
+}
+
+/* ── Side B: a composition notebook ────────────────────────────────────────────────────────────────────────────── */
+html[data-theme='hip-hop-mix'] .hip-hop-mix-band {
+  position: absolute;
+  inset: 0;
+}
+
+html[data-theme='hip-hop-mix'] .hip-hop-mix-marble,
+html[data-theme='hip-hop-mix'] .hip-hop-mix-pen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-theme='hip-hop-mix'] .hip-hop-mix-marble__blobs {
+  fill: var(--hip-hop-mix-marble);
+}
+
+/* The black cloth tape down the notebook's spine, with its sheen. */
+html[data-theme='hip-hop-mix'] .hip-hop-mix-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(10px, 2.2vw, 30px);
+  background: var(--hip-hop-mix-spine);
+  box-shadow: inset -2px 0 0 var(--hip-hop-mix-sheen);
+}
+
+html[data-theme='hip-hop-mix'] .hip-hop-mix-pen {
+  overflow: visible;
+}
+
+/* Red pen marks round the heading's phrases; hidden until drawn (BandLayer.jsx writes the wipe). */
+html[data-theme='hip-hop-mix'] .hip-hop-mix-mark {
+  fill: var(--hip-hop-mix-pen);
+  clip-path: inset(0 var(--hip-hop-mix-wipe, 100%) 0 0);
+}
+
+/* Minute boxes: a row in the band's top padding, at the right edge of the content column. */
+html[data-theme='hip-hop-mix'] .hip-hop-mix-minutes {
+  position: absolute;
+  top: clamp(20px, 2.6vw, 34px);
+  right: max(var(--gutter), calc((100% - 1200px) / 2 + var(--gutter)));
+  display: flex;
+  gap: 4px;
+}
+
+/* Watermelon UI Stats-4's card ring and its 45-degree stripe texture, as pen hatching (vendor/HatchBox.jsx). */
+html[data-theme='hip-hop-mix'] .hip-hop-mix-hatch {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, var(--hip-hop-mix-paper) 60%, transparent);
+  border-radius: 1px;
+}
+
+html[data-theme='hip-hop-mix'] .hip-hop-mix-hatch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, var(--hip-hop-mix-paper) 0 1.5px, transparent 1.5px 6px);
+  opacity: 0.7;
+  clip-path: inset(0 var(--hip-hop-mix-left, 100%) 0 0);
+}
+
+/* ── The turntable screen: yellow bars on black, a red pen needle ──────────────────────────────────────────────── */
+html[data-theme='hip-hop-mix'] .sparkline__layer--rest .sparkline__bars {
+  fill: var(--screen-muted);
+  fill-opacity: 0.55;
+}
+
+html[data-theme='hip-hop-mix'] .sparkline__layer--rest .sparkline__line {
+  stroke-opacity: 0.55;
+}
+
+html[data-theme='hip-hop-mix'] .sparkline__layer--played .sparkline__bars {
+  fill: var(--screen-accent);
+}
+
+html[data-theme='hip-hop-mix'] .sparkline__layer--played .sparkline__stop--top,
+html[data-theme='hip-hop-mix'] .sparkline__layer--played .sparkline__stop--bottom {
+  stop-color: var(--screen-accent);
+  stop-opacity: 1;
+}
+
+html[data-theme='hip-hop-mix'] .sparkline__crosshair {
+  stroke: var(--hip-hop-mix-needle);
+  stroke-opacity: 1;
+}
+
+html[data-theme='hip-hop-mix'] .levels__head,
+html[data-theme='hip-hop-mix'] .levels__head::before {
+  background: var(--hip-hop-mix-needle);
+}
+
+html[data-theme='hip-hop-mix'] .levels__tag {
+  color: var(--screen-ink);
 }

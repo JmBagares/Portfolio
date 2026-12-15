@@ -23,7 +23,7 @@ export default function TurntableSection() {
           <div className="section-title">
             <ThemeSlot name="bandTitle" />
             <p className="eyebrow mono">Side B</p>
-            <h2 id="records-title" className="display h2">Pick a record. Restyle the site.</h2>
+            <h2 id="records-title" className="display h2" data-band-title="">Pick a record. Restyle the site.</h2>
           </div>
           <div className="band__intro">
             <p>

@@ -3,3 +3,4 @@
 import './theme-hip-hop-mix.css'
 
 export { default as Backdrop } from './Backdrop.jsx'
+export { default as BandLayer } from './BandLayer.jsx'
