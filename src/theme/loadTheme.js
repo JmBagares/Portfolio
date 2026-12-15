@@ -10,13 +10,28 @@ const FONT_SAMPLE = 'AaBbGg09'
 
 const modules = new Map() // id -> Promise<module>; forgotten on failure, so the next pick tries again
 const fonts = new Map() // id -> Promise<void>; never rejects
+const failedSheets = new Map() // id -> URL of the theme's stylesheet whose load failed
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+function loadStylesheet(href) {
+  return new Promise((resolve, reject) => {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.crossOrigin = ''
+    link.href = href
+    link.addEventListener('load', resolve, { once: true })
+    link.addEventListener('error', () => reject(new Error(`Unable to load ${href}`)), { once: true })
+    document.head.appendChild(link)
+  })
+}
 
 /**
  * The theme's lazy entry. Vite's preload helper resolves the import only after
  * the chunk's stylesheet has loaded, so the theme's CSS is in the page when
- * this resolves.
+ * this resolves. The helper asks for a stylesheet once per page, though: after
+ * a failed load it would resolve the code alone. So a failed theme stylesheet
+ * is remembered here, and the next attempt asks for it again first.
  */
 export function loadThemeModule(id) {
   const loader = THEME_LOADERS[id]
@@ -26,10 +41,25 @@ export function loadThemeModule(id) {
   }
 
   if (!modules.has(id)) {
-    const loading = loader().catch((error) => {
-      modules.delete(id)
-      throw error
-    })
+    const failed = failedSheets.get(id)
+    // 'error' does not bubble from a <link>, but a capturing listener sees it.
+    const watchSheet = (event) => {
+      const link = event.target
+
+      if (link instanceof HTMLLinkElement && link.rel === 'stylesheet' && link.href.includes(`/theme-${id}-`)) {
+        failedSheets.set(id, link.href)
+        link.remove()
+      }
+    }
+
+    document.addEventListener('error', watchSheet, true)
+    const loading = (failed ? loadStylesheet(failed).then(() => failedSheets.delete(id)) : Promise.resolve())
+      .then(() => loader())
+      .finally(() => document.removeEventListener('error', watchSheet, true))
+      .catch((error) => {
+        modules.delete(id)
+        throw error
+      })
     modules.set(id, loading)
   }
 
