@@ -20,6 +20,10 @@ const FADE_AFTER = 8000
 // A finger that moved further than this between down and up was scrolling.
 const TAP_SLOP = 10
 
+// The longest the wave waits, on the lite profile, for the deck to finish
+// starting its record.
+const DECK_WAIT = 800
+
 const DEFAULT_APPLIED = { id: THEME_DEFAULT, manifest: themes[THEME_DEFAULT], Backdrop: null, BandLayer: null, slots: null }
 
 /**
@@ -143,6 +147,31 @@ export function ThemeProvider({ children }) {
   const committedId = useRef(THEME_DEFAULT)
   const commits = useRef(0)
   const lastPoint = useRef(null)
+  // Whether the deck is still starting the record that asked for the theme,
+  // and the waves waiting for it to finish.
+  const deck = useRef({ starting: false, waiting: new Set() })
+
+  /* On the lite profile the deck's start (the record cueing, then the render
+     that sets it spinning) commits before the wave begins, up to DECK_WAIT. A
+     render still pending when the wave's callback runs would be rendered
+     inside it, while the page is frozen between the two pictures: on a slow
+     phone that is most of the callback. The full profile does not wait: its
+     callback is short anyway, and a wave held back would start on the
+     record's spin-up and the tonearm's swing. */
+  const deckStarted = useCallback(() => new Promise((resolve) => {
+    if (!deck.current.starting) {
+      resolve()
+      return
+    }
+
+    const done = () => {
+      clearTimeout(timer)
+      deck.current.waiting.delete(done)
+      resolve()
+    }
+    const timer = setTimeout(done, DECK_WAIT)
+    deck.current.waiting.add(done)
+  }), [])
 
   const commitTheme = useCallback((loaded, wanted) => {
     const root = document.documentElement
@@ -214,9 +243,15 @@ export function ThemeProvider({ children }) {
   /**
    * Called by the player to signal a theme change. If songId maps to a known
    * theme, that theme is loaded and applied. Otherwise the default returns.
+   * `starting` is true while the deck is still starting the record.
    */
-  const setThemeSource = useCallback(({ songId }) => {
+  const setThemeSource = useCallback(({ songId, starting = false }) => {
     const id = songId && songId !== THEME_DEFAULT && themes[songId] ? songId : THEME_DEFAULT
+
+    deck.current.starting = starting
+    if (!starting) {
+      deck.current.waiting.forEach((done) => done())
+    }
 
     if (id === request.current.id) {
       return
@@ -241,8 +276,12 @@ export function ThemeProvider({ children }) {
       root.dataset.themePending = id
     }
 
-    prepareTheme(id, root.dataset.performance === 'lite' ? 'lite' : 'full').then(
-      (loaded) => {
+    const profile = root.dataset.performance === 'lite' ? 'lite' : 'full'
+    prepareTheme(id, profile).then(
+      async (loaded) => {
+        if (profile === 'lite') {
+          await deckStarted()
+        }
         if (request.current.token === token) {
           commitTheme(loaded, wanted)
         }
@@ -256,7 +295,7 @@ export function ThemeProvider({ children }) {
         }
       },
     )
-  }, [commitTheme])
+  }, [commitTheme, deckStarted])
 
   /* Remember where the visitor last pressed or dropped something, so whatever
      changes the theme (a sleeve, a console button, the now-playing bar, a

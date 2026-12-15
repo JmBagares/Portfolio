@@ -83,13 +83,14 @@ export function PlayerProvider({ children }) {
     unloadRecord()
   }, [unloadRecord])
 
-  /* The record on the deck decides the theme for the whole site. */
+  /* The record on the deck decides the theme for the whole site. On the lite
+     profile the theme's wave waits while the deck is still starting it. */
   useEffect(() => {
     setThemeSource({
       songId: activeSong?.id ?? loadedRecord?.id ?? null,
-      isPlaying,
+      starting: isLoading,
     })
-  }, [activeSong, isPlaying, loadedRecord, setThemeSource])
+  }, [activeSong, isLoading, loadedRecord, setThemeSource])
 
   /* Theme CSS can rest its art while the record is paused: html[data-playing]. */
   useEffect(() => {
