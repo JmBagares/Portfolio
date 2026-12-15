@@ -1,75 +1,414 @@
-/* Placeholder theme from the scaffold: the default tokens with this record's accent, and a one-gradient
-   background. The theme's builder replaces it.
-   Loaded with theme-doomsday.js only when the record is picked. Every rule is scoped to html[data-theme='doomsday'], so the
-   file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+/* Doomsday, "Sky on Fire": the page becomes the cover's dusty lavender comic sky over a city on fire. A pale far
+   city lines the bottom of the page and lights up cream as the song plays; on wide screens a city in comic ink
+   stands in the bottom corners, its shadows printed in dots; lightning cracks down the sky on the record's loudest
+   moments. Side B is the hood's deep teal with the cover's red smoke hanging in it.
+   Loaded with theme-doomsday.js only when the record is picked. Every rule is scoped to html[data-theme='doomsday'],
+   so the file stays inert in the page after another theme takes over. See src/theme/themes/README.md. */
+
+/* Arial sized to Bangers, so a late webfont barely moves the headings. Chrome scales the metric overrides by
+   size-adjust, so they are Bangers' ascent (0.88) and descent (0.18) divided by it: measured, the same line box. */
+@font-face {
+  font-family: 'doomsday-fallback';
+  src: local('Arial');
+  size-adjust: 81.8%;
+  ascent-override: 107.6%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
 
 html[data-theme='doomsday'] {
   color-scheme: light;
-
-  --bg: #F4F1EA;
-  --surface: #FFFDF8;
-  --field: #FFFFFF;
-  --ink: #170C79;
-  --text: #2A2550;
-  --muted: #5F5A82;
-  --line: rgba(23, 12, 121, 0.18);
-  --line-strong: rgba(23, 12, 121, 0.35);
-
-  --accent: #A3213F;
-  --accent-fill: #A3213F;
+  --bg: #AAA6C4;
+  --surface: #C6C3DA;
+  --field: #E9E7F2;
+  --ink: #0B0A10;
+  --text: #17151F;
+  --muted: #353148;
+  --line: #0B0A1033;
+  --line-strong: #0B0A1080;
+  --accent: #760C14;
+  --accent-fill: #A8161C;
   --on-accent: #FFFFFF;
-  --btn-bg: #A3213F;
-  --btn-text: #FFFFFF;
-  --focus: #A3213F;
-  --shadow: rgba(23, 12, 121, 0.16);
-
-  --head-font: 'Bricolage Grotesque', 'Bricolage Fallback', 'Arial Narrow', Arial, sans-serif;
-  --head-weight: 800;
-  --head-weight-sub: 700;
-  --head-tracking: -0.035em;
-  --head-leading: 0.97;
-
-  --panel-a: #DDE2F6;
-  --panel-b: #0F1529;
-  --panel-c: #EADFC9;
-  --thumb-bg: #E7E3DA;
-  --device: #14122B;
+  --btn-bg: #0B0A10;
+  --btn-text: #F2B947;
+  --focus: #0B0A10;
+  --shadow: #0B0A1052;
+  --head-font: 'Bangers', 'doomsday-fallback', Impact, 'Arial Narrow', sans-serif;
+  --head-weight: 400;
+  --head-weight-sub: 400;
+  --head-tracking: 0.02em;
+  --head-leading: 1;
+  --panel-a: #F1DEAD;
+  --panel-b: #24363A;
+  --panel-c: #C8D8EA;
+  --thumb-bg: #C6C3DA;
+  --device: #0B0A10;
   --img-filter: none;
-
-  --vinyl-a: #14122B;
-  --vinyl-b: #25224C;
-  --label: #F08AA0;
-  --label-ink: #2A0E14;
-
-  --band-bg: #2A0E14;
-  --band-ink: #F4F1EA;
-  --band-muted: #C9C3EA;
-  --band-accent: #F49AB0;
-  --band-line: rgba(244, 241, 234, 0.3);
-
-  --plinth: #F4F1EA;
-  --plinth-edge: #F4F1EA;
-  --plinth-ink: #170C79;
-  --plinth-muted: #5F5A82;
-  --plinth-accent: #A3213F;
-  --plinth-line: rgba(23, 12, 121, 0.28);
-
-  --deck-accent: #A3213F;
+  --vinyl-a: #0B0A10;
+  --vinyl-b: #2C4649;
+  --label: #F2B947;
+  --label-ink: #0B0A10;
+  --band-bg: #24363A;
+  --band-ink: #F3F1F8;
+  --band-muted: #D2CFE4;
+  --band-accent: #FBF59F;
+  --band-line: #F3F1F8A6;
+  --plinth: #D9D6E9;
+  --plinth-edge: #0B0A10;
+  --plinth-ink: #0B0A10;
+  --plinth-muted: #423D57;
+  --plinth-accent: #8E1018;
+  --plinth-line: #0B0A1080;
+  --deck-accent: #D52126;
   --deck-on-accent: #FFFFFF;
-  --screen-bg: #14122B;
-  --screen-ink: #F4F1EA;
-  --screen-muted: #B9B5D6;
-  --screen-accent: #F49AB0;
-
+  --screen-bg: #AAA6C4;
+  --screen-ink: #0B0A10;
+  --screen-muted: #353148;
+  --screen-accent: #A8161C;
   --spin: 1.8s;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --reveal-shift: 18px;
-  --reveal-time: 0.6s;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --reveal-shift: 14px;
+  --reveal-time: 0.63s;
+  /* private: sampled from the cover, or derived from a sampled colour */
+  --doomsday-sky: #8482A0;
+  --doomsday-crimson: #A8161C;
+  --doomsday-gold: #F2B947;
+  --doomsday-bolt: #FBF59F;
+  --doomsday-window: #FDF99A;
+  --doomsday-cream: #EDC78C;
+  --doomsday-steel: #8DB2D9;
+  --doomsday-slate: #568C9D;
+  --doomsday-plume: #27303A;
+  --doomsday-plume-light: #3A4350;
+  --doomsday-pocket: #050406;
+  --doomsday-ink: #030304;
+  --doomsday-window-dark: #2B3340;
+  /* private: page art that can sit under text, every one lighter than --bg */
+  --doomsday-far: #C5C2D9;
+  --doomsday-far-window: #B3AFCB;
+  --doomsday-lit: #EDD39F;
+  --doomsday-lit-window: #BDB2B8;
+  --doomsday-glow: #E2CDD3;
 }
 
-/* The page background: one static gradient from the page colour. */
+/* ── Site parts ─────────────────────────────────────────────── */
+
+/* The console is a comic panel: an ink keyline and a hard crimson shadow. */
+html[data-theme='doomsday'] .plinth {
+  box-shadow: 0 0 0 2px var(--plinth-edge), 10px 10px 0 var(--doomsday-crimson);
+}
+
+/* The screen is a smaller panel of the sky, inked round like the console. */
+html[data-theme='doomsday'] .screen {
+  box-shadow: inset 0 0 0 2px var(--plinth-edge);
+}
+
+/* The ring of words round the hero record: the screen's muted colour is dark here, and so is the vinyl. */
+html[data-theme='doomsday'] .sleeve-art__ring {
+  color: var(--band-muted);
+}
+
+/* Buttons lift onto a hard crimson shadow instead of a soft one. */
+html[data-theme='doomsday'] .btn:hover {
+  box-shadow: 4px 4px 0 var(--accent-fill);
+}
+
+/* One focus colour cannot pass on both the lavender page and the teal band. The record and the trace keep the
+   site's own rings (--deck-accent and --screen-accent). */
+html[data-theme='doomsday'] .band :focus-visible:not(.deck__record, .screen__progress) {
+  outline-color: var(--band-accent);
+}
+
+html[data-theme='doomsday'] .band .plinth :focus-visible:not(.deck__record, .screen__progress) {
+  outline-color: var(--focus);
+}
+
+/* ── The loudness trace (steps): the song inks in a city skyline ── */
+
+html[data-theme='doomsday'] .sparkline--steps .sparkline__layer--played .sparkline__area {
+  display: inline;
+}
+
+/* A flat fill, as comic colour is: the played part is the city lit cream. */
+html[data-theme='doomsday'] .sparkline__layer--played .sparkline__stop--top,
+html[data-theme='doomsday'] .sparkline__layer--played .sparkline__stop--bottom {
+  stop-color: var(--doomsday-lit);
+  stop-opacity: 1;
+}
+
+html[data-theme='doomsday'] .sparkline__layer--played .sparkline__line {
+  stroke-width: 2.5px;
+  stroke-linecap: square;
+}
+
+/* The default 0.5 is too faint on a light screen (2.6:1); 0.8 gives 3.72:1. */
+html[data-theme='doomsday'] .sparkline__layer--rest .sparkline__line {
+  stroke-opacity: 0.8;
+}
+
+/* ── Page background (Backdrop.jsx) ─────────────────────────── */
+
 html[data-theme='doomsday'] .doomsday-backdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(165deg, var(--bg) 15%, #F3E4E4 100%);
+  overflow: hidden;
+}
+
+/* The filter and the dot screen the art refers to. */
+html[data-theme='doomsday'] .doomsday-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Printed comic colour: a warm dot screen, strongest at the horizon. */
+html[data-theme='doomsday'] .doomsday-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to top, #000 0 18%, transparent 65%);
+}
+
+html[data-theme='doomsday'] .doomsday-glow__dots {
+  position: absolute;
+  inset: -20%;
+  rotate: 15deg;
+  background: radial-gradient(circle, var(--doomsday-glow) 0 1.6px, transparent 2.1px) 0 0 / 8px 8px;
+}
+
+/* The far city: haze, no outlines. The lit copy over it is clipped to the part of the song played. */
+html[data-theme='doomsday'] .doomsday-far,
+html[data-theme='doomsday'] .doomsday-lit {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(110px, 24vh, 220px);
+}
+
+html[data-theme='doomsday'] .doomsday-lit {
+  clip-path: inset(0 100% 0 0);
+}
+
+html[data-theme='doomsday'] .doomsday-far__faces {
+  fill: var(--doomsday-far);
+}
+
+html[data-theme='doomsday'] .doomsday-far__windows {
+  fill: var(--doomsday-far-window);
+}
+
+html[data-theme='doomsday'] .doomsday-lit__faces {
+  fill: var(--doomsday-lit);
+}
+
+html[data-theme='doomsday'] .doomsday-lit__windows {
+  fill: var(--doomsday-lit-window);
+}
+
+/* The near city, in comic ink, only in the margins beside the 1200px column: each box ends 16px before the text. */
+html[data-theme='doomsday'] .doomsday-corner {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  width: calc((100% - 1200px) / 2 + 24px);
+  height: clamp(240px, 42vh, 400px);
+  overflow: hidden;
+}
+
+html[data-theme='doomsday'] .doomsday-corner--left {
+  left: 0;
+}
+
+html[data-theme='doomsday'] .doomsday-corner--right {
+  right: 0;
+}
+
+@media (min-width: 1280px) {
+  html[data-theme='doomsday'] .doomsday-corner {
+    display: block;
+  }
+}
+
+html[data-theme='doomsday'] .doomsday-corner__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-theme='doomsday'] .doomsday-corner-plumes {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+html[data-theme='doomsday'] .doomsday-plume {
+  fill: var(--doomsday-plume);
+}
+
+html[data-theme='doomsday'] .doomsday-plume-light {
+  fill: var(--doomsday-plume-light);
+}
+
+html[data-theme='doomsday'] .doomsday-building {
+  stroke: var(--doomsday-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: miter;
+}
+
+html[data-theme='doomsday'] .doomsday-building--cream {
+  fill: var(--doomsday-cream);
+}
+
+html[data-theme='doomsday'] .doomsday-building--blue {
+  fill: var(--doomsday-steel);
+}
+
+html[data-theme='doomsday'] .doomsday-building--slate {
+  fill: var(--doomsday-slate);
+}
+
+html[data-theme='doomsday'] .doomsday-shade {
+  fill: url(#doomsday-shade);
+}
+
+html[data-theme='doomsday'] .doomsday-window {
+  stroke: var(--doomsday-ink);
+  stroke-width: 1.5;
+}
+
+html[data-theme='doomsday'] .doomsday-window--lit {
+  fill: var(--doomsday-window);
+}
+
+html[data-theme='doomsday'] .doomsday-window--dark {
+  fill: var(--doomsday-window-dark);
+}
+
+/* The sky's flash and the ghost of the cover show only during a strike. */
+html[data-theme='doomsday'] .doomsday-flash {
+  position: absolute;
+  inset: 0;
+  background: #FFFFFF;
+  opacity: 0;
+}
+
+/* The whole cover, mapped onto lavender lighter than the page and printed in dots. Only its opacity ever moves. */
+html[data-theme='doomsday'] .doomsday-print {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(92vmin, 760px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background-size: cover;
+  opacity: 0;
+  filter: url(#doomsday-ghost-duo);
+  mask-image: radial-gradient(circle, #000 0 1.1px, transparent 1.6px), radial-gradient(closest-side, #000 35%, transparent 100%);
+  mask-size: 6px 6px, 100% 100%;
+  mask-composite: intersect;
+}
+
+/* The bolt: no dark outline, every colour lighter than the page, because it crosses text. */
+html[data-theme='doomsday'] .doomsday-bolt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: clamp(220px, 50vh, 480px);
+  width: calc(clamp(220px, 50vh, 480px) * 0.3);
+  margin-left: calc(clamp(220px, 50vh, 480px) * -0.15);
+  overflow: visible;
+  opacity: 0;
+}
+
+html[data-theme='doomsday'] .doomsday-bolt-shape {
+  visibility: hidden;
+}
+
+html[data-theme='doomsday'] .doomsday-bolt path {
+  fill: none;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 8;
+  stroke-linecap: butt;
+}
+
+html[data-theme='doomsday'] .doomsday-bolt__edge {
+  stroke: var(--doomsday-gold);
+  stroke-width: 11;
+}
+
+html[data-theme='doomsday'] .doomsday-bolt__core {
+  stroke: var(--doomsday-bolt);
+  stroke-width: 6;
+}
+
+@media (max-width: 599.98px) {
+  html[data-theme='doomsday'] .doomsday-glow__dots {
+    background: radial-gradient(circle, var(--doomsday-glow) 0 1.4px, transparent 1.9px) 0 0 / 7px 7px;
+  }
+
+  html[data-theme='doomsday'] .doomsday-far,
+  html[data-theme='doomsday'] .doomsday-lit {
+    height: clamp(96px, 22vh, 160px);
+  }
+}
+
+/* While ambient motion may run, the flash and the print each keep their own layer, so the print's static filter
+   and mask are drawn once rather than on every frame of its fade. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-performance='full'][data-theme='doomsday'][data-theme-phase='settled'] .doomsday-flash,
+  html[data-performance='full'][data-theme='doomsday'][data-theme-phase='settled'] .doomsday-print {
+    will-change: opacity;
+  }
+}
+
+/* ── Side B (BandLayer.jsx): the cover's red smoke on the hood's teal ── */
+
+html[data-theme='doomsday'] .doomsday-band {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+html[data-theme='doomsday'] .doomsday-band-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: clamp(90px, 16vw, 170px);
+}
+
+html[data-theme='doomsday'] .doomsday-band-side {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  width: clamp(170px, 32vw, 420px);
+  height: clamp(130px, 24vw, 320px);
+}
+
+html[data-theme='doomsday'] .doomsday-band-side--left {
+  left: 0;
+}
+
+html[data-theme='doomsday'] .doomsday-band-side--right {
+  right: 0;
+}
+
+html[data-theme='doomsday'] .doomsday-smoke {
+  fill: var(--doomsday-crimson);
+}
+
+html[data-theme='doomsday'] .doomsday-pocket {
+  fill: var(--doomsday-pocket);
+}
+
+/* The banks breathe from the edge they hang from or rise out of. */
+html[data-theme='doomsday'] .doomsday-band-breath {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+html[data-theme='doomsday'] .doomsday-band-side .doomsday-band-breath {
+  transform-origin: 0 100%;
 }

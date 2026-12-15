@@ -3,3 +3,4 @@
 import './theme-doomsday.css'
 
 export { default as Backdrop } from './Backdrop.jsx'
+export { default as BandLayer } from './BandLayer.jsx'
